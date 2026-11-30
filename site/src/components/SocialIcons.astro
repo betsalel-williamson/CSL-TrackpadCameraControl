@@ -1,0 +1,16 @@
+---
+// Starlight's social icons with the install button before them (wide screens). Starlight also
+// renders this in the mobile menu's footer; the narrow header has its own button, so it is hidden
+// there.
+import Default from "@astrojs/starlight/components/SocialIcons.astro";
+import InstallButton from "./InstallButton.astro";
+---
+
+<InstallButton class="tcc-install-wide" />
+<Default />
+
+<style>
+  :global(.mobile-preferences) :global(.tcc-install-wide) {
+    display: none;
+  }
+</style>

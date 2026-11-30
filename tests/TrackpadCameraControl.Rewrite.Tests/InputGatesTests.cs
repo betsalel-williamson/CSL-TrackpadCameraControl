@@ -44,9 +44,9 @@ namespace TrackpadCameraControl.Rewrite.Tests
         }
 
         [Fact]
-        public void ShouldSkipModCamera_WhenIgnoreOverUiAndPointerOverUi_ReturnsTrue()
+        public void ShouldSkipModCamera_WhenIgnoreOverUiAndPointerOverSelectedUi_ReturnsTrue()
         {
-            var ui = new FakeGameUiContext { PointerOverUi = true, GameFocused = true };
+            var ui = new FakeGameUiContext { PointerOverSelectedUi = true, GameFocused = true };
             using (new InputGatesContextScope(ui))
             {
                 Assert.True(
@@ -78,7 +78,7 @@ namespace TrackpadCameraControl.Rewrite.Tests
         }
 
         [Fact]
-        public void Pipeline_WhenOverUi_DoesNotApplyPan()
+        public void Pipeline_WhenOverSelectedUi_DoesNotApplyPan()
         {
             var settings = new ModSettings();
             settings.ApplyGesturePreset(GesturePreset.MapsPlus);
@@ -97,7 +97,7 @@ namespace TrackpadCameraControl.Rewrite.Tests
             };
             var pipeline = new GesturePipeline(settings, inject, cam);
 
-            var ui = new FakeGameUiContext { PointerOverUi = true, GameFocused = true };
+            var ui = new FakeGameUiContext { PointerOverSelectedUi = true, GameFocused = true };
             using (new InputGatesContextScope(ui))
             {
                 inject.Enqueue(
@@ -115,6 +115,59 @@ namespace TrackpadCameraControl.Rewrite.Tests
 
             Assert.Equal(0f, cam.TargetX, 3);
             Assert.Equal(0f, cam.TargetZ, 3);
+        }
+
+        [Fact]
+        public void ShouldSkipModCamera_WhenPointerOverUnselectedUi_ReturnsFalse()
+        {
+            // A window under the pointer that the player has not pressed on: the fake reports
+            // no selected window there, and the gesture still reaches the camera.
+            var ui = new FakeGameUiContext { PointerOverSelectedUi = false, GameFocused = true };
+            using (new InputGatesContextScope(ui))
+            {
+                Assert.False(
+                    InputGates.ShouldSkipModCamera(new ModSettings { IgnoreOverUi = true })
+                );
+            }
+        }
+
+        [Fact]
+        public void ShouldRunUiMouseWheel_TrackpadScrollOverUnselectedUi_ReturnsFalse()
+        {
+            _harness = new ModTestHarness();
+            VanillaCameraSuppress.PreciseTrackpadScroll = true;
+            VanillaCameraSuppress.MenuOrOverUi = false;
+
+            Assert.False(InputGates.ShouldRunUiMouseWheel());
+        }
+
+        [Fact]
+        public void ShouldRunUiMouseWheel_TrackpadScrollOverSelectedUi_ReturnsTrue()
+        {
+            _harness = new ModTestHarness();
+            VanillaCameraSuppress.PreciseTrackpadScroll = true;
+            VanillaCameraSuppress.MenuOrOverUi = true;
+
+            Assert.True(InputGates.ShouldRunUiMouseWheel());
+        }
+
+        [Fact]
+        public void ShouldRunUiMouseWheel_MouseWheel_ReturnsTrue()
+        {
+            _harness = new ModTestHarness();
+            VanillaCameraSuppress.PreciseTrackpadScroll = false;
+            VanillaCameraSuppress.MenuOrOverUi = false;
+
+            Assert.True(InputGates.ShouldRunUiMouseWheel());
+        }
+
+        [Fact]
+        public void ShouldRunUiMouseWheel_ModOff_ReturnsTrue()
+        {
+            VanillaCameraSuppress.PreciseTrackpadScroll = true;
+            VanillaCameraSuppress.MenuOrOverUi = false;
+
+            Assert.True(InputGates.ShouldRunUiMouseWheel());
         }
 
         [Fact]

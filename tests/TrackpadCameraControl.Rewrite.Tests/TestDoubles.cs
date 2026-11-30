@@ -7,7 +7,7 @@ namespace TrackpadCameraControl.Rewrite.Tests
     {
         public bool MenuOrOptionsOpen { get; set; }
 
-        public bool PointerOverUi { get; set; }
+        public bool PointerOverSelectedUi { get; set; }
 
         public bool GameFocused { get; set; } = true;
 
@@ -16,9 +16,9 @@ namespace TrackpadCameraControl.Rewrite.Tests
             return MenuOrOptionsOpen;
         }
 
-        public bool IsPointerOverUi()
+        public bool IsPointerOverSelectedUi()
         {
-            return PointerOverUi;
+            return PointerOverSelectedUi;
         }
 
         public bool IsGameFocused()

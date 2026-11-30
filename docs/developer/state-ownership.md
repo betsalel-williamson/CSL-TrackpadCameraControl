@@ -20,7 +20,7 @@ Re-query from Colossal UI / Unity **each tick**. Do not mirror these in mod stat
 
 - Game window focus
 - Menu / Options open
-- Pointer over UI / popups
+- Pointer over UI / popups (the one exception: which window the player last pressed on — the game does not keep it, so `GameUiSelection` records the press each frame)
 - Selection, relocate, placement tool state
 - Camera position, angles, zoom (read and write through the camera seam only)
 
@@ -41,10 +41,10 @@ Static caches create drift (unfocused input, stale menu gates, wrong orbit look-
 
 Buffers exist so Harmony prefixes and the policy tick share the same frame snapshot. They are not settings and must not appear in the feel blob.
 
-| Buffer                  | Written by           | Purpose                                                                |
-| ----------------------- | -------------------- | ---------------------------------------------------------------------- |
-| Precise trackpad scroll | Capture scroll path  | Suppress vanilla zoom only for precise trackpad; keep mouse-wheel zoom |
-| Menu or over-UI         | Gates sync each tick | Leave scroll to UI; skip mod camera apply                              |
+| Buffer                  | Written by           | Purpose                                                                                  |
+| ----------------------- | -------------------- | ---------------------------------------------------------------------------------------- |
+| Precise trackpad scroll | Capture scroll path  | Suppress vanilla zoom only for precise trackpad; keep mouse-wheel zoom                   |
+| Menu or over-UI         | Gates sync each tick | Menu open or pointer over the selected window: leave scroll to UI; skip mod camera apply |
 
 Policy decisions live in gates / policy — not inside the buffer type. Harmony stays narrow: suppress buffers and deferred orbit velocity flush only (L8).
 

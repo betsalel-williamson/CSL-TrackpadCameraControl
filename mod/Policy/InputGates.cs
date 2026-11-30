@@ -57,7 +57,7 @@ namespace TrackpadCameraControl.Rewrite
                 return true;
             }
 
-            if (settings.IgnoreOverUi && IsPointerOverUi())
+            if (settings.IgnoreOverUi && IsPointerOverSelectedUi())
             {
                 return true;
             }
@@ -89,6 +89,19 @@ namespace TrackpadCameraControl.Rewrite
         }
 
         /// <summary>
+        /// The game's own delivery of the wheel to the control under the pointer. Held back while
+        /// a trackpad scroll moves the camera, so a window that is under the pointer but not
+        /// selected does not scroll as well. Mouse wheels and selected windows are untouched.
+        /// </summary>
+        public static bool ShouldRunUiMouseWheel()
+        {
+            return !ShouldSuppressVanillaScrollWheel(
+                VanillaCameraSuppress.PreciseTrackpadScroll,
+                VanillaCameraSuppress.MenuOrOverUi
+            );
+        }
+
+        /// <summary>
         /// Vanilla mouse path: only block when the game is unfocused and the mod is active.
         /// Orbit flush still runs from the mouse-events Postfix when world path is active.
         /// </summary>
@@ -112,9 +125,9 @@ namespace TrackpadCameraControl.Rewrite
             return Context.IsMenuOrOptionsOpen();
         }
 
-        public static bool IsPointerOverUi()
+        public static bool IsPointerOverSelectedUi()
         {
-            return Context.IsPointerOverUi();
+            return Context.IsPointerOverSelectedUi();
         }
 
         public static bool IsGameFocused()
@@ -124,7 +137,7 @@ namespace TrackpadCameraControl.Rewrite
 
         public static bool IsMenuOrOverUi()
         {
-            return IsMenuOrOptionsOpen() || IsPointerOverUi();
+            return IsMenuOrOptionsOpen() || IsPointerOverSelectedUi();
         }
     }
 }

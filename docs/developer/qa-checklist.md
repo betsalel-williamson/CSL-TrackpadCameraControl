@@ -36,12 +36,13 @@ Check each row for **shipping** and **rewrite**. Fail the row if either side reg
 
 ### Gates
 
-| Check                                                                           | Shipping | Rewrite |
-| ------------------------------------------------------------------------------- | -------- | ------- |
-| Options open: two-finger scrolls Options; city does not pan/orbit from the mod  | ☐        | ☐       |
-| Pointer over Debug / popup: two-finger scrolls UI, not city camera              | ☐        | ☐       |
-| RequireGameFocus: unfocused game does not apply mod camera                      | ☐        | ☐       |
-| Debug gear opens Options on Trackpad Camera Control; Options stacks above Debug | ☐        | ☐       |
+| Check                                                                                                                    | Shipping | Rewrite |
+| ------------------------------------------------------------------------------------------------------------------------ | -------- | ------- |
+| Options open: two-finger scrolls Options; city does not pan/orbit from the mod                                           | ☐        | ☐       |
+| Pointer over Debug / popup after pressing on it: two-finger scrolls UI, not city camera                                  | ☐        | ☐       |
+| Pointer over a popup not pressed on (or after pressing the city): two-finger moves the camera; the popup does not scroll | ☐        | ☐       |
+| RequireGameFocus: unfocused game does not apply mod camera                                                               | ☐        | ☐       |
+| Debug gear opens Options on Trackpad Camera Control; Options stacks above Debug                                          | ☐        | ☐       |
 
 ### Feel
 

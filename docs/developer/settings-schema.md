@@ -27,10 +27,10 @@ Feel profiles (Slow / Default / Fast, Save as… / Load / Delete, **New Preset**
 
 ## Live gates (tick)
 
-| Field            | Default | Consumer                                                                            |
-| ---------------- | ------- | ----------------------------------------------------------------------------------- |
-| RequireGameFocus | true    | Gates — skip apply when unfocused                                                   |
-| IgnoreOverUi     | true    | Gates — skip mod camera when pointer over popup; menus are a stronger separate gate |
+| Field            | Default | Consumer                                                                                                         |
+| ---------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
+| RequireGameFocus | true    | Gates — skip apply when unfocused                                                                                |
+| IgnoreOverUi     | true    | Gates — skip mod camera when pointer over the selected (last pressed) window; menus are a stronger separate gate |
 
 ## Style seeds (tick — not free-form remaps)
 

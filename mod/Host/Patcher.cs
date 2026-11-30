@@ -2,13 +2,14 @@
 using System;
 using System.Reflection;
 using ColossalFramework;
+using ColossalFramework.UI;
 using HarmonyLib;
 using UnityEngine;
 
 namespace TrackpadCameraControl.Rewrite
 {
     /// <summary>
-    /// Harmony patches: scroll suppress + orbit flush, plus Options keymapping label watch.
+    /// Harmony patches: scroll suppress (camera and unselected UI) + orbit flush, plus Options keymapping label watch.
     /// </summary>
     public static class Patcher
     {
@@ -93,6 +94,23 @@ namespace TrackpadCameraControl.Rewrite
         public static bool Prefix()
         {
             return InputGates.ShouldRunVanillaScrollWheel();
+        }
+    }
+
+    /// <summary>The wheel as the game hands it to the control under the pointer, then up its parents.</summary>
+    [HarmonyPatch(typeof(UIComponent), "OnMouseWheelEvenIfInactive")]
+    internal static class UiMouseWheelPatch
+    {
+        public static bool Prefix()
+        {
+            try
+            {
+                return InputGates.ShouldRunUiMouseWheel();
+            }
+            catch
+            {
+                return true; // fail soft: the game's UI keeps its wheel
+            }
         }
     }
 
