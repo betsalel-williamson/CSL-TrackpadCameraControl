@@ -23,6 +23,15 @@ namespace TrackpadCameraControl.Rewrite
             _ = simulationTimeDelta;
             try
             {
+                GameUiSelection.ProcessMouseDown();
+            }
+            catch
+            {
+                // fail soft
+            }
+
+            try
+            {
                 DebugHost.ProcessPanelFocusVisual();
             }
             catch

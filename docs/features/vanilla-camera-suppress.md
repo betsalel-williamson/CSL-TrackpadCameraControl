@@ -13,7 +13,8 @@ Harmony scope in the rewrite is **narrow**: precise-trackpad scroll suppress buf
 - Precise trackpad two-finger scroll pans without also vanilla-zooming.
 - Real mouse wheel still vanilla-zooms.
 - Options / other menus open: two-finger scrolls the UI; the city does not pan from the mod.
-- Cursor over any active popup (Debug panel or other mods): two-finger scrolls/drags UI, not camera; keyboard may still move the camera unless a text field is focused.
+- Cursor over a **selected** window (the Debug panel, a game panel, another mod's window — the one last pressed on): two-finger scrolls/drags that window, not the camera; keyboard may still move the camera unless a text field is focused.
+- Cursor over a window that is **not selected**: two-finger moves the camera and the window does not scroll. Pressing on the city selects no window. A real mouse wheel still scrolls the window under it.
 - **Middle-mouse drag orbit** (rotate-camera binding) still runs vanilla while the mod is on; trackpad gestures use separate paths.
 - Edge scrolling, keyboard move/rotate/zoom, and analog/gamepad camera still work.
 - One-finger tools stay with the game.
@@ -21,23 +22,24 @@ Harmony scope in the rewrite is **narrow**: precise-trackpad scroll suppress buf
 
 ## Policy while the mod is enabled
 
-| Vanilla path                                                      | Action                                      |
-| ----------------------------------------------------------------- | ------------------------------------------- |
-| Scroll-zoom from **precise trackpad** scroll (world, gates clear) | Suppress                                    |
-| Scroll-zoom from **mouse wheel**                                  | Keep                                        |
-| Scroll when **menu/Options open** or **pointer over popup**       | Keep (UI scroll); mod does not apply camera |
-| Mouse-drag camera rotate (rotate binding held)                    | Keep                                        |
-| Edge scrolling                                                    | Keep                                        |
-| Keyboard camera keys                                              | Keep                                        |
-| Gamepad / analog                                                  | Keep                                        |
-| Free-cam / follow / override                                      | Keep                                        |
-| One-finger tools / UI                                             | Keep                                        |
+| Vanilla path                                                          | Action                                                           |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Scroll-zoom from **precise trackpad** scroll (world, gates clear)     | Suppress                                                         |
+| Scroll-zoom from **mouse wheel**                                      | Keep                                                             |
+| Scroll when **menu/Options open** or **pointer over selected window** | Keep (UI scroll); mod does not apply camera                      |
+| Precise trackpad scroll over a window that is **not selected**        | Mod applies camera; the window's own wheel handling is held back |
+| Mouse-drag camera rotate (rotate binding held)                        | Keep                                                             |
+| Edge scrolling                                                        | Keep                                                             |
+| Keyboard camera keys                                                  | Keep                                                             |
+| Gamepad / analog                                                      | Keep                                                             |
+| Free-cam / follow / override                                          | Keep                                                             |
+| One-finger tools / UI                                                 | Keep                                                             |
 
 ```mermaid
 flowchart LR
   trackpad[PreciseTrackpadScroll] --> mod[TrackpadMod]
   wheel[MouseWheel] --> cam[CameraController]
-  scrollUi[ScrollOverMenuOrPopup] --> ui[GameOrModUI]
+  scrollUi[ScrollOverMenuOrSelectedWindow] --> ui[GameOrModUI]
   mouseRot[VanillaMouseRotate] --> cam
   edge[EdgePan] --> cam
   keys[KeyboardCamera] --> cam
@@ -47,7 +49,7 @@ flowchart LR
 
 ## Relationship to the gesture pipeline
 
-Vanilla camera suppress is a **gate in front of vanilla camera input**, not a replacement for [trackpad camera](./trackpad-camera.md) Apply. Menu-open and over-popup gates skip mod Apply and leave scroll available to UI. Device split uses precise vs non-precise scrolling deltas.
+Vanilla camera suppress is a **gate in front of vanilla camera input**, not a replacement for [trackpad camera](./trackpad-camera.md) Apply. Menu-open and over-selected-window gates skip mod Apply and leave scroll available to UI. Device split uses precise vs non-precise scrolling deltas.
 
 Harmony reads **frame buffers** for precise-trackpad scroll and menu/over-UI — not persisted settings. Policy re-queries those conditions each tick and publishes buffers for the patch.
 

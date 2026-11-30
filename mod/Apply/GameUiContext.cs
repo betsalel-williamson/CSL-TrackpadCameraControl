@@ -32,12 +32,12 @@ namespace TrackpadCameraControl.Rewrite
             return false;
         }
 
-        public bool IsPointerOverUi()
+        public bool IsPointerOverSelectedUi()
         {
 #if HAS_CITIES
             try
             {
-                return ColossalFramework.UI.UIView.IsInsideUI();
+                return GameUiSelection.IsPointerOverSelectedWindow();
             }
             catch
             {
