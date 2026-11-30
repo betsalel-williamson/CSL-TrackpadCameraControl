@@ -1,0 +1,95 @@
+---
+// The guide's one call to action: subscribe to the mod on the Steam Workshop (Steam then offers
+// Harmony, the required item). Shown in the header on every page: beside the social icons on wide
+// screens (SocialIcons override), as a compact button beside search on narrow ones (Header
+// override). The steps in full are on the "Install and first run" page.
+import steamSvg from "../icons/steam.svg?raw";
+
+interface Props {
+  /** Narrow screens: "Install" only (the rest of the label is still read out). */
+  compact?: boolean;
+  class?: string;
+}
+
+const { compact = false, class: className } = Astro.props;
+const workshop = "https://steamcommunity.com/sharedfiles/filedetails/?id=3796575080";
+const icon = steamSvg
+  .replace(/<!--[\s\S]*?-->\s*/, "")
+  .replace(/ width="[^"]*" height="[^"]*"/, "")
+  .trim();
+---
+
+<a
+  class:list={["tcc-install", { compact }, className]}
+  href={workshop}
+  target="_blank"
+  rel="noopener"
+>
+  <span class="tcc-install-icon" set:html={icon} />
+  <span>Install<span class="tcc-install-rest"> on Steam Workshop</span></span>
+  <span class="sr-only"> (opens in a new tab)</span>
+</a>
+
+<style>
+  .tcc-install {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    flex-shrink: 0;
+    padding: 0.375rem 0.875rem 0.375rem 0.625rem;
+    border: 1px solid var(--sl-color-text-accent);
+    border-radius: 999rem;
+    background: var(--sl-color-text-accent);
+    color: var(--sl-color-black);
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-decoration: none;
+    outline-offset: 0.25rem;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+  /* --sl-color-white is the strongest text colour in either theme: near-white in dark, near-black in light. */
+  .tcc-install:hover,
+  .tcc-install:focus-visible {
+    background: var(--sl-color-white);
+    border-color: var(--sl-color-white);
+    color: var(--sl-color-black);
+  }
+  .compact {
+    gap: 0.375em;
+    padding: 0.3125rem 0.625rem 0.3125rem 0.4375rem;
+  }
+  .tcc-install-icon {
+    display: inline-flex;
+  }
+  .tcc-install-icon :global(svg) {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  /* "on Steam Workshop" is always in the accessible name; it is shown once the header has room. */
+  .tcc-install-rest {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+  @media (min-width: 72rem) {
+    .tcc-install:not(.compact) .tcc-install-rest {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+    }
+  }
+</style>

@@ -1,0 +1,17 @@
+{
+  "name": "trackpad-camera-control-guide",
+  "private": true,
+  "type": "module",
+  "description": "Player guide site (Astro Starlight). Source pages live in ../docs/client.",
+  "scripts": {
+    "sync": "node scripts/sync-docs.mjs",
+    "dev": "npm run sync && astro dev",
+    "build": "npm run sync && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.42.8",
+    "astro": "7.4.4",
+    "sharp": "0.35.5"
+  }
+}

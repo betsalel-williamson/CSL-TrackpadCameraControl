@@ -1,0 +1,37 @@
+---
+// Starlight's header, unchanged, plus a compact install button on narrow screens, where Starlight
+// hides the social icons (and the wide install button with them). From 50rem up this renders
+// exactly the default header.
+import Default from "@astrojs/starlight/components/Header.astro";
+import InstallButton from "./InstallButton.astro";
+---
+
+<div class="tcc-header">
+  <div class="tcc-header-default"><Default /></div>
+  <InstallButton compact class="tcc-install-narrow" />
+</div>
+
+<style>
+  .tcc-header {
+    display: flex;
+    align-items: center;
+    /* Tighter than the header's own gap, so the site title still fits beside it on a phone. */
+    gap: 0.25rem;
+    height: 100%;
+  }
+  .tcc-header-default {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+  }
+  @media (min-width: 50rem) {
+    .tcc-header :global(.tcc-install-narrow) {
+      display: none;
+    }
+  }
+  @media print {
+    .tcc-header :global(.tcc-install-narrow) {
+      display: none;
+    }
+  }
+</style>

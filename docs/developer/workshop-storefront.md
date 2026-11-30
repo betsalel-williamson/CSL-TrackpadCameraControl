@@ -112,11 +112,11 @@ Do **not** add `windows` or `linux` as capability tags until those backends ship
 
 Set these in Content Manager **Share** / **Update** ([Release process](./release-process.md)):
 
-| Field          | v1                                                                                       |
-| -------------- | ---------------------------------------------------------------------------------------- |
-| Required items | [Cities Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2040656402) only |
-| Preview        | Staging root `PreviewImage.png` beside `Content/` (512×512; ≤644×644)                    |
-| Visibility     | Hidden or friends-only until splash readiness, then public                               |
+| Field          | v1                                                                                                                                                                  |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Required items | [Cities Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2040656402) only                                                                            |
+| Preview        | Staging root `PreviewImage.png` beside `Content/` (512×512; ≤644×644). The title is drawn on by `scripts/preview-image.py` from `scripts/assets/preview-source.png` |
+| Visibility     | Hidden or friends-only until splash readiness, then public                                                                                                          |
 
 Do not put `PreviewImage.png` inside `Content/`. Sync staging from the live Mods install with `./scripts/stage-workshop-update.sh` ([Release process](./release-process.md)).
 
@@ -144,3 +144,7 @@ When a second OS ships:
 3. Update this shard and `IUserMod` strings in the same release.
 4. Change note example: `Title no longer macOS-only — <platform> trackpad now supported.`
 5. Keep the existing Workshop ID; never create a duplicate item.
+
+## Player guide site
+
+The [client guide](../client/index.md) is published to GitHub Pages at `betsalel-williamson.github.io/CSL-TrackpadCameraControl` by `.github/workflows/pages.yml` (Astro Starlight in `site/`). Pages stay in `docs/client`; `site/scripts/sync-docs.mjs` copies them in at build time. Preview locally with `npm --prefix site ci` then `npm --prefix site run dev` (Node 22.23.4 or newer).
