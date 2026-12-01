@@ -1,0 +1,9 @@
+name pressing the city gives gestures back to the camera
+hover MainToolstrip
+press
+hover city
+press
+hover MainToolstrip
+camera-remember
+gesture pan 40 25
+expect-camera-moved pan

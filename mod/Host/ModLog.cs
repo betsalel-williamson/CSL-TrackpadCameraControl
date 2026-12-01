@@ -12,6 +12,35 @@ namespace TrackpadCameraControl.Rewrite
 
         internal static Action<string> TestSink;
 
+        /// <summary>
+        /// Dev builds only: every line is also appended here, so the game test driver can read
+        /// results without the game's shared log. Null (the default) writes no file.
+        /// </summary>
+        internal static string FilePath;
+
+        private static readonly object FileGate = new object();
+
+        private static void AppendToFile(string line)
+        {
+            string path = FilePath;
+            if (path == null)
+            {
+                return;
+            }
+
+            try
+            {
+                lock (FileGate)
+                {
+                    System.IO.File.AppendAllText(path, line + Environment.NewLine);
+                }
+            }
+            catch
+            {
+                // No log: this is the logger failing to write its own file.
+            }
+        }
+
         public static void Info(string message)
         {
             if (message == null)
@@ -26,6 +55,7 @@ namespace TrackpadCameraControl.Rewrite
                 return;
             }
 
+            AppendToFile(message);
 #if HAS_CITIES
             Debug.Log(Prefix + message);
 #endif
@@ -46,6 +76,7 @@ namespace TrackpadCameraControl.Rewrite
                 return;
             }
 
+            AppendToFile("WARN " + message);
 #if HAS_CITIES
             Debug.LogWarning(Prefix + message);
 #endif

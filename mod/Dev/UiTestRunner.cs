@@ -1,0 +1,652 @@
+#if HAS_CITIES
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using ColossalFramework.IO;
+using ColossalFramework.UI;
+using TrackpadCameraControl.Gestures;
+using UnityEngine;
+
+namespace TrackpadCameraControl.Rewrite
+{
+    /// <summary>
+    /// Dev builds only. Runs a plain-text scenario inside the running game: it feeds gestures
+    /// into the real pipeline, stands in for the pointer and a press, and checks what the camera
+    /// and the game's windows did. <c>scripts/game-ui-test.sh</c> drops a scenario in
+    /// <see cref="TriggerPath"/> and reads "uitest: PASS" or "uitest: FAIL" from the dev log.
+    /// Steps: docs/developer/game-tests.md.
+    /// </summary>
+    internal sealed class UiTestRunner : MonoBehaviour
+    {
+        public const string TriggerName = "TrackpadCameraControl.uitest";
+
+        private const float Epsilon = 0.0001f;
+
+        internal static string TriggerPath
+        {
+            get { return Path.Combine(DataLocation.localApplicationData, TriggerName); }
+        }
+
+        private float _nextCheck;
+        private bool _running;
+        private long _logStart;
+        private CameraSnapshot _remembered;
+        private readonly Dictionary<string, Vector2> _scroll = new Dictionary<string, Vector2>();
+
+        private struct CameraSnapshot
+        {
+            public float X;
+            public float Z;
+            public float Size;
+            public float Turn;
+            public float Tilt;
+        }
+
+        /// <summary>The game counts as focused while a scenario runs; the rest is the real thing.</summary>
+        private sealed class FocusedContext : IGameUiContext
+        {
+            public bool IsMenuOrOptionsOpen()
+            {
+                return GameUiContext.Default.IsMenuOrOptionsOpen();
+            }
+
+            public bool IsPointerOverSelectedUi()
+            {
+                return GameUiContext.Default.IsPointerOverSelectedUi();
+            }
+
+            public bool IsGameFocused()
+            {
+                return true;
+            }
+        }
+
+        private void Update()
+        {
+            if (_running || Time.unscaledTime < _nextCheck)
+            {
+                return;
+            }
+
+            _nextCheck = Time.unscaledTime + 1f;
+            try
+            {
+                string trigger = TriggerPath;
+                if (!File.Exists(trigger))
+                {
+                    return;
+                }
+
+                string script = File.ReadAllText(trigger);
+                File.Delete(trigger);
+                _running = true;
+                StartCoroutine(Run(script));
+            }
+            catch (Exception ex)
+            {
+                ModLog.Warn("uitest: could not start: " + ex.Message);
+                _running = false;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            Restore(default(CameraSnapshot), false);
+        }
+
+        private IEnumerator Run(string script)
+        {
+            string scenario = "scenario";
+            string failure = null;
+            var steps = new List<string>();
+            var cleanup = new List<string>();
+            List<string> target = steps;
+            foreach (string raw in script.Split('\n'))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("#", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                if (line == "cleanup:")
+                {
+                    target = cleanup;
+                    continue;
+                }
+
+                if (line.StartsWith("name ", StringComparison.Ordinal))
+                {
+                    scenario = line.Substring(5);
+                    continue;
+                }
+
+                target.Add(line);
+            }
+
+            _logStart = LogLength();
+            _scroll.Clear();
+            CameraSnapshot before = ReadCamera();
+            bool haveCamera = !float.IsNaN(before.Size);
+            _remembered = before;
+            GesturePipeline.TestInject = new InjectGestureSource();
+            InputGates.Context = new FocusedContext();
+            GameUiSelection.Reset();
+
+            for (int i = 0; i < steps.Count && failure == null; i++)
+            {
+                string[] error = { null };
+                yield return StartCoroutine(Safe(steps[i], error));
+                if (error[0] != null)
+                {
+                    failure = "step " + (i + 1) + " '" + steps[i] + "': " + error[0];
+                }
+                else
+                {
+                    ModLog.Info("uitest: ok " + steps[i]);
+                }
+            }
+
+            foreach (string line in cleanup)
+            {
+                yield return StartCoroutine(Safe(line, new string[1]));
+            }
+
+            yield return new WaitForSeconds(0.2f);
+            Restore(before, haveCamera);
+            ModLog.Info(
+                failure == null
+                    ? "uitest: PASS " + scenario
+                    : "uitest: FAIL " + scenario + " " + failure
+            );
+            _running = false;
+        }
+
+        /// <summary>Puts back everything a scenario may have changed, whatever happened.</summary>
+        private static void Restore(CameraSnapshot camera, bool haveCamera)
+        {
+            try
+            {
+                GesturePipeline.TestInject = null;
+                InputGates.Context = null;
+                GameUiSelection.TestHoverActive = false;
+                GameUiSelection.TestHovered = null;
+                GameUiSelection.Reset();
+                VanillaCameraSuppress.PreciseTrackpadScroll = false;
+                ICameraController cam = Camera();
+                if (haveCamera && cam != null)
+                {
+                    cam.ClearPendingAngleVelocity();
+                    cam.ClearAngleVelocity(true, true);
+                    cam.TargetX = camera.X;
+                    cam.TargetZ = camera.Z;
+                    cam.Size = camera.Size;
+                    cam.AngleX = camera.Turn;
+                    cam.AngleY = camera.Tilt;
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLog.Warn("uitest: restore failed: " + ex.Message);
+            }
+        }
+
+        // Runs one step; an exception fails the step, never the whole run (cleanup must still run).
+        private IEnumerator Safe(string line, string[] error)
+        {
+            IEnumerator step = Step(line, error);
+            while (true)
+            {
+                try
+                {
+                    if (!step.MoveNext())
+                    {
+                        yield break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    error[0] = "threw " + ex.GetType().Name + ": " + ex.Message;
+                    yield break;
+                }
+
+                yield return step.Current;
+            }
+        }
+
+        private IEnumerator Step(string line, string[] error)
+        {
+            string[] w = line.Split(new[] { ' ' }, 3, StringSplitOptions.RemoveEmptyEntries);
+            string a = w.Length > 1 ? w[1] : null;
+            string b = w.Length > 2 ? w[2] : null;
+            string rest = line.Length > w[0].Length ? line.Substring(w[0].Length).Trim() : "";
+            switch (w[0])
+            {
+                case "wait":
+                {
+                    float until = Time.unscaledTime + Number(a);
+                    while (Time.unscaledTime < until)
+                    {
+                        yield return null;
+                    }
+
+                    break;
+                }
+                case "click":
+                {
+                    UIComponent c = Find(a);
+                    if (c == null)
+                    {
+                        error[0] = "no visible control " + a;
+                        yield break;
+                    }
+
+                    c.SimulateClick();
+                    yield return null;
+                    break;
+                }
+                case "expect-visible":
+                    if (Find(a) == null)
+                    {
+                        error[0] = a + " is not shown";
+                    }
+
+                    break;
+                case "expect-hidden":
+                    if (Find(a) != null)
+                    {
+                        error[0] = a + " is shown";
+                    }
+
+                    break;
+                case "expect-log":
+                    if (LogSince(_logStart).IndexOf(rest, StringComparison.Ordinal) < 0)
+                    {
+                        error[0] = "the log since the scenario started does not have it";
+                    }
+
+                    break;
+                case "expect-no-log-ever":
+                    if (LogSince(0).IndexOf(rest, StringComparison.Ordinal) >= 0)
+                    {
+                        error[0] = "the log has it: " + LineWith(LogSince(0), rest);
+                    }
+
+                    break;
+                case "expect-enabled-copies":
+                {
+                    int copies = DuplicateCopyAlert.EnabledCopies();
+                    if (copies != (int)Number(a))
+                    {
+                        error[0] = copies + " copies of the mod are switched on";
+                    }
+
+                    break;
+                }
+                case "capture":
+                    Application.CaptureScreenshot(
+                        Path.Combine(
+                            DataLocation.localApplicationData,
+                            "TrackpadCameraControl-uitest-" + a + ".png"
+                        )
+                    );
+                    yield return new WaitForSeconds(0.5f);
+                    break;
+                case "camera-remember":
+                    _remembered = ReadCamera();
+                    if (float.IsNaN(_remembered.Size))
+                    {
+                        error[0] = "no camera (is a city loaded?)";
+                    }
+
+                    break;
+                case "expect-camera-moved":
+                {
+                    string why = null;
+                    float until = Time.unscaledTime + 3f;
+                    do
+                    {
+                        yield return null;
+                        why = Moved(a ?? "any")
+                            ? null
+                            : "the camera did not move (" + (a ?? "any") + ")";
+                    } while (why != null && Time.unscaledTime < until);
+                    error[0] = why;
+                    break;
+                }
+                case "expect-camera-still":
+                {
+                    float until = Time.unscaledTime + 1f;
+                    while (Time.unscaledTime < until)
+                    {
+                        yield return null;
+                    }
+
+                    if (Moved("any"))
+                    {
+                        error[0] =
+                            "the camera moved: "
+                            + Describe(_remembered)
+                            + " -> "
+                            + Describe(ReadCamera());
+                    }
+
+                    break;
+                }
+                case "gesture":
+                    if (!Gesture(a, b))
+                    {
+                        error[0] = "unknown gesture " + a;
+                    }
+
+                    yield return null;
+                    break;
+                case "hover":
+                    if (a == "city")
+                    {
+                        GameUiSelection.TestHovered = null;
+                    }
+                    else
+                    {
+                        UIComponent c = Find(a);
+                        if (c == null)
+                        {
+                            error[0] = "no visible control " + a;
+                            yield break;
+                        }
+
+                        GameUiSelection.TestHovered = c;
+                    }
+
+                    GameUiSelection.TestHoverActive = true;
+                    yield return null;
+                    break;
+                case "press":
+                    GameUiSelection.SelectUnderPointer();
+                    yield return null;
+                    break;
+                case "precise-scroll":
+                    VanillaCameraSuppress.PreciseTrackpadScroll = a == "on";
+                    break;
+                case "scroll-remember":
+                {
+                    UIScrollablePanel panel = Find(a) as UIScrollablePanel;
+                    if (panel == null)
+                    {
+                        error[0] = "no visible scrolling list " + a;
+                        yield break;
+                    }
+
+                    _scroll[a] = panel.scrollPosition;
+                    break;
+                }
+                case "wheel":
+                {
+                    UIComponent c = Find(a);
+                    if (c == null)
+                    {
+                        error[0] = "no visible control " + a;
+                        yield break;
+                    }
+
+                    if (!GameInternals.UiWheel.Send(c, Number(b)))
+                    {
+                        error[0] = "the game's wheel delivery was not found";
+                    }
+
+                    yield return null;
+                    yield return null;
+                    break;
+                }
+                case "expect-scroll-moved":
+                case "expect-scroll-still":
+                {
+                    UIScrollablePanel panel = Find(a) as UIScrollablePanel;
+                    Vector2 was;
+                    if (panel == null || !_scroll.TryGetValue(a, out was))
+                    {
+                        error[0] = "no remembered scrolling list " + a;
+                        yield break;
+                    }
+
+                    bool moved = (panel.scrollPosition - was).sqrMagnitude > Epsilon;
+                    if (moved != (w[0] == "expect-scroll-moved"))
+                    {
+                        error[0] = "the list is at " + panel.scrollPosition + ", was " + was;
+                    }
+
+                    break;
+                }
+                case "dump":
+                    Dump();
+                    break;
+                default:
+                    error[0] = "unknown step";
+                    break;
+            }
+        }
+
+        private static bool Gesture(string kind, string args)
+        {
+            string[] p = (args ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            float first = p.Length > 0 ? Number(p[0]) : 0f;
+            float second = p.Length > 1 ? Number(p[1]) : 0f;
+            var frame = new GestureFrame
+            {
+                magic = GestureFrame.Magic,
+                version = GestureFrame.Version,
+                fingerCount = 2,
+                phase = (int)GesturePhase.Changed,
+            };
+            switch (kind)
+            {
+                case "pan":
+                    frame.centroidDeltaX = first;
+                    frame.centroidDeltaY = second;
+                    break;
+                case "pinch":
+                    frame.pinchScaleDelta = first;
+                    break;
+                case "twist":
+                    frame.rotateDelta = first;
+                    break;
+                case "orbit":
+                    frame.centroidDeltaX = first;
+                    frame.centroidDeltaY = second;
+                    frame.modifiers = (uint)GestureModifiers.Option;
+                    break;
+                default:
+                    return false;
+            }
+
+            InjectGestureSource inject = GesturePipeline.TestInject;
+            if (inject == null)
+            {
+                return false;
+            }
+
+            GestureFrame began = frame;
+            began.phase = (int)GesturePhase.Began;
+            inject.Enqueue(began);
+            for (int i = 0; i < 5; i++)
+            {
+                inject.Enqueue(frame);
+            }
+
+            GestureFrame ended = frame;
+            ended.phase = (int)GesturePhase.Ended;
+            ended.fingerCount = 0;
+            inject.Enqueue(ended);
+            return true;
+        }
+
+        private bool Moved(string what)
+        {
+            CameraSnapshot now = ReadCamera();
+            bool pan = Differs(now.X, _remembered.X) || Differs(now.Z, _remembered.Z);
+            bool zoom = Differs(now.Size, _remembered.Size);
+            bool turn = Differs(now.Turn, _remembered.Turn);
+            bool tilt = Differs(now.Tilt, _remembered.Tilt);
+            switch (what)
+            {
+                case "pan":
+                    return pan;
+                case "zoom":
+                    return zoom;
+                case "turn":
+                    return turn;
+                case "tilt":
+                    return tilt;
+                case "orbit":
+                    return turn || tilt;
+                default:
+                    return pan || zoom || turn || tilt;
+            }
+        }
+
+        private static bool Differs(float a, float b)
+        {
+            return Mathf.Abs(a - b) > Epsilon;
+        }
+
+        private static ICameraController Camera()
+        {
+            ModRuntime runtime = Mod.Runtime;
+            return runtime == null || runtime.Pipeline == null ? null : runtime.Pipeline.Camera;
+        }
+
+        private static CameraSnapshot ReadCamera()
+        {
+            ICameraController cam = Camera();
+            if (cam == null)
+            {
+                return new CameraSnapshot { Size = float.NaN };
+            }
+
+            return new CameraSnapshot
+            {
+                X = cam.TargetX,
+                Z = cam.TargetZ,
+                Size = cam.Size,
+                Turn = cam.AngleX,
+                Tilt = cam.AngleY,
+            };
+        }
+
+        private static string Describe(CameraSnapshot c)
+        {
+            return string.Format(
+                CultureInfo.InvariantCulture,
+                "x={0:0.###} z={1:0.###} size={2:0.###} turn={3:0.###} tilt={4:0.###}",
+                c.X,
+                c.Z,
+                c.Size,
+                c.Turn,
+                c.Tilt
+            );
+        }
+
+        private static float Number(string text)
+        {
+            return float.Parse(text, CultureInfo.InvariantCulture);
+        }
+
+        private static UIComponent Find(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+            {
+                return null;
+            }
+
+            foreach (UIComponent c in FindObjectsOfType<UIComponent>())
+            {
+                if (c.name == name && Shown(c))
+                {
+                    return c;
+                }
+            }
+
+            return null;
+        }
+
+        private static bool Shown(UIComponent c)
+        {
+            for (; c != null; c = c.parent)
+            {
+                if (!c.isVisibleSelf)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Logs the shown scrolling lists and their windows, for writing scenarios.</summary>
+        private static void Dump()
+        {
+            foreach (UIComponent c in FindObjectsOfType<UIComponent>())
+            {
+                if (!(c is UIScrollablePanel) || !Shown(c))
+                {
+                    continue;
+                }
+
+                string path = c.name;
+                for (UIComponent p = c.parent; p != null; p = p.parent)
+                {
+                    path = p.name + "/" + path;
+                }
+
+                ModLog.Info("uitest: dump list " + path + " interactive=" + c.isInteractive);
+            }
+        }
+
+        private static long LogLength()
+        {
+            try
+            {
+                return new FileInfo(DevTools.LogPath).Length;
+            }
+            catch (Exception)
+            {
+                return 0; // no log yet: read from the start
+            }
+        }
+
+        private static string LogSince(long start)
+        {
+            using (
+                var stream = new FileStream(
+                    DevTools.LogPath,
+                    FileMode.Open,
+                    FileAccess.Read,
+                    FileShare.ReadWrite
+                )
+            )
+            {
+                stream.Seek(Math.Min(start, stream.Length), SeekOrigin.Begin);
+                using (var reader = new StreamReader(stream))
+                {
+                    return reader.ReadToEnd();
+                }
+            }
+        }
+
+        private static string LineWith(string log, string text)
+        {
+            foreach (string line in log.Split('\n'))
+            {
+                if (line.IndexOf(text, StringComparison.Ordinal) >= 0)
+                {
+                    return line.Trim();
+                }
+            }
+
+            return text;
+        }
+    }
+}
+#endif

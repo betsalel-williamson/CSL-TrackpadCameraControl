@@ -16,7 +16,9 @@ namespace TrackpadCameraControl.Rewrite
         {
             try
             {
-                return Path.GetDirectoryName(typeof(FeelMath).Assembly.Location);
+                // The game loads a mod from bytes, so its assemblies have no location.
+                string location = typeof(FeelMath).Assembly.Location;
+                return string.IsNullOrEmpty(location) ? null : Path.GetDirectoryName(location);
             }
             catch (Exception ex)
             {

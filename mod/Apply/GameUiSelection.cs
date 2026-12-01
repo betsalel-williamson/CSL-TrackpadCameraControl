@@ -15,6 +15,14 @@ namespace TrackpadCameraControl.Rewrite
 
         private static UIComponent _selectedWindow;
 
+        /// <summary>
+        /// Dev game tests: when <see cref="TestHoverActive"/> is set, this stands in for the
+        /// control under the pointer (null: the pointer is over the city). Players never set it.
+        /// </summary>
+        internal static UIComponent TestHovered;
+
+        internal static bool TestHoverActive;
+
         /// <summary>Main thread, once per frame: a press on a window selects it, a press on the city selects none.</summary>
         public static void ProcessMouseDown()
         {
@@ -27,6 +35,12 @@ namespace TrackpadCameraControl.Rewrite
                 return;
             }
 
+            SelectUnderPointer();
+        }
+
+        /// <summary>What a press does: selects the window under the pointer, or none.</summary>
+        internal static void SelectUnderPointer()
+        {
             _selectedWindow = WindowOf(InteractiveHovered());
         }
 
@@ -61,7 +75,7 @@ namespace TrackpadCameraControl.Rewrite
         /// <summary>The control under the pointer, as <see cref="UIView.IsInsideUI"/> counts it.</summary>
         private static UIComponent InteractiveHovered()
         {
-            UIComponent hovered = UIInput.hoveredComponent;
+            UIComponent hovered = TestHoverActive ? TestHovered : UIInput.hoveredComponent;
             return hovered != null && hovered.isInteractive ? hovered : null;
         }
 

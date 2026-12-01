@@ -1,0 +1,6 @@
+name Option and a two-finger drag orbits the camera
+hover city
+press
+camera-remember
+gesture orbit 40 25
+expect-camera-moved orbit

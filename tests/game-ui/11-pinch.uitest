@@ -1,0 +1,6 @@
+name a pinch over the city zooms the camera
+hover city
+press
+camera-remember
+gesture pinch 0.2
+expect-camera-moved zoom

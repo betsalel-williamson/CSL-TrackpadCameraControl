@@ -22,18 +22,14 @@ namespace TrackpadCameraControl.Rewrite
         public string Description =>
             "macOS trackpad camera — pan, pinch zoom, orbit. No middle mouse. Windows/Linux not supported yet.";
 
+        /// <summary>
+        /// The mod's name in Content Manager and on its Options page. A dev build
+        /// (<c>install-mod-local.sh --dev</c>) shows the full assembly version, which changes on
+        /// every build, so a test build can be told from the released one at a glance.
+        /// </summary>
         public static string OptionsTitle
         {
-            get
-            {
-                string version = GetProductVersionDisplay();
-                if (string.IsNullOrEmpty(version))
-                {
-                    return "Trackpad Camera Control (macOS)";
-                }
-
-                return "Trackpad Camera Control (macOS) " + version;
-            }
+            get { return DebugPanelTitle; }
         }
 
         public static string DebugPanelTitle
@@ -208,6 +204,9 @@ namespace TrackpadCameraControl.Rewrite
 
         public void OnEnabled()
         {
+#if HAS_CITIES
+            DevTools.StartLog();
+#endif
             try
             {
                 EnsureSettingsInternal();
@@ -265,6 +264,9 @@ namespace TrackpadCameraControl.Rewrite
                 Patcher.LogHarmonyMissingOnce();
             }
 
+            DuplicateCopyAlert.Watch();
+            DevTools.Attach();
+
             try
             {
                 DebugHost.EnsureCreated(Editor);
@@ -291,6 +293,9 @@ namespace TrackpadCameraControl.Rewrite
             {
                 ModLog.WarnOnce("Mod.OnDisabled", ex);
             }
+
+            DuplicateCopyAlert.Unwatch();
+            DevTools.Detach();
 
             try
             {
@@ -359,7 +364,7 @@ namespace TrackpadCameraControl.Rewrite
                     return true;
                 }
 
-                string asmDir = Path.GetDirectoryName(typeof(FeelMath).Assembly.Location);
+                string asmDir = E2eInjectFileProtocol.ModDirectory();
                 if (
                     !string.IsNullOrEmpty(asmDir)
                     && File.Exists(Path.Combine(asmDir, E2eInjectFlagFileName))
