@@ -4,13 +4,14 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace TrackpadCameraControl.Rewrite
+namespace TrackpadCameraControl.Gestures
 {
     /// <summary>
-    /// macOS only: the connected input devices and the hardware model, read from IOKit and
-    /// sysctl, for the QA report. Every entry point checks for a Mac first; fail soft on API errors.
+    /// Native (macOS). The connected keyboards, mice and trackpads and the hardware model,
+    /// read from IOKit and sysctl, as lines for a diagnostics report. Every entry point checks
+    /// for a Mac first; fail soft on API errors. No gesture knowledge.
     /// </summary>
-    internal static class MacQaSystemInfo
+    public static class AppleInputDevices
     {
         private const string LibSystem = "/usr/lib/libSystem.dylib";
         private const string CoreFoundationPath =
@@ -112,8 +113,11 @@ namespace TrackpadCameraControl.Rewrite
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate bool CFBooleanGetValueFn(IntPtr boolean);
 
+        /// <summary>Told when the system libraries cannot be loaded: where, and the error.</summary>
+        public static Action<string, Exception> Failed;
+
         /// <summary>The model identifier macOS reports (for example a MacBook's), or null.</summary>
-        internal static string HardwareModel()
+        public static string HardwareModel()
         {
             return TryReadSysctl("hw.model");
         }
@@ -122,7 +126,7 @@ namespace TrackpadCameraControl.Rewrite
         /// Lists the keyboards, mice and trackpads macOS knows of. Returns false, writing
         /// nothing, when this is not a Mac.
         /// </summary>
-        internal static bool AppendInputDevices(StringBuilder sb)
+        public static bool AppendInputDevices(StringBuilder sb)
         {
             if (!IsMacOS())
             {
@@ -791,7 +795,12 @@ namespace TrackpadCameraControl.Rewrite
             }
             catch (Exception ex)
             {
-                ModLog.WarnOnce("MacQaSystemInfo.EnsureNative", ex);
+                Action<string, Exception> failed = Failed;
+                if (failed != null)
+                {
+                    failed("AppleInputDevices.EnsureNative", ex);
+                }
+
                 _nativeReady = false;
                 return false;
             }

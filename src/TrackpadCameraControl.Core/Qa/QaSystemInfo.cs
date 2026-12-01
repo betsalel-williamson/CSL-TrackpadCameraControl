@@ -1,11 +1,13 @@
 using System;
 using System.Text;
+using TrackpadCameraControl.Gestures;
 
 namespace TrackpadCameraControl.Rewrite
 {
     /// <summary>
     /// The system part of the QA report: operating system, hardware model, and what the mod
-    /// can say about input devices on this system. Platform detail lives in its own class.
+    /// can say about input devices on this system. Reading the devices is native code, in the
+    /// gesture library.
     /// </summary>
     internal static class QaSystemInfo
     {
@@ -55,7 +57,7 @@ namespace TrackpadCameraControl.Rewrite
                 ModLog.WarnOnce("QaSystemInfo.AppendHardware", ex);
             }
 
-            string macModel = MacQaSystemInfo.HardwareModel();
+            string macModel = AppleInputDevices.HardwareModel();
             if (!string.IsNullOrEmpty(macModel))
             {
                 sb.AppendLine("Model: " + macModel);
@@ -71,7 +73,8 @@ namespace TrackpadCameraControl.Rewrite
                 return;
             }
 
-            if (!MacQaSystemInfo.AppendInputDevices(sb))
+            AppleInputDevices.Failed = ModLog.WarnOnce;
+            if (!AppleInputDevices.AppendInputDevices(sb))
             {
                 sb.AppendLine("(the input devices cannot be listed on this system)");
             }

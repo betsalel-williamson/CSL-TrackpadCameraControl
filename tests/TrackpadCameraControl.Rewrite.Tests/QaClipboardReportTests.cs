@@ -1,4 +1,5 @@
 using System;
+using TrackpadCameraControl.Gestures;
 using TrackpadCameraControl.Rewrite;
 using Xunit;
 
@@ -92,15 +93,15 @@ namespace TrackpadCameraControl.Rewrite.Tests
         [Fact]
         public void FormatModelId_UsesUsbHexWhenVendorPresent()
         {
-            Assert.Equal("046D:C24E", MacQaSystemInfo.FormatModelId(0x046D, 0xC24E));
-            Assert.Equal("pid 035A", MacQaSystemInfo.FormatModelId(0, 858));
-            Assert.Null(MacQaSystemInfo.FormatModelId(0, 0));
+            Assert.Equal("046D:C24E", AppleInputDevices.FormatModelId(0x046D, 0xC24E));
+            Assert.Equal("pid 035A", AppleInputDevices.FormatModelId(0, 858));
+            Assert.Null(AppleInputDevices.FormatModelId(0, 0));
         }
 
         [Fact]
         public void FormatDeviceDisplay_AppendsModelTransportWithoutSerial()
         {
-            string display = MacQaSystemInfo.FormatDeviceDisplay(
+            string display = AppleInputDevices.FormatDeviceDisplay(
                 "Logitech G500s Laser Gaming Mouse",
                 0x046D,
                 0xC24E,
@@ -117,11 +118,11 @@ namespace TrackpadCameraControl.Rewrite.Tests
         {
             Assert.Equal(
                 "Magic Trackpad (05AC:030E · Bluetooth)",
-                MacQaSystemInfo.FormatDeviceLine("Magic Trackpad (05AC:030E · Bluetooth)", 1)
+                AppleInputDevices.FormatDeviceLine("Magic Trackpad (05AC:030E · Bluetooth)", 1)
             );
             Assert.Equal(
                 "Magic Trackpad (05AC:030E · Bluetooth) ×2",
-                MacQaSystemInfo.FormatDeviceLine("Magic Trackpad (05AC:030E · Bluetooth)", 2)
+                AppleInputDevices.FormatDeviceLine("Magic Trackpad (05AC:030E · Bluetooth)", 2)
             );
         }
     }

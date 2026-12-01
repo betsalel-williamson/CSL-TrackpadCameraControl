@@ -56,9 +56,9 @@ PLATFORM_SOURCE = re.compile(r"\bnew\s+(AppleGestureSource|WindowsGestureSource)
 
 PLATFORM_CHECK = re.compile(r"\b(PlatformID|OSVersion)\b")
 
-# Core files allowed to name the system: the helper itself, the Mac hardware report, which
-# checks for IOKit before it calls into it, and the QA report, which prints the OS version.
-PLATFORM_CHECK_ALLOWED = {"HostPlatform.cs", "MacQaSystemInfo.cs", "QaSystemInfo.cs"}
+# Core files allowed to name the system: the helper itself, and the QA report, which prints
+# the OS version.
+PLATFORM_CHECK_ALLOWED = {"HostPlatform.cs", "QaSystemInfo.cs"}
 
 PURE_DIR_APPKIT = re.compile(r"\b(DllImport|libobjc|/System/Library/Frameworks/AppKit)\b")
 
@@ -128,6 +128,8 @@ def main() -> int:
             failures.append(f"{rel}: core library must not contain AppKit/Multitouch P/Invoke")
         if WINDOWS_NATIVE.search(text):
             failures.append(f"{rel}: core library must not call Windows libraries")
+        if "DllImport" in text:
+            failures.append(f"{rel}: core library must not make native calls (DllImport)")
         if PLATFORM_SOURCE.search(text) and path.name != "GesturePipeline.cs":
             failures.append(f"{rel}: only GesturePipeline creates a platform's gesture source")
         if PLATFORM_CHECK.search(text) and path.name not in PLATFORM_CHECK_ALLOWED:
@@ -143,6 +145,8 @@ def main() -> int:
             failures.append(f"{rel}: mod must not contain AppKit/Multitouch P/Invoke")
         if WINDOWS_NATIVE.search(text):
             failures.append(f"{rel}: mod must not call Windows libraries")
+        if "DllImport" in text:
+            failures.append(f"{rel}: mod must not make native calls (DllImport)")
         if PLATFORM_SOURCE.search(text):
             failures.append(f"{rel}: only GesturePipeline creates a platform's gesture source")
         if PLATFORM_CHECK.search(text):
