@@ -384,6 +384,67 @@ namespace TrackpadCameraControl.Rewrite
                     );
                     yield return new WaitForSeconds(0.5f);
                     break;
+                case "relocate-any":
+                {
+                    // Picks up the first building in the city for relocation, as the
+                    // Relocate button does.
+                    Building[] all = BuildingManager.instance.m_buildings.m_buffer;
+                    ushort id = 0;
+                    for (ushort i = 1; i < all.Length && id == 0; i++)
+                    {
+                        if (
+                            (all[i].m_flags & Building.Flags.Created) != 0
+                            && all[i].Info != null
+                            && all[i].Info.m_placementMode == BuildingInfo.PlacementMode.OnGround
+                        )
+                        {
+                            id = i;
+                        }
+                    }
+
+                    BuildingTool tool = ToolsModifierControl.SetTool<BuildingTool>();
+                    if (id == 0 || tool == null)
+                    {
+                        error[0] = "no building to relocate";
+                        break;
+                    }
+
+                    tool.m_prefab = null;
+                    tool.m_relocate = id;
+                    yield return new WaitForSeconds(1f);
+                    break;
+                }
+                case "tool-default":
+                    ToolsModifierControl.SetTool<DefaultTool>();
+                    break;
+                case "ghost-dump":
+                case "ghost-remember":
+                case "expect-ghost-turned":
+                {
+                    BuildingTool tool = ToolsModifierControl.GetCurrentTool<BuildingTool>();
+                    if (tool == null)
+                    {
+                        error[0] = "the building tool is not active";
+                        break;
+                    }
+
+                    if (w[0] == "expect-ghost-turned")
+                    {
+                        yield return new WaitForSeconds(1f);
+                        float now = GameInternals.BuildingPlacement.DrawnAngle(tool);
+                        if (!(Mathf.Abs(now - _ghostAngle) > 0.01f))
+                        {
+                            error[0] = "the ghost did not turn: " + _ghostAngle + " -> " + now;
+                        }
+                    }
+                    else
+                    {
+                        _ghostAngle = GameInternals.BuildingPlacement.DrawnAngle(tool);
+                    }
+
+                    ModLog.Info("ghost: " + GameInternals.BuildingPlacement.Describe(tool));
+                    break;
+                }
                 case "camera-remember":
                     _remembered = ReadCamera();
                     if (float.IsNaN(_remembered.Size))
@@ -589,6 +650,8 @@ namespace TrackpadCameraControl.Rewrite
             inject.Enqueue(ended);
             return true;
         }
+
+        private float _ghostAngle;
 
         private bool Moved(string what)
         {

@@ -288,7 +288,7 @@ A mod runs inside the game, so anything it wastes is taken from the frame rate.
 
 [5] Microsoft. "Windows Precision Touchpad Collection." Microsoft Learn. <https://learn.microsoft.com/en-us/windows-hardware/design/component-guidelines/touchpad-windows-precision-touchpad-collection> (accessed Dec. 1, 2026).
 
-[6] Unity Technologies. "Low-level Native Plugin Interface." Unity Manual, version 5.6, 2017. <https://docs.unity3d.com/560/Documentation/Manual/NativePluginInterface.html> (accessed Dec. 1, 2026).
+[6] Unity Technologies. "Low-level Native Plugin Interface." Unity Manual, version 5.6, 2017. <https://docs.unity3d.com/560/Documentation/Manual/NativePluginInterface.html> (accessed Dec. 1, 2026). The 5.6 manual is cited on purpose: Cities: Skylines 1 is built on Unity 5.6, so later manuals describe an engine the game does not run.
 
 [7] A. Pardeike. "Introduction." Harmony. <https://harmony.pardeike.net/articles/intro.html> (accessed Dec. 1, 2026).
 

@@ -253,6 +253,26 @@ namespace TrackpadCameraControl.Rewrite
                 }
             }
 
+            /// <summary>The angles the tool holds, for the dev log and in-game scenarios.</summary>
+            public static string Describe(BuildingTool tool)
+            {
+                return "angle="
+                    + tool.m_angle
+                    + " mouse="
+                    + (MouseAngle != null ? MouseAngle.GetValue(tool) : "?")
+                    + " cached="
+                    + (CachedAngle != null ? CachedAngle.GetValue(tool) : "?")
+                    + " relocate="
+                    + tool.m_relocate;
+            }
+
+            /// <summary>The angle the ghost is drawn at, in radians; NaN when unknown.</summary>
+            public static float DrawnAngle(BuildingTool tool)
+            {
+                object raw = CachedAngle != null ? CachedAngle.GetValue(tool) : null;
+                return raw is float value ? value : float.NaN;
+            }
+
             /// <summary>Forces the lookups above to run now.</summary>
             internal static bool Touch()
             {

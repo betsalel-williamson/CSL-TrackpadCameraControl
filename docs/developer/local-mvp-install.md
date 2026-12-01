@@ -121,4 +121,4 @@ Windows in the VM needs a real Precision Touchpad. The Mac's built-in trackpad c
 
 To undo: `prlsrvctl usb del '<system name>'` returns the trackpad to the Mac, and `prlctl set "Windows 11" --smart-mouse-optimize auto` restores the pointer mode.
 
-Known leftovers: one of the trackpad's three USB interfaces fails to start in the VM (Device Manager shows code 10) without affecting gestures, and haptic click feedback did not work.
+Known leftovers: one of the trackpad's three USB interfaces fails to start in the VM (Device Manager shows code 10) without affecting gestures, and haptic click feedback did not work. Pressing the trackpad down and dragging was not found to drag in the game; a tap followed by a tap-and-drag does, and the dev trace showed the mod takes no contact during such a drag.

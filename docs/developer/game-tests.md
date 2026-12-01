@@ -39,6 +39,11 @@ The trigger file is `TrackpadCameraControl.uitest` beside the game's settings. W
 | `press`                               | What a mouse press does: selects the window under the pointer, or none over the city.          |
 | `camera-remember`                     | Notes where the camera is.                                                                     |
 | `expect-camera-moved [KIND]`          | The camera changed since then. `KIND`: `pan`, `zoom`, `turn`, `tilt`, `orbit`; default any.    |
+| `relocate-any`                        | Picks up the first building in the city for relocation, as the Relocate button does.           |
+| `ghost-remember`                      | Notes the angle the building being placed or relocated is drawn at.                            |
+| `expect-ghost-turned`                 | That angle changed since then, and stayed changed for a second.                                |
+| `ghost-dump`                          | Writes the building tool's angles to the dev log.                                              |
+| `tool-default`                        | Puts the building tool away.                                                                   |
 | `expect-camera-still`                 | The camera has not changed after one second.                                                   |
 | `game-camera on` / `off`              | Lets the game's own camera code run again, or holds it again.                                  |
 | `test-list`                           | Shows a small scrolling list, `TrackpadCameraControlTestList`, removed when the scenario ends. |
