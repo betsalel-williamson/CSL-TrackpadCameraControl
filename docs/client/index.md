@@ -15,6 +15,7 @@ Trackpad Camera Control moves the Cities: Skylines camera with trackpad gestures
 A window you have not pressed on does not take your gestures: the camera still moves under it. Press on the city to let a window go.
 
 - [Trackpad Camera Control player guide](#table-of-contents)
+  - [What's new in 1.1.0](./whats-new.md)
   - [Install and first run](./install-and-first-run.md)
   - [Camera controls](./camera-controls.md)
   - [Options](./options.md)

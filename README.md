@@ -2,9 +2,9 @@
 
 **Cities: Skylines I** mod for **trackpad** camera control — pan, orbit, and zoom via multitouch (pinch, two-finger), with hot-configurable Options.
 
-> Status: **macOS v1** — Maps+ gestures (pan, pinch zoom, rotate, orbit) via in-process **AppKit** capture. **Windows preview** — pan, pinch zoom, rotate and orbit: pan and pinch via **Direct Manipulation**, twist via Windows' manipulation recogniser. Content Manager / Workshop title: **Trackpad Camera Control**.
+> Status: **1.1** — pan, pinch zoom, rotate and orbit on **macOS** (in-process **AppKit** capture) and on **Windows** with a Precision Touchpad (**Direct Manipulation** for pan and pinch, Windows' manipulation recogniser for twist). Linux is not supported yet: the mod says so and offers to switch itself off.
 >
-> **Implementation status:** macOS AppKit first. Windows uses the system's own touchpad gestures (Direct Manipulation); Linux is a stub. Contacts MultitouchSupport and CAD three-finger orbit remain **future / unfinished**. High-level design and Options are platform-neutral.
+> Windows is tested on one setup so far (Windows 11 on ARM, Magic Trackpad on a Precision Touchpad driver); laptop touchpad reports are welcome. Contacts MultitouchSupport and CAD three-finger orbit remain **future / unfinished**.
 
 ![Content Manager / Workshop preview](mod/PreviewImage.png)
 
@@ -85,9 +85,9 @@ Learns continuous-input patterns from [Joystick Camera Control](https://github.c
 ## Platform
 
 - **Design / Options:** platform-neutral (shared gesture primitives + settings)
-- **v1 backend:** macOS trackpad (in-process AppKit capture in the mod DLL)
-- **Windows (preview):** Precision Touchpad pan and pinch through Direct Manipulation; two-finger twist through Windows' manipulation recogniser, fed with the touchpad's contacts — Windows recognises every gesture
-- **Stub:** Linux — same interface; contributions welcome
+- **macOS:** trackpad gestures through in-process AppKit capture in the mod DLL
+- **Windows:** Precision Touchpad pan and pinch through Direct Manipulation; two-finger twist through Windows' manipulation recogniser, fed with the touchpad's contacts — Windows recognises every gesture
+- **Linux:** not supported yet — the mod offers to switch itself off; contributions welcome
 
 ## License
 

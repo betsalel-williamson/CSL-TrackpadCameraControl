@@ -10,10 +10,10 @@ Fill shipping and rewrite columns on the same machine / OS when possible. Player
 
 | Field                 | Value                             |
 | --------------------- | --------------------------------- |
-| macOS version         |                                   |
-| Mac model             |                                   |
+| OS and version        |                                   |
+| Computer model        |                                   |
 | Trackpad              | Built-in / Magic Trackpad / other |
-| Chip                  | Apple silicon / Intel             |
+| Chip                  | Apple silicon / Intel / ARM64     |
 | Shipping commit / asm |                                   |
 | Rewrite commit / asm  |                                   |
 | Result                | Pass / Fail / Partial             |
@@ -91,7 +91,8 @@ Check each row for **shipping** and **rewrite**. Fail the row if either side reg
 - [ ] City loaded (not menus-only)
 - [ ] Session platform row filled
 - [ ] Cold-boot dual-cursor / Steam overlay quirks noted as external if seen — not a rewrite blocker by itself
-- [ ] Non-Mac Steam install (if available): enabling rewrite must not crash or disable the mod; gestures no-op; Options/Debug still open
+- [ ] Windows install: gestures work on a Precision Touchpad ([Local MVP install](./local-mvp-install.md) has the VM setup)
+- [ ] Linux install (if available): the mod must not crash; it shows the not-supported dialog; Options/Debug still open
 
 ## Optional flag builds (not ship parity)
 

@@ -7,6 +7,8 @@
 
 On Windows, Alt takes the place of Option (`⌥`). On Linux the gestures do nothing yet: the mod says so when the game starts and offers to switch itself off. If you can help add Linux touchpad support, the project would like to hear from you at `github.com/betsalel-williamson/CSL-TrackpadCameraControl`.
 
+Updating from 1.0? See [What's new](./whats-new.md).
+
 ## Install
 
 1. Subscribe to Harmony on the Steam Workshop and enable it in Content Manager.
