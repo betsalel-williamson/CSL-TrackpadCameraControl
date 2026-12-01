@@ -11,9 +11,9 @@ namespace TrackpadCameraControl.Rewrite
             {
                 Mod.Runtime?.Pipeline?.Tick();
             }
-            catch
+            catch (System.Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("GestureThreading.OnAfterSimulationTick", ex);
             }
         }
 
@@ -25,18 +25,18 @@ namespace TrackpadCameraControl.Rewrite
             {
                 GameUiSelection.ProcessMouseDown();
             }
-            catch
+            catch (System.Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("GestureThreading.OnUpdate", ex);
             }
 
             try
             {
                 DebugHost.ProcessPanelFocusVisual();
             }
-            catch
+            catch (System.Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("GestureThreading.OnUpdate#2", ex);
             }
         }
     }

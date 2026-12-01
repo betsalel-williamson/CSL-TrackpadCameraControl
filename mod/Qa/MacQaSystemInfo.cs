@@ -137,9 +137,9 @@ namespace TrackpadCameraControl.Rewrite
                     return;
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // fall through
+                ModLog.WarnOnce("MacQaSystemInfo.AppendOperatingSystem", ex);
             }
 #endif
             sb.AppendLine("OS: " + Environment.OSVersion);
@@ -157,9 +157,9 @@ namespace TrackpadCameraControl.Rewrite
                     return;
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // fall through
+                ModLog.WarnOnce("MacQaSystemInfo.AppendHardware", ex);
             }
 #endif
             string hwModel = TryReadSysctl("hw.model");
@@ -835,8 +835,9 @@ namespace TrackpadCameraControl.Rewrite
                     && _cfBooleanGetValue != null;
                 return _nativeReady;
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("MacQaSystemInfo.EnsureNative", ex);
                 _nativeReady = false;
                 return false;
             }

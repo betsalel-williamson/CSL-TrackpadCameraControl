@@ -75,8 +75,9 @@ namespace TrackpadCameraControl.Rewrite
                 current.ApplyGesturePreset(GesturePreset.MapsPlus);
                 return current;
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("SettingsStore.LoadOrFactory", ex);
                 _userPresets = new List<NamedPreset>();
                 _presetsHydrated = true;
                 ModSettings recovered = ModSettings.CreateFactoryDefaults();
@@ -84,8 +85,9 @@ namespace TrackpadCameraControl.Rewrite
                 {
                     SaveNow(recovered);
                 }
-                catch
+                catch (Exception saveEx)
                 {
+                    ModLog.WarnOnce("SettingsStore.LoadOrFactory.save", saveEx);
                     // ignore secondary write failure
                 }
 
@@ -299,8 +301,9 @@ namespace TrackpadCameraControl.Rewrite
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("SettingsStore.PeekSchemaVersion", ex);
                 return -1;
             }
 
@@ -337,8 +340,9 @@ namespace TrackpadCameraControl.Rewrite
                     return true;
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("SettingsStore.TryLoadCurrent", ex);
                 return false;
             }
         }

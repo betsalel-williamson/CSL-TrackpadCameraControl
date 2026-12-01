@@ -49,9 +49,9 @@ namespace TrackpadCameraControl.Rewrite
                 Harmony harmony = new Harmony(HarmonyId);
                 harmony.UnpatchAll(HarmonyId);
             }
-            catch
+            catch (Exception ex)
             {
-                // ignore
+                ModLog.WarnOnce("Patcher.UnpatchAll", ex);
             }
 
             patched = false;
@@ -81,9 +81,9 @@ namespace TrackpadCameraControl.Rewrite
             {
                 Debug.LogWarning(line);
             }
-            catch
+            catch (Exception ex)
             {
-                // ignore
+                ModLog.WarnOnce("Patcher.LogHarmonyMissingOnce", ex);
             }
         }
     }
@@ -107,8 +107,9 @@ namespace TrackpadCameraControl.Rewrite
             {
                 return InputGates.ShouldRunUiMouseWheel();
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("Patcher.Prefix", ex);
                 return true; // fail soft: the game's UI keeps its wheel
             }
         }
@@ -139,9 +140,9 @@ namespace TrackpadCameraControl.Rewrite
 
                 camera.FlushPendingAngleVelocity(Time.deltaTime);
             }
-            catch
+            catch (Exception ex)
             {
-                // Fail soft every frame.
+                ModLog.WarnOnce("Patcher.Postfix", ex);
             }
         }
     }

@@ -23,9 +23,9 @@ namespace TrackpadCameraControl.Rewrite
                     DebugHost.ApplyVisibility();
                 }
             }
-            catch
+            catch (System.Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("LoadingExtension.OnLevelLoaded", ex);
             }
         }
 
@@ -36,9 +36,9 @@ namespace TrackpadCameraControl.Rewrite
                 FeelEditor.FlushStore(true);
                 DebugHost.Destroy();
             }
-            catch
+            catch (System.Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("LoadingExtension.OnLevelUnloading", ex);
             }
         }
     }

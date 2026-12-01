@@ -60,8 +60,9 @@ namespace TrackpadCameraControl.Rewrite
                 method.Invoke(panel, new object[] { modName });
                 return true;
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("OptionsPanelNavigation.TrySelectMod", ex);
                 return false;
             }
         }

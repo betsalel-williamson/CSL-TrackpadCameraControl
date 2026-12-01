@@ -35,9 +35,9 @@ namespace TrackpadCameraControl.Rewrite
             {
                 Pipeline?.Shutdown();
             }
-            catch
+            catch (System.Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("ModRuntime.Shutdown", ex);
             }
 
             VanillaCameraSuppress.PreciseTrackpadScroll = false;

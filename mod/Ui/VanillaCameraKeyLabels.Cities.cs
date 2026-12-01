@@ -99,8 +99,9 @@ namespace TrackpadCameraControl.Rewrite
                 sb.Append(key.Key);
                 sb.Append('|');
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("VanillaCameraKeyLabels.Cities.AppendKeyFingerprint", ex);
                 sb.Append('|');
             }
         }
@@ -165,9 +166,9 @@ namespace TrackpadCameraControl.Rewrite
                     return Locale.Get(category, key);
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("VanillaCameraKeyLabels.Cities.TryLocale", ex);
             }
 
             return null;
@@ -185,8 +186,9 @@ namespace TrackpadCameraControl.Rewrite
                 string label = key.ToLocalizedString(KeyNameCategory);
                 return string.IsNullOrEmpty(label) ? null : label;
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("VanillaCameraKeyLabels.Cities.FormatBindingLabel", ex);
                 return null;
             }
         }
@@ -207,8 +209,9 @@ namespace TrackpadCameraControl.Rewrite
 
                 return key.Key != KeyCode.None;
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("VanillaCameraKeyLabels.Cities.IsBound", ex);
                 return false;
             }
         }
@@ -231,8 +234,9 @@ namespace TrackpadCameraControl.Rewrite
 
                 return field.GetValue(camera) as SavedInputKey;
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("VanillaCameraKeyLabels.Cities.ReadCameraKey", ex);
                 return null;
             }
         }
@@ -250,8 +254,9 @@ namespace TrackpadCameraControl.Rewrite
                     _cachedCamera = UnityEngine.Object.FindObjectOfType<CameraController>();
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("VanillaCameraKeyLabels.Cities.GetCameraController", ex);
                 _cachedCamera = null;
             }
 
@@ -273,8 +278,9 @@ namespace TrackpadCameraControl.Rewrite
                     BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
                 );
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("VanillaCameraKeyLabels.Cities.ResolveField", ex);
                 cached = null;
             }
 

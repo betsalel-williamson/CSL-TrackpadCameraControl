@@ -104,9 +104,9 @@ namespace TrackpadCameraControl.Rewrite
                 x = position.x;
                 z = position.z;
             }
-            catch
+            catch (Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("CitiesCameraAdapter.ClampPanTarget", ex);
             }
 #endif
         }
@@ -400,8 +400,9 @@ namespace TrackpadCameraControl.Rewrite
                 _available = false;
 #endif
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("CitiesCameraAdapter.EnsureCameraFields", ex);
                 _available = false;
             }
         }

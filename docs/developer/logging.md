@@ -13,6 +13,17 @@ The mod logs through **`ModLog`** (`mod/Host/ModLog.cs`):
 
 Lifecycle messages (mod enable, gestures armed, AppKit monitor start/fail, focus activation, Options navigation errors) always use `ModLog.Info`.
 
+## Swallowed exceptions
+
+The mod fails soft: an exception in its own code must not break the game, so most entry points catch everything. Every such `catch` reports what it caught:
+
+| Call                        | Use                                                                                                                                                         |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ModLog.Warn(message)`      | Something went wrong and the mod carries on. In-game it is `Debug.LogWarning`.                                                                              |
+| `ModLog.WarnOnce(site, ex)` | In a `catch` that swallows. Logs the exception type and message the first time `site` fails, then not again, so it is safe on per-frame and per-tick paths. |
+
+`site` is `File.Method`, with a suffix when one method has more than one `catch`. A `catch` that does not log carries a comment saying why silence is right.
+
 ## Maintainer capture trace
 
 Per-frame capture dumps are **off by default**. Enable only when debugging capture fill:

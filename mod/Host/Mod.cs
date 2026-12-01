@@ -63,9 +63,9 @@ namespace TrackpadCameraControl.Rewrite
                     return product;
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("Mod.GetProductVersionDisplay", ex);
             }
 
             return null;
@@ -81,9 +81,9 @@ namespace TrackpadCameraControl.Rewrite
                     return built;
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("Mod.GetAssemblyBuildTimestampUtcDisplay", ex);
             }
 
             return null;
@@ -101,8 +101,9 @@ namespace TrackpadCameraControl.Rewrite
 
                 return v.ToString();
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("Mod.GetAssemblyIdentityDisplay", ex);
                 return null;
             }
         }
@@ -161,9 +162,9 @@ namespace TrackpadCameraControl.Rewrite
             {
                 Runtime?.Pipeline?.ArmCapture();
             }
-            catch
+            catch (Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("Mod.ArmCaptureOnLevelLoaded", ex);
             }
         }
 
@@ -235,8 +236,9 @@ namespace TrackpadCameraControl.Rewrite
                     Runtime.Pipeline.LogUnsupportedCaptureOnce();
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("Mod.OnEnabled", ex);
                 // Fail soft: never retry AppKit construction — use noop so enable succeeds.
                 EnsureSettingsInternal();
                 _editorCache = new FeelEditor(_settingsCache, FeelEditor.ActiveStore);
@@ -257,8 +259,9 @@ namespace TrackpadCameraControl.Rewrite
                     Patcher.LogHarmonyMissingOnce();
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("Mod.OnEnabled#2", ex);
                 Patcher.LogHarmonyMissingOnce();
             }
 
@@ -267,9 +270,9 @@ namespace TrackpadCameraControl.Rewrite
                 DebugHost.EnsureCreated(Editor);
                 DebugHost.ApplyVisibility();
             }
-            catch
+            catch (Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("Mod.OnEnabled#3", ex);
             }
 #endif
         }
@@ -284,9 +287,9 @@ namespace TrackpadCameraControl.Rewrite
                     Patcher.UnpatchAll();
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // ignore
+                ModLog.WarnOnce("Mod.OnDisabled", ex);
             }
 
             try
@@ -294,9 +297,9 @@ namespace TrackpadCameraControl.Rewrite
                 DebugHost.Destroy();
                 VanillaCameraKeyLabelsWatch.Unhook();
             }
-            catch
+            catch (Exception ex)
             {
-                // ignore
+                ModLog.WarnOnce("Mod.OnDisabled#2", ex);
             }
 #endif
             VanillaCameraSuppress.PreciseTrackpadScroll = false;
@@ -305,18 +308,18 @@ namespace TrackpadCameraControl.Rewrite
             {
                 FeelEditor.FlushStore(true);
             }
-            catch
+            catch (Exception ex)
             {
-                // ignore
+                ModLog.WarnOnce("Mod.OnDisabled#3", ex);
             }
 
             try
             {
                 Runtime?.Shutdown();
             }
-            catch
+            catch (Exception ex)
             {
-                // ignore
+                ModLog.WarnOnce("Mod.OnDisabled#4", ex);
             }
 
             Runtime = null;
@@ -365,9 +368,9 @@ namespace TrackpadCameraControl.Rewrite
                     return true;
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("Mod.IsE2eInjectEnabled", ex);
             }
 
             return false;
