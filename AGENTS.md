@@ -6,7 +6,8 @@ Trackpad Camera Control is a Cities: Skylines 1 mod (C#, net35, Harmony) that tu
 
 | Path                                         | What it is                                                          |
 | -------------------------------------------- | ------------------------------------------------------------------- |
-| `mod/`                                       | The mod that ships. Work here.                                      |
+| `mod/`                                       | The part of the mod that touches the game. Needs the game to build. |
+| `src/TrackpadCameraControl.Core/`            | Everything else in the mod: policy, feel, settings, math, logging.  |
 | `src/TrackpadCameraControl.Gestures/`        | Gesture capture library the mod uses. Knows nothing about the game. |
 | `tests/TrackpadCameraControl.Rewrite.Tests/` | Unit tests for both of the above.                                   |
 | `tests/game-ui/`                             | Scenarios that run inside the game (`npm run test:game`).           |
@@ -19,12 +20,14 @@ Trackpad Camera Control is a Cities: Skylines 1 mod (C#, net35, Harmony) that tu
 `npm run sa:rewrite:layer-import` enforces these.
 
 - **The gesture library** never references the game, Harmony, or the mod's own types.
-- **`mod/Policy`, `mod/Apply`, `mod/Feel`** are plain C#: no `using UnityEngine`, `ICities`, `ColossalFramework` or Harmony. That keeps them unit-testable.
-- **Files that touch the game** in those folders are named `Game*`, `Cities*` or `*Adapter`. The name is what exempts them from the rule above.
+- **The core library** never references `UnityEngine`, `ICities`, `ColossalFramework` or Harmony. Code that needs no game type goes there, where unit tests reach it. There is no `#if` for the game anywhere.
+- **The core library asks the game for things through `GameServices`** hooks, which `mod/Host/GameWiring.cs` fills in. Add a hook when core code needs something new from the game.
+- **Files under `mod/Apply`** are game adapters and are named `Game*`, `Cities*` or `*Adapter`.
 - **Private game members** (reflection, `AccessTools`) are looked up in `mod/Apply/GameInternals.cs` and nowhere else.
 - **Harmony patches** go through `Patcher.TryPatch`, one at a time, with the patch method in the `Patches` class.
 - **Swallowed exceptions** are reported with `ModLog.WarnOnce("File.Method", ex)`. No bare `catch`.
-- **AppKit and multitouch P/Invoke** belong in the gesture library, not in `mod/`.
+- **AppKit and multitouch P/Invoke** belong in the gesture library, not in `mod/` or the core library.
+- **CI does not build `mod/`**, because that needs the game. After changing it, build it locally and run the in-game scenarios.
 
 ## Validate
 
@@ -51,7 +54,7 @@ npm run test:game
 - **dotnet** is installed in `~/.dotnet` and is often not on `PATH`. The repo scripts add it themselves; for a bare `dotnet` command, run `export PATH="$HOME/.dotnet:$PATH"` first. The SDK is pinned to 8.0 in `global.json`.
 - **Node** 22.12 or newer for the repo; the guide site in `site/` needs 22.23.4 or newer.
 - **semgrep** is optional locally. `npm run sa:rewrite` reports it as skipped when the CLI is missing and still runs the other three checks. The Semgrep app scans every pull request.
-- **Building the mod deploys it** into the game's Mods folder, replacing whatever is installed. Pass `-p:SkipModDeploy=true` to build without deploying. `npm run validate` already does.
+- **Building the mod deploys it** into the game's Mods folder, replacing whatever is installed. Pass `-p:SkipModDeploy=true` to build without deploying. `npm run validate` does not build the mod at all.
 - **`npm run format:docs`** rewrites `docs/features/selection-aware-gestures.md` every time. Restore it with `git checkout` unless you meant to edit it.
 - **Docs rules** (mdcp): no markdown links from one guide into another (`docs/developer` to `docs/client`); name the path in backticks. No "see below" without a link.
 

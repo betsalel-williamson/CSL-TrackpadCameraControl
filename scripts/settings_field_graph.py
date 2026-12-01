@@ -100,10 +100,21 @@ def parse_mod_settings_fields(source: str) -> list[dict]:
 
 
 def collect_reads_writes(
-    mod_root: Path, field_names: list[str]
+    roots: list[Path], field_names: list[str]
 ) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
     reads: dict[str, set[str]] = defaultdict(set)
     writes: dict[str, set[str]] = defaultdict(set)
+    for mod_root in roots:
+        _collect_root(mod_root, field_names, reads, writes)
+    return reads, writes
+
+
+def _collect_root(
+    mod_root: Path,
+    field_names: list[str],
+    reads: dict[str, set[str]],
+    writes: dict[str, set[str]],
+) -> None:
     for path in mod_root.rglob("*.cs"):
         rel_parts = path.relative_to(mod_root).parts
         if not rel_parts:
@@ -119,7 +130,6 @@ def collect_reads_writes(
                     writes[name].add(rel)
                 else:
                     reads[name].add(rel)
-    return reads, writes
 
 
 def main() -> int:
@@ -140,9 +150,8 @@ def main() -> int:
 
     script_dir = Path(__file__).resolve().parent
     repo = args.repo_root or find_repo_root(script_dir)
-    settings_path = repo / "mod" / "Feel" / "ModSettings.cs"
-    if not settings_path.is_file():
-        settings_path = repo / "mod" / "Settings" / "ModSettings.cs"
+    core_root = repo / "src" / "TrackpadCameraControl.Core"
+    settings_path = core_root / "Feel" / "ModSettings.cs"
     mod_root = repo / "mod"
 
     if not settings_path.is_file():
@@ -153,7 +162,7 @@ def main() -> int:
         settings_path.read_text(encoding="utf-8", errors="replace")
     )
     names = [f["name"] for f in fields]
-    reads, writes = collect_reads_writes(mod_root, names)
+    reads, writes = collect_reads_writes([core_root, mod_root], names)
 
     failures: list[str] = []
     warnings: list[str] = []
@@ -167,7 +176,7 @@ def main() -> int:
         print(msg, file=sys.stderr, flush=True)
 
     if not args.quiet:
-        out(f"settings-field-graph: scanning {mod_root}")
+        out(f"settings-field-graph: scanning {core_root} and {mod_root}")
         out(
             f"  fields={len(fields)} chrome={len(CHROME)} "
             f"seed_identity={len(SEED_IDENTITY)} schema_non_field={len(SCHEMA_NON_FIELD)}"

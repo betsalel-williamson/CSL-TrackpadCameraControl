@@ -7,7 +7,7 @@ namespace TrackpadCameraControl.Rewrite
     /// Debug host: floating panel chrome over the same FeelCatalog + shared FeelEditor.
     /// Catalog binding is shared with Options via <see cref="FeelHostBinder"/>.
     /// </summary>
-    public static partial class DebugHost
+    public static class DebugHost
     {
         private static FeelEditor _editor;
         private static bool _settingsHooked;
@@ -17,7 +17,7 @@ namespace TrackpadCameraControl.Rewrite
         /// <summary>True when AssistUiEnabled && !DebugPanelDismissed.</summary>
         public static bool IsVisible { get; private set; }
 
-        public static string Title => Mod.DebugPanelTitle;
+        public static string Title => BuildIdentity.DebugPanelTitle;
 
         public static FeelEditor Editor => _editor;
 
@@ -39,7 +39,7 @@ namespace TrackpadCameraControl.Rewrite
         public static IList<FeelPanelEntry> BuildPanelModel(FeelEditor editor = null)
         {
             FeelEditor target = editor ?? _editor;
-            return FeelHostBinder.BuildPanelModel(target);
+            return FeelPanelModel.Build(target);
         }
 
         public static void EnsureCreated(FeelEditor editor = null)
@@ -50,7 +50,7 @@ namespace TrackpadCameraControl.Rewrite
             }
             else if (_editor == null)
             {
-                ModSettings settings = Mod.Settings;
+                ModSettings settings = ModState.Settings;
                 SettingsStore store =
                     FeelEditor.ActiveStore ?? new SettingsStore(SettingsStore.DefaultPath());
                 FeelEditor.ActiveStore = store;
@@ -64,9 +64,7 @@ namespace TrackpadCameraControl.Rewrite
             }
 
             IsCreated = true;
-#if HAS_CITIES
-            EnsurePanelBuilt();
-#endif
+            GameServices.Run(GameServices.DebugPanelEnsureBuilt);
             ApplyVisibility();
         }
 
@@ -76,16 +74,12 @@ namespace TrackpadCameraControl.Rewrite
             if (settings == null)
             {
                 IsVisible = false;
-#if HAS_CITIES
-                ApplyPanelVisibility();
-#endif
+                GameServices.Run(GameServices.DebugPanelApplyVisibility);
                 return;
             }
 
             IsVisible = ShouldShowRoot(settings.AssistUiEnabled, settings.DebugPanelDismissed);
-#if HAS_CITIES
-            ApplyPanelVisibility();
-#endif
+            GameServices.Run(GameServices.DebugPanelApplyVisibility);
         }
 
         /// <summary>Shared visibility rule with shipping TuningPanelHost.</summary>
@@ -108,9 +102,7 @@ namespace TrackpadCameraControl.Rewrite
                 _settingsHooked = false;
             }
 
-#if HAS_CITIES
-            DestroyPanel();
-#endif
+            GameServices.Run(GameServices.DebugPanelDestroy);
             IsCreated = false;
             IsVisible = false;
             _editor = null;
@@ -118,11 +110,14 @@ namespace TrackpadCameraControl.Rewrite
 
         private static void OnSettingsChanged()
         {
-#if HAS_CITIES
-            OnPanelSettingsChanged();
-#else
-            ApplyVisibility();
-#endif
+            if (GameServices.DebugPanelSettingsChanged != null)
+            {
+                GameServices.DebugPanelSettingsChanged();
+            }
+            else
+            {
+                ApplyVisibility();
+            }
         }
     }
 }

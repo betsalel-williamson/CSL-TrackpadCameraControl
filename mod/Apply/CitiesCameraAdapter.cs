@@ -1,7 +1,5 @@
 using System;
-#if HAS_CITIES
 using UnityEngine;
-#endif
 
 namespace TrackpadCameraControl.Rewrite
 {
@@ -72,7 +70,6 @@ namespace TrackpadCameraControl.Rewrite
 
         public void ClampPanTarget(ref float x, ref float z)
         {
-#if HAS_CITIES
             try
             {
                 GameAreaManager areas = GameAreaManager.instance;
@@ -96,7 +93,6 @@ namespace TrackpadCameraControl.Rewrite
             {
                 ModLog.WarnOnce("CitiesCameraAdapter.ClampPanTarget", ex);
             }
-#endif
         }
 
         public void AddAngleVelocity(float yawDelta, float pitchDelta)
@@ -141,8 +137,8 @@ namespace TrackpadCameraControl.Rewrite
             }
 
             Type vectorType = GameInternals.Camera.AngleVelocity.FieldType;
-            float x = GameInternals.Vectors.Get(vec, 0);
-            float y = GameInternals.Vectors.Get(vec, 1);
+            float x = GameReflection.Vectors.Get(vec, 0);
+            float y = GameReflection.Vectors.Get(vec, 1);
             if (float.IsNaN(x))
             {
                 x = 0f;
@@ -153,8 +149,8 @@ namespace TrackpadCameraControl.Rewrite
                 y = 0f;
             }
 
-            object next = GameInternals.Vectors.With(vec, vectorType, 0, x + yawDelta);
-            next = GameInternals.Vectors.With(next, vectorType, 1, y + pitchDelta);
+            object next = GameReflection.Vectors.With(vec, vectorType, 0, x + yawDelta);
+            next = GameReflection.Vectors.With(next, vectorType, 1, y + pitchDelta);
             GameInternals.Camera.AngleVelocity.SetValue(cam, next);
         }
 
@@ -192,8 +188,8 @@ namespace TrackpadCameraControl.Rewrite
             }
 
             Type vectorType = GameInternals.Camera.AngleVelocity.FieldType;
-            float x = GameInternals.Vectors.Get(vec, 0);
-            float y = GameInternals.Vectors.Get(vec, 1);
+            float x = GameReflection.Vectors.Get(vec, 0);
+            float y = GameReflection.Vectors.Get(vec, 1);
             if (float.IsNaN(x))
             {
                 x = 0f;
@@ -214,8 +210,8 @@ namespace TrackpadCameraControl.Rewrite
                 y = 0f;
             }
 
-            object next = GameInternals.Vectors.With(vec, vectorType, 0, x);
-            next = GameInternals.Vectors.With(next, vectorType, 1, y);
+            object next = GameReflection.Vectors.With(vec, vectorType, 0, x);
+            next = GameReflection.Vectors.With(next, vectorType, 1, y);
             GameInternals.Camera.AngleVelocity.SetValue(cam, next);
         }
 
@@ -226,7 +222,7 @@ namespace TrackpadCameraControl.Rewrite
                 return float.NaN;
             }
 
-            return GameInternals.Vectors.Get(
+            return GameReflection.Vectors.Get(
                 GameInternals.Camera.TargetPosition.GetValue(cam),
                 index
             );
@@ -240,7 +236,7 @@ namespace TrackpadCameraControl.Rewrite
             }
 
             object vec = GameInternals.Camera.TargetPosition.GetValue(cam);
-            vec = GameInternals.Vectors.With(
+            vec = GameReflection.Vectors.With(
                 vec,
                 GameInternals.Camera.TargetPosition.FieldType,
                 index,
@@ -260,7 +256,10 @@ namespace TrackpadCameraControl.Rewrite
                 return float.NaN;
             }
 
-            return GameInternals.Vectors.Get(GameInternals.Camera.TargetAngle.GetValue(cam), index);
+            return GameReflection.Vectors.Get(
+                GameInternals.Camera.TargetAngle.GetValue(cam),
+                index
+            );
         }
 
         private void SetAngleComponent(int index, float value)
@@ -272,13 +271,13 @@ namespace TrackpadCameraControl.Rewrite
 
             Type vectorType = GameInternals.Camera.TargetAngle.FieldType;
             object target = GameInternals.Camera.TargetAngle.GetValue(cam);
-            target = GameInternals.Vectors.With(target, vectorType, index, value);
+            target = GameReflection.Vectors.With(target, vectorType, index, value);
             GameInternals.Camera.TargetAngle.SetValue(cam, target);
 
             if (GameInternals.Camera.CurrentAngle != null)
             {
                 object current = GameInternals.Camera.CurrentAngle.GetValue(cam);
-                current = GameInternals.Vectors.With(current, vectorType, index, value);
+                current = GameReflection.Vectors.With(current, vectorType, index, value);
                 GameInternals.Camera.CurrentAngle.SetValue(cam, current);
             }
         }
@@ -293,7 +292,6 @@ namespace TrackpadCameraControl.Rewrite
 
             if (_cachedController != null)
             {
-#if HAS_CITIES
                 var mb = _cachedController as MonoBehaviour;
                 if (mb != null && mb)
                 {
@@ -302,17 +300,9 @@ namespace TrackpadCameraControl.Rewrite
                 }
 
                 _cachedController = null;
-#else
-                cam = _cachedController;
-                return true;
-#endif
             }
 
-#if HAS_CITIES
             cam = UnityEngine.Object.FindObjectOfType<CameraController>();
-#else
-            cam = null;
-#endif
             if (cam == null)
             {
                 return false;

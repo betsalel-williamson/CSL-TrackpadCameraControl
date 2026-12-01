@@ -1,7 +1,5 @@
 using System;
-#if HAS_CITIES
 using UnityEngine;
-#endif
 
 namespace TrackpadCameraControl.Rewrite
 {
@@ -28,7 +26,6 @@ namespace TrackpadCameraControl.Rewrite
                 return false;
             }
 
-#if HAS_CITIES
             try
             {
                 ToolBase tool =
@@ -58,11 +55,9 @@ namespace TrackpadCameraControl.Rewrite
             {
                 ModLog.WarnOnce("CitiesSelectionContext.TryApplyObjectYawDelta", ex);
             }
-#endif
             return false;
         }
 
-#if HAS_CITIES
         private static float NormalizeDegrees(float degrees)
         {
             degrees %= 360f;
@@ -73,6 +68,5 @@ namespace TrackpadCameraControl.Rewrite
 
             return degrees;
         }
-#endif
     }
 }

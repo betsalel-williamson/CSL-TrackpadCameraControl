@@ -1,7 +1,5 @@
 using TrackpadCameraControl.Gestures;
-#if HAS_CITIES
 using UnityEngine;
-#endif
 
 namespace TrackpadCameraControl.Rewrite
 {
@@ -14,7 +12,6 @@ namespace TrackpadCameraControl.Rewrite
     {
         public static GestureFrame Enrich(GestureFrame frame)
         {
-#if HAS_CITIES
             try
             {
                 uint mods = frame.modifiers;
@@ -44,7 +41,6 @@ namespace TrackpadCameraControl.Rewrite
             {
                 ModLog.WarnOnce("GameModifierKeys.Enrich", ex);
             }
-#endif
             return frame;
         }
     }

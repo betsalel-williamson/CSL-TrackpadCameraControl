@@ -1,4 +1,3 @@
-#if HAS_CITIES
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -348,7 +347,7 @@ namespace TrackpadCameraControl.Rewrite
         {
             try
             {
-                if (!VanillaCameraKeyLabels.IsWatchedCameraKey(__instance))
+                if (!VanillaCameraKeyBindings.IsWatchedCameraKey(__instance))
                 {
                     return;
                 }
@@ -362,4 +361,3 @@ namespace TrackpadCameraControl.Rewrite
         }
     }
 }
-#endif

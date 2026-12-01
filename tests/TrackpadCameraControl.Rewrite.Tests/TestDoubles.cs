@@ -43,10 +43,9 @@ namespace TrackpadCameraControl.Rewrite.Tests
         }
     }
 
-    /// <summary>Enables / disables rewrite <see cref="Mod"/> for InputGates policies that need IsModActive.</summary>
+    /// <summary>Starts and stops the mod's runtime for InputGates policies that need IsModActive.</summary>
     internal sealed class ModTestHarness : IDisposable
     {
-        private readonly Mod _mod;
         private readonly string _dir;
 
         public ModTestHarness(ModSettings seedSettings = null)
@@ -67,13 +66,13 @@ namespace TrackpadCameraControl.Rewrite.Tests
                 store.LoadOrFactory();
             }
 
-            _mod = new Mod();
-            _mod.OnEnabled();
+            ModLifecycle.StartRuntime();
+            ModLifecycle.ShowDebugPanel();
         }
 
         public void Dispose()
         {
-            _mod.OnDisabled();
+            ModLifecycle.Stop();
             FeelEditor.ActiveStore = null;
             try
             {
@@ -93,7 +92,7 @@ namespace TrackpadCameraControl.Rewrite.Tests
     {
         public static void Reset()
         {
-            new Mod().OnDisabled();
+            ModLifecycle.Stop();
             FeelEditor.ActiveStore = null;
         }
     }

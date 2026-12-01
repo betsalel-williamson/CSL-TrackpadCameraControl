@@ -65,6 +65,7 @@ WorkshopStagingArea/<guid>/
   PreviewImage.png          ← beside Content/ (thumbnail)
   Content/
     TrackpadCameraControl.dll
+    TrackpadCameraControl.Core.dll
     TrackpadCameraControl.Gestures.dll
     CitiesHarmony.API.dll
 ```

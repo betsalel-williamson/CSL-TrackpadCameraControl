@@ -10,7 +10,7 @@ namespace TrackpadCameraControl.Rewrite.Tests
         [Fact]
         public void GetProductVersionDisplay_MatchesPackageSemverShape()
         {
-            string product = Mod.GetProductVersionDisplay();
+            string product = BuildIdentity.GetProductVersionDisplay();
             Assert.False(string.IsNullOrEmpty(product));
             string[] parts = product.Split('.');
             Assert.True(parts.Length >= 2, "product version should be at least major.minor");
@@ -21,7 +21,7 @@ namespace TrackpadCameraControl.Rewrite.Tests
         [Fact]
         public void GetAssemblyBuildTimestampUtcDisplay_IsPresentAndParses()
         {
-            string built = Mod.GetAssemblyBuildTimestampUtcDisplay();
+            string built = BuildIdentity.GetAssemblyBuildTimestampUtcDisplay();
             Assert.False(string.IsNullOrEmpty(built));
             Assert.True(
                 DateTime.TryParse(
@@ -38,7 +38,7 @@ namespace TrackpadCameraControl.Rewrite.Tests
         [Fact]
         public void GetAssemblyIdentityDisplay_HasFourComponents()
         {
-            string asm = Mod.GetAssemblyIdentityDisplay();
+            string asm = BuildIdentity.GetAssemblyIdentityDisplay();
             Assert.False(string.IsNullOrEmpty(asm));
             string[] parts = asm.Split('.');
             Assert.Equal(4, parts.Length);
@@ -47,7 +47,7 @@ namespace TrackpadCameraControl.Rewrite.Tests
         [Fact]
         public void GetBuildInfoFooterDisplay_RespectsDevBuildIdentity()
         {
-            string footer = Mod.GetBuildInfoFooterDisplay();
+            string footer = BuildIdentity.GetBuildInfoFooterDisplay();
             if (BuildInfo.ShowDevBuildIdentity)
             {
                 Assert.False(string.IsNullOrEmpty(footer));
@@ -64,7 +64,7 @@ namespace TrackpadCameraControl.Rewrite.Tests
         [Fact]
         public void GetBuildInfoPanelDisplay_RespectsDevBuildIdentity()
         {
-            string line = Mod.GetBuildInfoPanelDisplay();
+            string line = BuildIdentity.GetBuildInfoPanelDisplay();
             if (BuildInfo.ShowDevBuildIdentity)
             {
                 Assert.False(string.IsNullOrEmpty(line));
@@ -80,7 +80,7 @@ namespace TrackpadCameraControl.Rewrite.Tests
         [Fact]
         public void OptionsTitle_MatchesShippingProductName()
         {
-            string title = Mod.OptionsTitle;
+            string title = BuildIdentity.OptionsTitle;
             Assert.StartsWith("Trackpad Camera Control (macOS)", title);
             Assert.DoesNotContain("Rewrite", title);
         }
@@ -88,25 +88,24 @@ namespace TrackpadCameraControl.Rewrite.Tests
         [Fact]
         public void Description_DoesNotAdvertiseRewriteInContentManager()
         {
-            Mod mod = new Mod();
-            Assert.DoesNotContain("Rewrite", mod.Description);
+            Assert.DoesNotContain("Rewrite", BuildIdentity.Description);
         }
 
         [Fact]
         public void DebugPanelTitle_UsesProductSemverByDefault()
         {
-            string title = Mod.DebugPanelTitle;
+            string title = BuildIdentity.DebugPanelTitle;
             Assert.StartsWith("Trackpad Camera Control (macOS) ", title);
             Assert.DoesNotContain("Rewrite", title);
             string token = BuildInfo.ShowDevBuildIdentity
-                ? Mod.GetAssemblyIdentityDisplay()
-                : Mod.GetProductVersionDisplay();
+                ? BuildIdentity.GetAssemblyIdentityDisplay()
+                : BuildIdentity.GetProductVersionDisplay();
             Assert.False(string.IsNullOrEmpty(token));
             Assert.EndsWith(token, title);
             if (!BuildInfo.ShowDevBuildIdentity)
             {
-                Assert.Equal(Mod.GetProductVersionDisplay(), token);
-                string asm = Mod.GetAssemblyIdentityDisplay();
+                Assert.Equal(BuildIdentity.GetProductVersionDisplay(), token);
+                string asm = BuildIdentity.GetAssemblyIdentityDisplay();
                 if (!string.IsNullOrEmpty(asm) && asm != token)
                 {
                     Assert.False(

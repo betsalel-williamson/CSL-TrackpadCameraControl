@@ -1,8 +1,5 @@
 using System;
 using System.Collections.Generic;
-#if HAS_CITIES
-using UnityEngine;
-#endif
 
 namespace TrackpadCameraControl.Rewrite
 {
@@ -11,6 +8,14 @@ namespace TrackpadCameraControl.Rewrite
         public const string Prefix = "[TrackpadCameraControl] ";
 
         internal static Action<string> TestSink;
+
+        /// <summary>
+        /// Where lines go in the game: the mod sets these to Unity's log when it is switched on.
+        /// This library has no game reference, so until then lines reach only the dev file.
+        /// </summary>
+        public static Action<string> GameInfo;
+
+        public static Action<string> GameWarn;
 
         /// <summary>
         /// Dev builds only: every line is also appended here, so the game test driver can read
@@ -56,9 +61,11 @@ namespace TrackpadCameraControl.Rewrite
             }
 
             AppendToFile(message);
-#if HAS_CITIES
-            Debug.Log(Prefix + message);
-#endif
+            Action<string> game = GameInfo;
+            if (game != null)
+            {
+                game(Prefix + message);
+            }
         }
 
         /// <summary>Something went wrong but the mod carries on.</summary>
@@ -77,9 +84,11 @@ namespace TrackpadCameraControl.Rewrite
             }
 
             AppendToFile("WARN " + message);
-#if HAS_CITIES
-            Debug.LogWarning(Prefix + message);
-#endif
+            Action<string> game = GameWarn;
+            if (game != null)
+            {
+                game(Prefix + message);
+            }
         }
 
         /// <summary>
