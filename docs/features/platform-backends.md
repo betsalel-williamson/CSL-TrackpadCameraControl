@@ -2,6 +2,8 @@
 
 ## Intent
 
+New to this? Read [how gestures reach the camera](./how-gestures-reach-the-camera.md) first: it explains what each backend does and why. This shard is the contract a backend must keep.
+
 Keep product language and Options **platform-neutral**. Isolate OS capture behind one shared primitive/frame contract in the [gesture library](../glossary/gesture-library.md). The [mod surface](../glossary/mod-surface.md) only selects and connects an `IGestureSource` — it does not own AppKit P/Invoke ([ADR 0006](./adr/0006-gesture-library-vs-mod-surface.md)).
 
 ## Policy
@@ -61,18 +63,7 @@ A backend in the gesture library must:
 
 ## Layers in the gesture library
 
-One shipped DLL carries every platform's code, so the layers keep a system from running another's:
-
-| Layer        | Where                                        | What it may do                                                                                    |
-| ------------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Native       | `Apple/`, `Windows/`                         | Call the operating system. The only place with `DllImport`. No decisions about gestures.          |
-| Mapping      | `*GestureMapper.cs`                          | Turn what the system reported into the shared primitives. No native calls.                        |
-| Conditioning | `Conditioning/`                              | Decide what is passed on and when: rest, lift, smoothing, pinch against twist. Knows no platform. |
-| Source       | `AppleGestureSource`, `WindowsGestureSource` | Connect the three and queue frames.                                                               |
-
-- Native calls are bound when first made, not when a type loads, and each platform's source is created in its own method in `GesturePipeline`, so a type written for one system is never touched on another.
-- `HostPlatform` in the core library is the one place that asks which system this is.
-- `npm run sa:rewrite:layer-import` enforces all of this.
+One shipped DLL carries every platform's code. Native calls live only under `Apple/` and `Windows/`; mappers and `Conditioning/` are plain code; `HostPlatform` in the core library is the one place that asks which system this is, and `GesturePipeline` creates each platform's source in its own method. `npm run sa:rewrite:layer-import` enforces it. The reasons, with diagrams and sources, are in [how gestures reach the camera](./how-gestures-reach-the-camera.md).
 
 ## Acceptance
 
