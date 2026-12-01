@@ -14,6 +14,9 @@ namespace TrackpadCameraControl.Gestures
 
         private readonly Queue<string> _updates = new Queue<string>();
         private readonly Stopwatch _clock = new Stopwatch();
+        private readonly Queue<string> _contest = new Queue<string>();
+        private readonly Stopwatch _contestClock = new Stopwatch();
+        private string _lastOwner;
         private float _lastX;
         private float _lastY;
         private float _panX;
@@ -81,6 +84,34 @@ namespace TrackpadCameraControl.Gestures
             _lastY = y;
         }
 
+        /// <summary>
+        /// Pinch against twist, for one update: Direct Manipulation's zoom factor so far, the
+        /// recogniser's spread so far (log), how far the fingers have turned so far (radians),
+        /// and which of them has the gesture.
+        /// </summary>
+        public void Contest(float scale, float contactSpread, float rotationTotal, string owner)
+        {
+            if (!Enabled || _contest.Count >= Keep)
+            {
+                return;
+            }
+
+            float spread = scale > 0f ? (float)Math.Log(scale) : 0f;
+            string entry =
+                _contestClock.ElapsedMilliseconds
+                + ":"
+                + spread.ToString("F3")
+                + "|"
+                + contactSpread.ToString("F3")
+                + "/"
+                + rotationTotal.ToString("F3")
+                + (owner == _lastOwner ? "" : "=" + owner);
+            _lastOwner = owner;
+            _contest.Enqueue(entry);
+            _contestClock.Reset();
+            _contestClock.Start();
+        }
+
         /// <summary>The gesture ended: write it out and start afresh.</summary>
         public void Finish(Action<string> log)
         {
@@ -110,6 +141,17 @@ namespace TrackpadCameraControl.Gestures
                 log("trace (ms:reported>passed): " + string.Join(" ", _updates.ToArray()));
             }
 
+            if (Enabled && _contest.Count > 0)
+            {
+                // ms since the last entry : spread travel / turn travel, "=Owner" when it changes
+                log(
+                    "contest (ms:zoom spread|contact spread/turn): "
+                        + string.Join(" ", _contest.ToArray())
+                );
+            }
+
+            _contest.Clear();
+            _lastOwner = null;
             _updates.Clear();
             _panX = 0f;
             _panY = 0f;

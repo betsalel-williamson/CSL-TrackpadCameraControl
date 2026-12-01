@@ -123,16 +123,19 @@ namespace TrackpadCameraControl.Rewrite.Tests
         public void PinchTwistRule_TheClearerOneTakesTheGesture()
         {
             // Spread by 20% with the hand turned 0.1 rad: a pinch.
-            Assert.True(PinchTwistRule.PinchTakes(1.2f, 0.1f));
-            Assert.False(PinchTwistRule.TwistTakes(1.2f, 0.1f));
+            float spread20 = PinchTwistRule.PinchTravel(1.2f);
+            Assert.True(PinchTwistRule.PinchTakes(spread20, 0.1f));
+            Assert.False(PinchTwistRule.TwistTakes(spread20, 0.1f));
 
             // Turned 0.5 rad with the spread up 5%: a twist.
-            Assert.True(PinchTwistRule.TwistTakes(1.05f, 0.5f));
-            Assert.False(PinchTwistRule.PinchTakes(1.05f, 0.5f));
+            float spread5 = PinchTwistRule.PinchTravel(1.05f);
+            Assert.True(PinchTwistRule.TwistTakes(spread5, 0.5f));
+            Assert.False(PinchTwistRule.PinchTakes(spread5, 0.5f));
 
             // Neither is clear yet.
-            Assert.False(PinchTwistRule.PinchTakes(1.01f, 0.05f));
-            Assert.False(PinchTwistRule.TwistTakes(1.01f, 0.05f));
+            float spread1 = PinchTwistRule.PinchTravel(1.01f);
+            Assert.False(PinchTwistRule.PinchTakes(spread1, 0.05f));
+            Assert.False(PinchTwistRule.TwistTakes(spread1, 0.05f));
 
             // Closing counts the same as spreading.
             Assert.Equal(PinchTwistRule.PinchTravel(2f), PinchTwistRule.PinchTravel(0.5f), 5);

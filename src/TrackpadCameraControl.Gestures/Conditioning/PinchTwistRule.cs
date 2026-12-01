@@ -29,16 +29,20 @@ namespace TrackpadCameraControl.Gestures
             return scale > 0f ? (float)Math.Abs(Math.Log(scale)) : 0f;
         }
 
-        public static bool PinchTakes(float scale, float rotationRadians)
+        /// <summary>
+        /// <paramref name="spreadTravel"/>: how far the fingertips have moved apart or together,
+        /// as a fraction of their spread (see <see cref="PinchTravel"/>).
+        /// </summary>
+        public static bool PinchTakes(float spreadTravel, float rotationRadians)
         {
-            float travel = PinchTravel(scale);
+            float travel = Math.Abs(spreadTravel);
             return travel >= PinchStartTravel && travel >= Math.Abs(rotationRadians);
         }
 
-        public static bool TwistTakes(float scale, float rotationRadians)
+        public static bool TwistTakes(float spreadTravel, float rotationRadians)
         {
             float turned = Math.Abs(rotationRadians);
-            return turned >= RotationStartRadians && turned > PinchTravel(scale);
+            return turned >= RotationStartRadians && turned > Math.Abs(spreadTravel);
         }
     }
 }

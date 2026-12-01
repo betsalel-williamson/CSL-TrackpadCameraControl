@@ -38,6 +38,7 @@ namespace TrackpadCameraControl.Gestures
         private float _x;
         private float _y;
         private float _rotationTotal;
+        private float _contactSpread;
 
         /// <summary>
         /// Windows hands over a gesture's movement in a few large steps a second. With a value
@@ -49,6 +50,24 @@ namespace TrackpadCameraControl.Gestures
         {
             get { return _smoother.Share; }
             set { _smoother.Share = value; }
+        }
+
+        /// <summary>Diagnostics: which of pan, pinch and twist has the gesture, if any.</summary>
+        internal string OwnerName
+        {
+            get { return _owner.ToString(); }
+        }
+
+        /// <summary>Diagnostics: how far the fingers have turned so far, in radians.</summary>
+        internal float RotationTotal
+        {
+            get { return _rotationTotal; }
+        }
+
+        /// <summary>Diagnostics: the recogniser's view of how far the fingers have spread (log).</summary>
+        internal float ContactSpread
+        {
+            get { return _contactSpread; }
         }
 
         /// <summary>True from the fingers starting a manipulation until it (and any inertia) ends.</summary>
@@ -67,6 +86,7 @@ namespace TrackpadCameraControl.Gestures
             _x = 0f;
             _y = 0f;
             _rotationTotal = 0f;
+            _contactSpread = 0f;
             _rest.Reset();
             _smoother.Reset();
         }
@@ -151,7 +171,7 @@ namespace TrackpadCameraControl.Gestures
 
             if (_owner != Owner.Pinch && scaled)
             {
-                if (!PinchTwistRule.PinchTakes(scale, _rotationTotal))
+                if (!PinchTwistRule.PinchTakes(SpreadTravel(), _rotationTotal))
                 {
                     return false;
                 }
@@ -237,6 +257,7 @@ namespace TrackpadCameraControl.Gestures
         public void OnRotationBegan()
         {
             _rotationTotal = 0f;
+            _contactSpread = 0f;
         }
 
         /// <summary>
@@ -245,8 +266,31 @@ namespace TrackpadCameraControl.Gestures
         /// </summary>
         public bool OnRotation(float radians, uint modifiers, out GestureFrame frame)
         {
+            return OnManipulation(radians, 1f, modifiers, out frame);
+        }
+
+        /// <summary>
+        /// The recogniser reports, since its last report, the fingers turned by
+        /// <paramref name="radians"/> (clockwise positive) and their spread changed by the
+        /// factor <paramref name="spreadFactor"/>. Both come from the same finger positions at
+        /// the same instant, which is what makes them comparable: Direct Manipulation reports
+        /// its zoom a frame or more later, and on its own a pinch would look like a twist until
+        /// it did.
+        /// </summary>
+        public bool OnManipulation(
+            float radians,
+            float spreadFactor,
+            uint modifiers,
+            out GestureFrame frame
+        )
+        {
             frame = default(GestureFrame);
             _rotationTotal += radians;
+            if (spreadFactor > 0f)
+            {
+                _contactSpread += (float)Math.Log(spreadFactor);
+            }
+
             // Windows called the gesture a pan, a pinch took it, or it is coasting.
             if (_owner == Owner.Pan || _owner == Owner.Pinch || _inertia)
             {
@@ -255,7 +299,10 @@ namespace TrackpadCameraControl.Gestures
 
             if (_owner == Owner.None)
             {
-                if (!PinchTwistRule.TwistTakes(_scale, _rotationTotal))
+                // The recogniser's spread only holds a twist back. It does not make the gesture
+                // a pinch: fingers drift apart a little in a pan too, and whether this is a pan
+                // or a zoom is Direct Manipulation's call.
+                if (!PinchTwistRule.TwistTakes(SpreadTravel(), _rotationTotal))
                 {
                     return false;
                 }
@@ -269,6 +316,13 @@ namespace TrackpadCameraControl.Gestures
             return true;
         }
 
+        // How far the fingertips have moved apart or together: the larger of what Direct
+        // Manipulation and the recogniser each say, since one of them reports later.
+        private float SpreadTravel()
+        {
+            return Math.Max(PinchTwistRule.PinchTravel(_scale), Math.Abs(_contactSpread));
+        }
+
         /// <summary>
         /// The recogniser saw the fingers lift. Ends the gesture when Direct Manipulation never
         /// took it (a twist with no pan or pinch in it).
@@ -277,6 +331,7 @@ namespace TrackpadCameraControl.Gestures
         {
             frame = default(GestureFrame);
             _rotationTotal = 0f;
+            _contactSpread = 0f;
             if (_active || !_emitted)
             {
                 return false;

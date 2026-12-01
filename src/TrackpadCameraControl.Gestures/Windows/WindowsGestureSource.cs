@@ -38,6 +38,7 @@ namespace TrackpadCameraControl.Gestures
         private bool _contactActive;
         private bool _framePumped;
         private int _idleTicks;
+        private float _lastScale = 1f;
 
         public WindowsGestureSource()
         {
@@ -243,13 +244,27 @@ namespace TrackpadCameraControl.Gestures
         {
             ManipulationRecognizer recognizer = new ManipulationRecognizer(_hook.Window, Say);
             recognizer.Began = _mapper.OnRotationBegan;
-            recognizer.Rotated = delegate(float radians)
+            recognizer.Moved = delegate(float radians, float spreadFactor)
             {
                 GestureFrame frame;
-                if (_mapper.OnRotation(radians, WindowsKeys.Modifiers(), out frame))
+                if (
+                    _mapper.OnManipulation(
+                        radians,
+                        spreadFactor,
+                        WindowsKeys.Modifiers(),
+                        out frame
+                    )
+                )
                 {
                     Pass(frame);
                 }
+
+                _trace.Contest(
+                    _lastScale,
+                    _mapper.ContactSpread,
+                    _mapper.RotationTotal,
+                    _mapper.OwnerName
+                );
             };
             recognizer.Ended = delegate
             {
@@ -363,9 +378,11 @@ namespace TrackpadCameraControl.Gestures
 
         private void OnTransform(float scale, float x, float y)
         {
+            _lastScale = scale;
             GestureFrame frame;
             bool passed = _mapper.OnTransform(scale, x, y, WindowsKeys.Modifiers(), out frame);
             _trace.Reported(x, y, _contactActive, passed, frame);
+            _trace.Contest(scale, _mapper.ContactSpread, _mapper.RotationTotal, _mapper.OwnerName);
             if (passed)
             {
                 Pass(frame);

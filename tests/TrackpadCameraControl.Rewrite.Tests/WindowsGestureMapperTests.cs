@@ -287,6 +287,43 @@ namespace TrackpadCameraControl.Rewrite.Tests
         }
 
         [Fact]
+        public void Pinch_WhoseZoomWindowsReportsLate_IsNotTakenForATwist()
+        {
+            // The hand turns 0.18 rad, past where a twist would be clear, while spreading by a
+            // quarter. Direct Manipulation has
+            // reported no zoom yet; the recogniser reports turn and spread together.
+            WindowsGestureMapper mapper = Started();
+            mapper.OnRotationBegan();
+            Assert.False(mapper.OnManipulation(0.08f, 1.12f, 0, out _));
+            Assert.False(mapper.OnManipulation(0.08f, 1.12f, 0, out _));
+            Assert.False(mapper.OnManipulation(0.02f, 1f, 0, out _));
+
+            // The zoom, once Windows reports it, goes through.
+            Assert.True(mapper.OnTransform(1.3f, 0f, 0f, 0, out GestureFrame pinch));
+            Assert.True(pinch.pinchScaleDelta > 0f);
+        }
+
+        [Fact]
+        public void Pan_WhoseFingersDriftApart_StaysAPan()
+        {
+            WindowsGestureMapper mapper = Started();
+            mapper.OnRotationBegan();
+            Assert.False(mapper.OnManipulation(0.01f, 1.06f, 0, out _));
+            Assert.True(mapper.OnTransform(1f, 30f, 0f, 0, out GestureFrame pan));
+            Assert.Equal(30f, pan.centroidDeltaX);
+        }
+
+        [Fact]
+        public void Twist_WithNoSpread_StillTakesTheGesture()
+        {
+            WindowsGestureMapper mapper = Started();
+            mapper.OnRotationBegan();
+            Assert.False(mapper.OnManipulation(0.1f, 1.005f, 0, out _));
+            Assert.True(mapper.OnManipulation(0.1f, 0.998f, 0, out GestureFrame twist));
+            Assert.True(twist.rotateDelta < 0f);
+        }
+
+        [Fact]
         public void WhicheverOutweighsTheOther_TakesTheGesture()
         {
             // Turned 0.12 rad, short of a clear twist, while spreading by 0.095 of the spread:

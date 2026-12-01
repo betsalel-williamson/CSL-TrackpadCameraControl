@@ -28,6 +28,7 @@ namespace TrackpadCameraControl.Gestures
         private const int ManipulationAll = 0x1 | 0x2 | 0x4 | 0x8 | 0x10; // + translate, rotate, scale
         private const int OutputFlagBegin = 0x1;
         private const int OutputFlagEnd = 0x2;
+        private const int OutputScaleOffset = 28; // arguments.manipulation.delta.scale
         private const int OutputRotationOffset = 36; // arguments.manipulation.delta.rotation
 
         private readonly IntPtr _hwnd;
@@ -40,8 +41,11 @@ namespace TrackpadCameraControl.Gestures
         /// <summary>Two or more fingers have started a manipulation.</summary>
         public Action Began;
 
-        /// <summary>Rotation since the last report, in radians; clockwise is positive.</summary>
-        public Action<float> Rotated;
+        /// <summary>
+        /// Since the last report: rotation in radians (clockwise positive), and the factor the
+        /// fingers' spread changed by.
+        /// </summary>
+        public Action<float, float> Moved;
 
         /// <summary>The fingers lifted.</summary>
         public Action Ended;
@@ -186,11 +190,13 @@ namespace TrackpadCameraControl.Gestures
                     Began();
                 }
 
-                float[] rotation = new float[1];
-                Marshal.Copy(new IntPtr(output.ToInt64() + OutputRotationOffset), rotation, 0, 1);
-                if (rotation[0] != 0f && Rotated != null)
+                float[] delta = new float[3]; // scale, expansion, rotation
+                Marshal.Copy(new IntPtr(output.ToInt64() + OutputScaleOffset), delta, 0, 3);
+                float scale = delta[0] > 0f ? delta[0] : 1f;
+                float rotation = delta[2];
+                if ((rotation != 0f || scale != 1f) && Moved != null)
                 {
-                    Rotated(rotation[0]);
+                    Moved(rotation, scale);
                 }
 
                 if ((flags & OutputFlagEnd) != 0 && Ended != null)
