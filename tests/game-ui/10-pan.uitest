@@ -1,0 +1,6 @@
+name a two-finger drag over the city pans the camera
+hover city
+press
+camera-remember
+gesture pan 40 25
+expect-camera-moved pan

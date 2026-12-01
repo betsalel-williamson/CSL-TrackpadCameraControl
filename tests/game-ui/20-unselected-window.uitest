@@ -1,0 +1,8 @@
+# The fix in 1.0.3: a window under the pointer that was never pressed does not take gestures.
+name a drag over a window you have not pressed still pans the camera
+hover city
+press
+hover MainToolstrip
+camera-remember
+gesture pan 40 25
+expect-camera-moved pan

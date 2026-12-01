@@ -1,0 +1,6 @@
+name a drag over a window you pressed leaves the camera alone
+hover MainToolstrip
+press
+camera-remember
+gesture pan 40 25
+expect-camera-still

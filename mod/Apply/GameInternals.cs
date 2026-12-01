@@ -223,17 +223,27 @@ namespace TrackpadCameraControl.Rewrite
             }
         }
 
-        /// <summary>OptionsKeymappingPanel: the methods that run when a key binding changes.</summary>
+        /// <summary>The Options pages' methods that run when key bindings change.</summary>
         public static class KeymappingPanel
         {
 #if HAS_CITIES
-            public static readonly MethodInfo Refresh = PanelMethod("RefreshKeyMapping");
-            public static readonly MethodInfo Reset = PanelMethod("ResetKeyMapping");
-            public static readonly MethodInfo Clear = PanelMethod("OnClearKeyMapping");
+            // Refreshing is the key mapping page's own; resetting and clearing every binding are
+            // buttons on the Misc page.
+            public static readonly MethodInfo Refresh = PanelMethod(
+                "OptionsKeymappingPanel",
+                "RefreshKeyMapping"
+            );
+            public static readonly MethodInfo Reset = PanelMethod(
+                "OptionsMiscPanel",
+                "ResetKeyMapping"
+            );
+            public static readonly MethodInfo Clear = PanelMethod(
+                "OptionsMiscPanel",
+                "OnClearKeyMapping"
+            );
 
-            private static MethodInfo PanelMethod(string name)
+            private static MethodInfo PanelMethod(string typeName, string name)
             {
-                const string typeName = "OptionsKeymappingPanel";
                 MethodInfo method = null;
                 try
                 {
@@ -291,6 +301,69 @@ namespace TrackpadCameraControl.Rewrite
                 return true;
             }
         }
+
+#if HAS_CITIES
+        /// <summary>
+        /// UIComponent: the game's own delivery of the mouse wheel to the control under the
+        /// pointer. Used by the dev game tests to send a wheel event the way the game does.
+        /// </summary>
+        public static class UiWheel
+        {
+            private static readonly MethodInfo Deliver = AccessTools.Method(
+                typeof(ColossalFramework.UI.UIComponent),
+                "OnMouseWheelEvenIfInactive"
+            );
+
+            /// <summary>Sends <paramref name="notches"/> of wheel to the control. False if it cannot.</summary>
+            public static bool Send(ColossalFramework.UI.UIComponent control, float notches)
+            {
+                if (Deliver == null || control == null)
+                {
+                    return false;
+                }
+
+                ConstructorInfo best = null;
+                foreach (
+                    ConstructorInfo c in typeof(ColossalFramework.UI.UIMouseEventParameter).GetConstructors(
+                        AnyInstance
+                    )
+                )
+                {
+                    if (best == null || c.GetParameters().Length > best.GetParameters().Length)
+                    {
+                        best = c;
+                    }
+                }
+
+                if (best == null)
+                {
+                    return false;
+                }
+
+                ParameterInfo[] ps = best.GetParameters();
+                object[] args = new object[ps.Length];
+                for (int i = 0; i < ps.Length; i++)
+                {
+                    Type t = ps[i].ParameterType;
+                    if (t == typeof(ColossalFramework.UI.UIComponent))
+                    {
+                        args[i] = control;
+                    }
+                    else if (t == typeof(float))
+                    {
+                        args[i] = notches;
+                    }
+                    else
+                    {
+                        args[i] = t.IsValueType ? Activator.CreateInstance(t) : null;
+                    }
+                }
+
+                Deliver.Invoke(control, new object[] { best.Invoke(args) });
+                return true;
+            }
+        }
+#endif
 
         /// <summary>
         /// x, y and z of a vector held as an object, so the camera adapter also builds without the

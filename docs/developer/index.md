@@ -17,6 +17,7 @@ North star: greenfield redesign lessons (L1–L13) in the features guide. Start 
   - [Personas](./personas.md)
   - [Lint and format](./lint-and-format.md)
   - [Harnesses and testing](./harnesses-and-testing.md)
+  - [Game tests](./game-tests.md)
   - [Static analysis and quality](./static-analysis-and-quality.md)
   - [Local MVP install](./local-mvp-install.md)
   - [QA checklist](./qa-checklist.md)

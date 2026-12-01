@@ -13,6 +13,10 @@ The mod logs through **`ModLog`** (`mod/Host/ModLog.cs`):
 
 Lifecycle messages (mod enable, gestures armed, AppKit monitor start/fail, focus activation, Options navigation errors) always use `ModLog.Info`.
 
+## Dev log file
+
+A dev build (`./scripts/install-mod-local.sh --dev`) also appends every line to `$TMPDIR/trackpad-camera-control.log`, started afresh each time the build loads. The [game tests](./game-tests.md) read their results from it. A released build writes no file.
+
 ## Swallowed exceptions
 
 The mod fails soft: an exception in its own code must not break the game, so most entry points catch everything. Every such `catch` reports what it caught:
@@ -36,7 +40,7 @@ Then restart Cities (or re-arm capture). Traces go through the same `ModLog` pat
 
 ## What we removed
 
-v1 does **not** use the historical prototype's `GestureCaptureLog` file logger (hidden temp files, per-line flush). Player-visible parity does not include log file format.
+Released builds do **not** use the historical prototype's `GestureCaptureLog` file logger (hidden temp files, per-line flush). Player-visible parity does not include log file format.
 
 ## Related
 

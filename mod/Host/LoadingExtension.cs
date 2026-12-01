@@ -19,6 +19,7 @@ namespace TrackpadCameraControl.Rewrite
                 )
                 {
                     Mod.ArmCaptureOnLevelLoaded();
+                    DuplicateCopyAlert.Schedule(); // asks again if the question was closed unanswered
                     DebugHost.EnsureCreated();
                     DebugHost.ApplyVisibility();
                 }

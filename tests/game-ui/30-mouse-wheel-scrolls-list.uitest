@@ -1,0 +1,10 @@
+# The control for 31: a plain mouse wheel is the game's business and scrolls the list.
+name a mouse wheel over a list scrolls it
+test-list
+hover city
+press
+hover TrackpadCameraControlTestList
+wait 0.3
+scroll-remember TrackpadCameraControlTestList
+wheel TrackpadCameraControlTestList -1
+expect-scroll-moved TrackpadCameraControlTestList

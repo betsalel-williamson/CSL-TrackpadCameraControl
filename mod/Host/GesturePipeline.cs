@@ -38,6 +38,12 @@ namespace TrackpadCameraControl.Rewrite
             _selection = selection ?? CitiesSelectionContext.Instance;
         }
 
+        /// <summary>
+        /// Dev game tests: frames queued here are processed as if the trackpad had sent them,
+        /// alongside the real source. Null (the default) for players.
+        /// </summary>
+        internal static InjectGestureSource TestInject;
+
         public IGestureSource Source => _source;
 
         public ICameraController Camera => _camera;
@@ -75,32 +81,18 @@ namespace TrackpadCameraControl.Rewrite
                 _session.Reset();
             }
 
-            if (!_source.IsConnected)
+            InjectGestureSource test = TestInject;
+            bool sourceReady = EnsureSourceConnected();
+            if (!sourceReady && test == null)
             {
-                if (_source is NoopGestureSource)
-                {
-                    return;
-                }
-
-                if (_reconnectCooldown > 0)
-                {
-                    _reconnectCooldown--;
-                    return;
-                }
-
-                _source.Connect();
-                if (!_source.IsConnected)
-                {
-                    _reconnectCooldown = 60;
-                    return;
-                }
+                return;
             }
 
             bool skipApply = InputGates.ShouldSkipModCamera(_settings);
 
             int safety = 32;
             bool applied = false;
-            while (safety-- > 0 && _source.TryDequeue(out GestureFrame frame))
+            while (safety-- > 0 && TryNextFrame(sourceReady, test, out GestureFrame frame))
             {
                 frame = GameModifierKeys.Enrich(frame);
 
@@ -132,6 +124,54 @@ namespace TrackpadCameraControl.Rewrite
             {
                 E2eInjectFileProtocol.WriteResult(_camera);
             }
+        }
+
+        private bool EnsureSourceConnected()
+        {
+            if (_source.IsConnected)
+            {
+                return true;
+            }
+
+            if (_source is NoopGestureSource)
+            {
+                return false;
+            }
+
+            if (_reconnectCooldown > 0)
+            {
+                _reconnectCooldown--;
+                return false;
+            }
+
+            _source.Connect();
+            if (!_source.IsConnected)
+            {
+                _reconnectCooldown = 60;
+                return false;
+            }
+
+            return true;
+        }
+
+        private bool TryNextFrame(
+            bool sourceReady,
+            InjectGestureSource test,
+            out GestureFrame frame
+        )
+        {
+            if (sourceReady && _source.TryDequeue(out frame))
+            {
+                return true;
+            }
+
+            if (test != null && test.TryDequeue(out frame))
+            {
+                return true;
+            }
+
+            frame = default(GestureFrame);
+            return false;
         }
 
         public void Shutdown()

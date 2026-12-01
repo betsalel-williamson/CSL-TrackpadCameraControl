@@ -1,0 +1,12 @@
+# The fix in 1.0.3: while a trackpad scroll pans the camera, a list under the pointer that was
+# never pressed must not scroll as well.
+name a trackpad scroll over a list you have not pressed does not scroll it
+test-list
+hover city
+press
+hover TrackpadCameraControlTestList
+precise-scroll on
+wait 0.3
+scroll-remember TrackpadCameraControlTestList
+wheel TrackpadCameraControlTestList -1
+expect-scroll-still TrackpadCameraControlTestList

@@ -1,0 +1,6 @@
+name a two-finger twist over the city turns the camera
+hover city
+press
+camera-remember
+gesture twist 8
+expect-camera-moved turn

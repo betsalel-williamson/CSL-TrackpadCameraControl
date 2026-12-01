@@ -48,6 +48,14 @@ The mod only takes over two-finger trackpad scrolling. Everything else stays as 
 
 Harmony is missing or disabled. Enable it in Content Manager and restart the game.
 
+## If the game says the mod is switched on twice
+
+This happens when two copies are on at once, for example the Workshop copy and one you put in the Mods folder by hand. Each would move the camera, so every gesture would count twice. The game asks which copy to keep:
+
+- **Yes** keeps the newer copy and switches the other off.
+- **No** keeps the other copy.
+- Closing the question changes nothing, and it comes back the next time a city loads.
+
 ## Turning the mod off
 
 Disable Trackpad Camera Control in Content Manager. The game's camera goes back to how it was. There is no on/off switch in Options.

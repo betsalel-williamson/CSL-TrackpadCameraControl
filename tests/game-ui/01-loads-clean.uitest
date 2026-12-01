@@ -1,0 +1,4 @@
+# The mod found every private game member it uses and swallowed no error since it loaded.
+name the mod loads without a hidden error
+expect-no-log-ever game members not found
+expect-no-log-ever failed (reported once)

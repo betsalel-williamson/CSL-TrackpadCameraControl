@@ -1,0 +1,3 @@
+# Two copies switched on would each move the camera; the alert asks which to keep.
+name only one copy of the mod is switched on
+expect-enabled-copies 1

@@ -39,6 +39,17 @@ namespace TrackpadCameraControl.Rewrite
             GameInternals.LogMissingOnce();
         }
 
+        /// <summary>
+        /// Puts this copy's patches back after another copy of the mod, switched off, removed
+        /// every patch under the shared Harmony id.
+        /// </summary>
+        public static void Reapply()
+        {
+            patched = false;
+            PatchAll();
+            ModLog.Info("patches reapplied");
+        }
+
         public static void UnpatchAll()
         {
             if (!patched)
