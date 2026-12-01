@@ -50,7 +50,7 @@ namespace TrackpadCameraControl.Rewrite
                 return;
             }
 
-            ModSettings live = Mod.Runtime != null ? Mod.Runtime.Settings : null;
+            ModSettings live = ModState.Runtime != null ? ModState.Runtime.Settings : null;
             if (live == null)
             {
                 return;

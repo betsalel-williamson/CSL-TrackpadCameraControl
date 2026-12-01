@@ -31,7 +31,11 @@ dotnet tool restore
 npm run format          # docs + csharp + native
 npm run format:check    # csharpier + clang-format verify (no write)
 npm run docs            # compile then check (markdownlint required)
+npm run validate        # what the CI Validate job runs: gates for the paths you changed
+npm run validate:full   # every gate
 ```
+
+`validate` compares your branch with `origin/main` and runs only the gates for what changed; a checkout with no changes runs them all. Its C# gate ends with `npm run sa:rewrite`, which reports semgrep as skipped when the CLI is not installed.
 
 Individual targets: `format:docs`, `format:csharp`, `format:native` (and matching `:check` scripts).
 

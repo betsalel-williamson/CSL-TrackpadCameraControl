@@ -1,4 +1,3 @@
-#if HAS_CITIES
 using System;
 using ColossalFramework.Globalization;
 
@@ -23,7 +22,7 @@ namespace TrackpadCameraControl.Rewrite
             }
 
             _localeHooked = true;
-            _fingerprint = VanillaCameraKeyLabels.ComputeFingerprint();
+            _fingerprint = VanillaCameraKeyBindings.ComputeFingerprint();
             LocaleManager.eventLocaleChanged += OnLocaleChanged;
         }
 
@@ -43,7 +42,7 @@ namespace TrackpadCameraControl.Rewrite
         public static void NotifyLabelsChangedFromGame()
         {
             EnsureHooked();
-            string fp = VanillaCameraKeyLabels.ComputeFingerprint();
+            string fp = VanillaCameraKeyBindings.ComputeFingerprint();
             if (_fingerprint != null && fp == _fingerprint)
             {
                 return;
@@ -68,4 +67,3 @@ namespace TrackpadCameraControl.Rewrite
         }
     }
 }
-#endif

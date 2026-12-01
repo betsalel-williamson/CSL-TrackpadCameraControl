@@ -16,14 +16,14 @@ namespace TrackpadCameraControl.Rewrite
         private bool _loggedUnsupportedCapture;
 
         public GesturePipeline(ModSettings settings, IGestureSource source)
-            : this(settings, source, new CitiesCameraAdapter(), CitiesSelectionContext.Instance) { }
+            : this(settings, source, GameServices.CreateCamera(), GameServices.SelectionOrNone) { }
 
         public GesturePipeline(
             ModSettings settings,
             IGestureSource source,
             ICameraController camera
         )
-            : this(settings, source, camera, CitiesSelectionContext.Instance) { }
+            : this(settings, source, camera, GameServices.SelectionOrNone) { }
 
         public GesturePipeline(
             ModSettings settings,
@@ -34,8 +34,8 @@ namespace TrackpadCameraControl.Rewrite
         {
             _settings = settings ?? new ModSettings();
             _source = source ?? CreateDefaultCaptureSource();
-            _camera = camera ?? new CitiesCameraAdapter();
-            _selection = selection ?? CitiesSelectionContext.Instance;
+            _camera = camera ?? GameServices.CreateCamera();
+            _selection = selection ?? GameServices.SelectionOrNone;
         }
 
         /// <summary>
@@ -94,7 +94,7 @@ namespace TrackpadCameraControl.Rewrite
             bool applied = false;
             while (safety-- > 0 && TryNextFrame(sourceReady, test, out GestureFrame frame))
             {
-                frame = GameModifierKeys.Enrich(frame);
+                frame = GameServices.Enrich(frame);
 
                 CameraOp ops = _session.Process(frame, _settings);
                 if (ops == CameraOp.None)

@@ -82,7 +82,8 @@ OUT="${ROOT}/mod/bin/Release/net35"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
 cp "${OUT}/TrackpadCameraControl.Rewrite.dll" "${STAGE}/TrackpadCameraControl.dll"
-cp "${OUT}/TrackpadCameraControl.Gestures.dll" "${OUT}/CitiesHarmony.API.dll" "$STAGE/"
+cp "${OUT}/TrackpadCameraControl.Core.dll" "${OUT}/TrackpadCameraControl.Gestures.dll" \
+  "${OUT}/CitiesHarmony.API.dll" "$STAGE/"
 cp "${ROOT}/mod/PreviewImage.png" "$STAGE/"
 
 if ! prlctl list -i "$VM" | grep -q "^  ${SHARE} "; then

@@ -28,6 +28,8 @@ namespace TrackpadCameraControl.Rewrite
     public static class DuplicateCopies
     {
         private const string Product = "Trackpad Camera Control";
+
+        // The tag every copy carried before Windows capture shipped; newer copies have none.
         private const string Platform = "(macOS)";
 
         /// <summary>More than one copy switched on.</summary>

@@ -1,4 +1,3 @@
-#if HAS_CITIES
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -338,6 +337,13 @@ namespace TrackpadCameraControl.Rewrite
                     if (LogSince(_logStart).IndexOf(rest, StringComparison.Ordinal) < 0)
                     {
                         error[0] = "the log since the scenario started does not have it";
+                    }
+
+                    break;
+                case "expect-log-ever":
+                    if (LogSince(0).IndexOf(rest, StringComparison.Ordinal) < 0)
+                    {
+                        error[0] = "the log since the build loaded does not have it";
                     }
 
                     break;
@@ -747,4 +753,3 @@ namespace TrackpadCameraControl.Rewrite
         }
     }
 }
-#endif

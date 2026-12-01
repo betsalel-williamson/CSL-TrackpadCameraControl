@@ -14,13 +14,13 @@ namespace TrackpadCameraControl.Rewrite
 
             if (BuildInfo.ShowDevBuildIdentity)
             {
-                string asm = Mod.GetAssemblyIdentityDisplay();
+                string asm = BuildIdentity.GetAssemblyIdentityDisplay();
                 if (!string.IsNullOrEmpty(asm))
                 {
                     sb.AppendLine("TrackpadCameraControl: " + asm);
                 }
 
-                string built = Mod.GetBuildInfoFooterDisplay();
+                string built = BuildIdentity.GetBuildInfoFooterDisplay();
                 if (!string.IsNullOrEmpty(built))
                 {
                     sb.AppendLine(built);
@@ -28,7 +28,7 @@ namespace TrackpadCameraControl.Rewrite
             }
             else
             {
-                string product = Mod.GetProductVersionDisplay();
+                string product = BuildIdentity.GetProductVersionDisplay();
                 if (!string.IsNullOrEmpty(product))
                 {
                     sb.AppendLine("TrackpadCameraControl: " + product);

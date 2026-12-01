@@ -8,7 +8,7 @@
         <IsTestProject>true</IsTestProject>
         <RootNamespace>TrackpadCameraControl.Rewrite.Tests</RootNamespace>
         <!-- Coverlet defaults for npm run test:coverage / CI (no % gate). -->
-        <Include>[TrackpadCameraControl.Rewrite]*</Include>
+        <Include>[TrackpadCameraControl.Core]*</Include>
         <Exclude>[TrackpadCameraControl.Rewrite.Tests]*</Exclude>
         <ExcludeByAttribute>Obsolete,GeneratedCodeAttribute,CompilerGeneratedAttribute</ExcludeByAttribute>
         <CoverletOutputFormat>cobertura</CoverletOutputFormat>
@@ -25,8 +25,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\mod\TrackpadCameraControl.Rewrite.csproj">
-            <AdditionalProperties>EnableCitiesRefs=false</AdditionalProperties>
-        </ProjectReference>
+        <ProjectReference Include="..\..\src\TrackpadCameraControl.Core\TrackpadCameraControl.Core.csproj" />
     </ItemGroup>
 </Project>

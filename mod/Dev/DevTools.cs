@@ -1,4 +1,3 @@
-#if HAS_CITIES
 using System;
 using System.IO;
 using UnityEngine;
@@ -46,7 +45,7 @@ namespace TrackpadCameraControl.Rewrite
                 string path = LogPath;
                 File.WriteAllText(path, string.Empty);
                 ModLog.FilePath = path;
-                ModLog.Info("dev build " + (Mod.GetAssemblyIdentityDisplay() ?? "?"));
+                ModLog.Info("dev build " + (BuildIdentity.GetAssemblyIdentityDisplay() ?? "?"));
             }
             catch (Exception ex)
             {
@@ -92,4 +91,3 @@ namespace TrackpadCameraControl.Rewrite
         }
     }
 }
-#endif

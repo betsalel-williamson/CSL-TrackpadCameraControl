@@ -1,4 +1,3 @@
-#if HAS_CITIES
 using ICities;
 
 namespace TrackpadCameraControl.Rewrite
@@ -18,6 +17,7 @@ namespace TrackpadCameraControl.Rewrite
                     || mode == LoadMode.LoadAsset
                 )
                 {
+                    GameWiring.Install();
                     Mod.ArmCaptureOnLevelLoaded();
                     DuplicateCopyAlert.Schedule(); // asks again if the question was closed unanswered
                     DebugHost.EnsureCreated();
@@ -44,4 +44,3 @@ namespace TrackpadCameraControl.Rewrite
         }
     }
 }
-#endif

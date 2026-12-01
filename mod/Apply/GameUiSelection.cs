@@ -1,4 +1,3 @@
-#if HAS_CITIES
 using ColossalFramework.UI;
 using UnityEngine;
 
@@ -130,4 +129,3 @@ namespace TrackpadCameraControl.Rewrite
         }
     }
 }
-#endif

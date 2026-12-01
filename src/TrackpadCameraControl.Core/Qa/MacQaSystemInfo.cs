@@ -3,9 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
-#if HAS_CITIES
-using UnityEngine;
-#endif
 
 namespace TrackpadCameraControl.Rewrite
 {
@@ -127,10 +124,9 @@ namespace TrackpadCameraControl.Rewrite
 
         private static void AppendOperatingSystem(StringBuilder sb)
         {
-#if HAS_CITIES
             try
             {
-                string os = SystemInfo.operatingSystem;
+                string os = GameServices.Text(GameServices.OperatingSystem);
                 if (!string.IsNullOrEmpty(os))
                 {
                     sb.AppendLine("OS: " + os);
@@ -141,16 +137,14 @@ namespace TrackpadCameraControl.Rewrite
             {
                 ModLog.WarnOnce("MacQaSystemInfo.AppendOperatingSystem", ex);
             }
-#endif
             sb.AppendLine("OS: " + Environment.OSVersion);
         }
 
         private static void AppendHardware(StringBuilder sb)
         {
-#if HAS_CITIES
             try
             {
-                string model = SystemInfo.deviceModel;
+                string model = GameServices.Text(GameServices.DeviceModel);
                 if (!string.IsNullOrEmpty(model))
                 {
                     sb.AppendLine("Model: " + model);
@@ -161,7 +155,6 @@ namespace TrackpadCameraControl.Rewrite
             {
                 ModLog.WarnOnce("MacQaSystemInfo.AppendHardware", ex);
             }
-#endif
             string hwModel = TryReadSysctl("hw.model");
             if (!string.IsNullOrEmpty(hwModel))
             {

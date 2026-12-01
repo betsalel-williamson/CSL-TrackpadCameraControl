@@ -1,0 +1,4 @@
+# Each Harmony patch is applied on its own and counted; a missing game method would show here.
+name every Harmony patch is applied
+expect-log-ever harmony: 7 of 7 patches applied
+expect-no-log-ever harmony: no game method to patch

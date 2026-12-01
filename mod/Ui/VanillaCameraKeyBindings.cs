@@ -1,4 +1,3 @@
-#if HAS_CITIES
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -9,7 +8,7 @@ using UnityEngine;
 
 namespace TrackpadCameraControl.Rewrite
 {
-    internal static partial class VanillaCameraKeyLabels
+    internal static class VanillaCameraKeyBindings
     {
         private const string KeyNameCategory = "KEYNAME";
 
@@ -86,16 +85,16 @@ namespace TrackpadCameraControl.Rewrite
             }
         }
 
-        private static string ResolveZoomVanillaBindings()
+        internal static string ResolveZoomVanillaBindings()
         {
             var labels = new List<string>();
             AddLocaleLabel(labels, "OPTIONS", "mouseWheelZoom");
             AddBindingLabel(labels, GameInternals.Camera.ZoomCloserKey);
             AddBindingLabel(labels, GameInternals.Camera.ZoomAwayKey);
-            return JoinBindingLabels(labels);
+            return VanillaCameraKeyLabels.JoinBindingLabels(labels);
         }
 
-        private static string ResolvePanVanillaBindings()
+        internal static string ResolvePanVanillaBindings()
         {
             var labels = new List<string>();
             AddLocaleLabel(labels, "OPTIONS", "edgeScrolling");
@@ -103,18 +102,18 @@ namespace TrackpadCameraControl.Rewrite
             AddBindingLabel(labels, GameInternals.Camera.MoveBackwardKey);
             AddBindingLabel(labels, GameInternals.Camera.MoveLeftKey);
             AddBindingLabel(labels, GameInternals.Camera.MoveRightKey);
-            return JoinBindingLabels(labels);
+            return VanillaCameraKeyLabels.JoinBindingLabels(labels);
         }
 
-        private static string ResolveRotateVanillaBindings()
+        internal static string ResolveRotateVanillaBindings()
         {
             var labels = new List<string>();
             AddBindingLabel(labels, GameInternals.Camera.RotateLeftKey);
             AddBindingLabel(labels, GameInternals.Camera.RotateRightKey);
-            return JoinBindingLabels(labels);
+            return VanillaCameraKeyLabels.JoinBindingLabels(labels);
         }
 
-        private static string ResolveOrbitVanillaBindings()
+        internal static string ResolveOrbitVanillaBindings()
         {
             return FormatBindingLabel(ReadCameraKey(GameInternals.Camera.MouseRotateKey));
         }
@@ -232,4 +231,3 @@ namespace TrackpadCameraControl.Rewrite
         }
     }
 }
-#endif

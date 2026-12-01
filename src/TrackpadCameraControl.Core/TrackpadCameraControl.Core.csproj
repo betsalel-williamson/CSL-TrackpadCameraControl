@@ -1,0 +1,59 @@
+<!--
+  Core library: everything in the mod that needs no game type (policy, feel, settings,
+  camera math, logging). No ICities / Colossal / Unity / Harmony references, so it builds and
+  is unit-tested without the game. net35 for the CS1 Mono runtime.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\build\ModVersion.props" />
+    <PropertyGroup>
+        <TargetFramework>net35</TargetFramework>
+        <LangVersion>9.0</LangVersion>
+        <Nullable>disable</Nullable>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <RootNamespace>TrackpadCameraControl.Rewrite</RootNamespace>
+        <AssemblyName>TrackpadCameraControl.Core</AssemblyName>
+    </PropertyGroup>
+
+    <Target Name="GenerateBuildInfo" BeforeTargets="BeforeCompile">
+        <PropertyGroup>
+            <_BuildInfoFile>$(IntermediateOutputPath)BuildInfo.g.cs</_BuildInfoFile>
+            <_ShowDevBuildIdentityCs>false</_ShowDevBuildIdentityCs>
+            <_ShowDevBuildIdentityCs Condition="'$(DevBuildIdentity)' == 'true'"
+                >true</_ShowDevBuildIdentityCs>
+        </PropertyGroup>
+        <ItemGroup>
+            <_BuildInfoLines Include="namespace TrackpadCameraControl.Rewrite" />
+            <_BuildInfoLines Include="{" />
+            <_BuildInfoLines Include="    internal static class BuildInfo" />
+            <_BuildInfoLines Include="    {" />
+            <_BuildInfoLines Include="        internal const string ProductVersion = &quot;$(Version)&quot;%3B" />
+            <_BuildInfoLines Include="        internal const string BuildTimestampUtc = &quot;$(BuildTimestampUtc)&quot;%3B" />
+            <!-- static readonly (not const) so DevBuildIdentity branch arms do not trip CS0162 -->
+            <_BuildInfoLines Include="        internal static readonly bool ShowDevBuildIdentity = $(_ShowDevBuildIdentityCs)%3B" />
+            <_BuildInfoLines Include="    }" />
+            <_BuildInfoLines Include="}" />
+        </ItemGroup>
+        <WriteLinesToFile File="$(_BuildInfoFile)" Lines="@(_BuildInfoLines)" Overwrite="true" />
+        <ItemGroup>
+            <Compile Include="$(_BuildInfoFile)" />
+            <FileWrites Include="$(_BuildInfoFile)" />
+        </ItemGroup>
+    </Target>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="TrackpadCameraControl.Rewrite" />
+        <InternalsVisibleTo Include="TrackpadCameraControl.Rewrite.Tests" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\TrackpadCameraControl.Gestures\TrackpadCameraControl.Gestures.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference
+            Include="Microsoft.NETFramework.ReferenceAssemblies.net35"
+            Version="1.0.3"
+            PrivateAssets="all"
+        />
+    </ItemGroup>
+</Project>

@@ -1,9 +1,6 @@
 using System;
 using System.Reflection;
 using System.Text;
-#if HAS_CITIES
-using UnityEngine;
-#endif
 
 namespace TrackpadCameraControl.Rewrite
 {
@@ -83,10 +80,9 @@ namespace TrackpadCameraControl.Rewrite
 
         internal static string FormatUnityRuntimeDisplay()
         {
-#if HAS_CITIES
             try
             {
-                string version = Application.unityVersion;
+                string version = GameServices.Text(GameServices.UnityVersion);
                 return string.IsNullOrEmpty(version) ? null : version;
             }
             catch (Exception ex)
@@ -94,9 +90,6 @@ namespace TrackpadCameraControl.Rewrite
                 ModLog.WarnOnce("QaAssemblyVersions.FormatUnityRuntimeDisplay", ex);
                 return null;
             }
-#else
-            return null;
-#endif
         }
     }
 }

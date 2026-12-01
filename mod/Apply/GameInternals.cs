@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-#if HAS_CITIES
 using ColossalFramework;
 using HarmonyLib;
-#endif
 
 namespace TrackpadCameraControl.Rewrite
 {
@@ -38,6 +36,7 @@ namespace TrackpadCameraControl.Rewrite
                 Camera.Touch();
                 BuildingPlacement.Touch();
                 KeymappingPanel.Touch();
+                Input.Touch();
                 string[] missing;
                 lock (MissingMembers)
                 {
@@ -61,7 +60,6 @@ namespace TrackpadCameraControl.Rewrite
         /// <summary>CameraController: where the camera is heading, and its key bindings.</summary>
         public static class Camera
         {
-#if HAS_CITIES
             public static readonly FieldInfo TargetSize = Field(
                 typeof(CameraController),
                 "m_targetSize"
@@ -152,15 +150,6 @@ namespace TrackpadCameraControl.Rewrite
 
                 return keyField.GetValue(camera) as SavedInputKey;
             }
-#else
-            public static readonly FieldInfo TargetSize;
-            public static readonly FieldInfo CurrentSize;
-            public static readonly FieldInfo TargetPosition;
-            public static readonly FieldInfo CurrentPosition;
-            public static readonly FieldInfo TargetAngle;
-            public static readonly FieldInfo CurrentAngle;
-            public static readonly FieldInfo AngleVelocity;
-#endif
 
             /// <summary>Forces the lookups above to run now.</summary>
             internal static bool Touch()
@@ -169,10 +158,63 @@ namespace TrackpadCameraControl.Rewrite
             }
         }
 
+        /// <summary>The game methods the mod patches to share input with the game's camera.</summary>
+        public static class Input
+        {
+            /// <summary>CameraController: the wheel zooming the camera.</summary>
+            public static readonly MethodInfo CameraScrollWheel = Method(
+                typeof(CameraController),
+                "HandleScrollWheelEvent"
+            );
+
+            /// <summary>CameraController: mouse drags turning and tilting the camera.</summary>
+            public static readonly MethodInfo CameraMouse = Method(
+                typeof(CameraController),
+                "HandleMouseEvents"
+            );
+
+            /// <summary>UIComponent: the wheel handed to the control under the pointer.</summary>
+            public static readonly MethodInfo UiWheelDelivery = Method(
+                typeof(ColossalFramework.UI.UIComponent),
+                "OnMouseWheelEvenIfInactive"
+            );
+
+            /// <summary>SavedInputKey: a key binding being changed.</summary>
+            public static readonly MethodInfo KeyBindingSetter = Setter(
+                typeof(SavedInputKey),
+                "value"
+            );
+
+            private static MethodInfo Setter(Type type, string property)
+            {
+                MethodInfo setter = null;
+                try
+                {
+                    setter = AccessTools.PropertySetter(type, property);
+                }
+                catch (Exception ex)
+                {
+                    ModLog.WarnOnce("GameInternals." + type.Name + "." + property, ex);
+                }
+
+                if (setter == null)
+                {
+                    NoteMissing(type.Name + "." + property + " (set)");
+                }
+
+                return setter;
+            }
+
+            /// <summary>Forces the lookups above to run now. Needs Harmony to be loaded.</summary>
+            internal static bool Touch()
+            {
+                return CameraScrollWheel != null;
+            }
+        }
+
         /// <summary>BuildingTool: the angles its placement ghost is drawn with.</summary>
         public static class BuildingPlacement
         {
-#if HAS_CITIES
             private static readonly FieldInfo MouseAngle = Field(
                 typeof(BuildingTool),
                 "m_mouseAngle"
@@ -210,23 +252,17 @@ namespace TrackpadCameraControl.Rewrite
                     field.SetValue(target, value + delta);
                 }
             }
-#endif
 
             /// <summary>Forces the lookups above to run now.</summary>
             internal static bool Touch()
             {
-#if HAS_CITIES
                 return MouseAngle != null;
-#else
-                return false;
-#endif
             }
         }
 
         /// <summary>The Options pages' methods that run when key bindings change.</summary>
         public static class KeymappingPanel
         {
-#if HAS_CITIES
             // Refreshing is the key mapping page's own; resetting and clearing every binding are
             // buttons on the Misc page.
             public static readonly MethodInfo Refresh = PanelMethod(
@@ -262,57 +298,24 @@ namespace TrackpadCameraControl.Rewrite
 
                 return method;
             }
-#endif
 
             /// <summary>Forces the lookups above to run now. Needs Harmony to be loaded.</summary>
             internal static bool Touch()
             {
-#if HAS_CITIES
                 return Refresh != null;
-#else
-                return false;
-#endif
             }
         }
 
-        /// <summary>OptionsMainPanel: jumping to one mod's page.</summary>
-        public static class OptionsPanel
-        {
-            /// <summary>
-            /// Calls the panel's <c>SelectMod(string)</c>. The panel is looked up by its own type so
-            /// a stand-in panel works in tests. Throws what the panel throws.
-            /// </summary>
-            public static bool SelectMod(object panel, string modName)
-            {
-                if (panel == null)
-                {
-                    return false;
-                }
-
-                MethodInfo method = panel
-                    .GetType()
-                    .GetMethod("SelectMod", AnyInstance, null, new Type[] { typeof(string) }, null);
-                if (method == null)
-                {
-                    return false;
-                }
-
-                method.Invoke(panel, new object[] { modName });
-                return true;
-            }
-        }
-
-#if HAS_CITIES
         /// <summary>
         /// UIComponent: the game's own delivery of the mouse wheel to the control under the
         /// pointer. Used by the dev game tests to send a wheel event the way the game does.
         /// </summary>
         public static class UiWheel
         {
-            private static readonly MethodInfo Deliver = AccessTools.Method(
-                typeof(ColossalFramework.UI.UIComponent),
-                "OnMouseWheelEvenIfInactive"
-            );
+            private static MethodInfo Deliver
+            {
+                get { return Input.UiWheelDelivery; }
+            }
 
             /// <summary>Sends <paramref name="notches"/> of wheel to the control. False if it cannot.</summary>
             public static bool Send(ColossalFramework.UI.UIComponent control, float notches)
@@ -363,55 +366,25 @@ namespace TrackpadCameraControl.Rewrite
                 return true;
             }
         }
-#endif
 
-        /// <summary>
-        /// x, y and z of a vector held as an object, so the camera adapter also builds without the
-        /// game's assemblies.
-        /// </summary>
-        public static class Vectors
+        private static MethodInfo Method(Type type, string name)
         {
-            public static float Get(object vector, int index)
+            MethodInfo method = null;
+            try
             {
-                if (vector == null)
-                {
-                    return float.NaN;
-                }
-
-                FieldInfo f = vector.GetType().GetField(ComponentName(index));
-                if (f == null)
-                {
-                    return float.NaN;
-                }
-
-                return (float)f.GetValue(vector);
+                method = AccessTools.Method(type, name);
+            }
+            catch (Exception ex)
+            {
+                ModLog.WarnOnce("GameInternals." + type.Name + "." + name, ex);
             }
 
-            /// <summary>Returns the vector with one component replaced (a boxed copy).</summary>
-            public static object With(object vector, Type vectorType, int index, float value)
+            if (method == null)
             {
-                if (vector == null)
-                {
-                    vector = Activator.CreateInstance(vectorType);
-                }
-
-                FieldInfo f = vectorType.GetField(ComponentName(index));
-                if (f == null)
-                {
-                    return vector;
-                }
-
-                object boxed = vector;
-                f.SetValue(boxed, value);
-                return boxed;
+                NoteMissing(type.Name + "." + name);
             }
 
-            private static string ComponentName(int index)
-            {
-                return index == 0 ? "x"
-                    : index == 1 ? "y"
-                    : "z";
-            }
+            return method;
         }
 
         private static FieldInfo Field(Type type, string name)

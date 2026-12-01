@@ -13,7 +13,7 @@ rm -f TestResults/coverage.cobertura.xml
 
 # Serial build avoids intermittent MSB3491 races writing AssemblyInfoInputs.cache
 # when Gestures is referenced from both the mod and the test project (SDK 10+).
-dotnet build "${TEST_CSPROJ}" --nologo -m:1 -p:UseSharedCompilation=false
+dotnet build "${TEST_CSPROJ}" --nologo -m:1 -p:UseSharedCompilation=false -p:SkipModDeploy=true
 
 dotnet test "${TEST_CSPROJ}" \
   --nologo --verbosity minimal --no-build \

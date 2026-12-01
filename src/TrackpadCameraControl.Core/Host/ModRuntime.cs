@@ -13,8 +13,7 @@ namespace TrackpadCameraControl.Rewrite
         {
             Settings = settings ?? new ModSettings();
             IsActive = true;
-            var camera = new CitiesCameraAdapter();
-            Pipeline = new GesturePipeline(Settings, source, camera);
+            Pipeline = new GesturePipeline(Settings, source, GameServices.CreateCamera());
             Editor =
                 editor
                 ?? new FeelEditor(
@@ -25,7 +24,7 @@ namespace TrackpadCameraControl.Rewrite
 
         public static bool IsModActive()
         {
-            return Mod.Runtime != null && Mod.Runtime.IsActive;
+            return ModState.Runtime != null && ModState.Runtime.IsActive;
         }
 
         public void Shutdown()

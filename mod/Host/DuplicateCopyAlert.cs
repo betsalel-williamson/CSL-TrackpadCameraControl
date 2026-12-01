@@ -1,4 +1,3 @@
-#if HAS_CITIES
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -41,7 +40,9 @@ namespace TrackpadCameraControl.Rewrite
         /// Dev builds' game tests: the real check, timing and dialog, over every installed copy
         /// (switched on or not), and an answer is only logged: nothing is switched off.
         /// </summary>
+#pragma warning disable CS0649 // a switch for trying the dialog by hand; nothing sets it yet
         internal static bool Rehearsal;
+#pragma warning restore CS0649
 
         /// <summary>
         /// Checks now and again whenever a mod is switched on or off, so a second copy enabled
@@ -329,4 +330,3 @@ namespace TrackpadCameraControl.Rewrite
         }
     }
 }
-#endif

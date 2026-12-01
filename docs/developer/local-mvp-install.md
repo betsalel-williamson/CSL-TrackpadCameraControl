@@ -10,7 +10,7 @@ From the repository root:
 
 Overwrites **`Mods/TrackpadCameraControl`**. Content Manager shows one row: **Trackpad Camera Control (macOS)**. Options and Debug titles show **product semver** (`1.0.0`) by default.
 
-The folder must contain **`TrackpadCameraControl.dll` and `TrackpadCameraControl.Gestures.dll`**. Missing the library is a Content Manager load failure.
+The folder must contain **`TrackpadCameraControl.dll`, `TrackpadCameraControl.Core.dll` and `TrackpadCameraControl.Gestures.dll`**. Missing either library is a Content Manager load failure.
 
 | Path                                         | Role                                                                     |
 | -------------------------------------------- | ------------------------------------------------------------------------ |

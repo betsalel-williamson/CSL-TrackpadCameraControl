@@ -49,6 +49,7 @@ The trigger file is `TrackpadCameraControl.uitest` beside the game's settings. W
 | `click CONTROL`                       | `SimulateClick()` on the shown control with that name.                                         |
 | `expect-visible` / `expect-hidden`    | The control is shown (it and every parent visible) or not.                                     |
 | `expect-log TEXT`                     | The dev log has that text since the scenario started.                                          |
+| `expect-log-ever TEXT`                | The dev log has that text since the build loaded.                                              |
 | `expect-no-log-ever TEXT`             | The dev log has no such text since the build loaded.                                           |
 | `expect-enabled-copies N`             | That many copies of the mod are switched on.                                                   |
 | `capture LABEL`                       | A screenshot, `TrackpadCameraControl-uitest-LABEL.png` beside the game's settings.             |
