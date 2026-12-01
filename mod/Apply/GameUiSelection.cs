@@ -67,6 +67,25 @@ namespace TrackpadCameraControl.Rewrite
             return false;
         }
 
+        /// <summary>Dev game tests: what is under the pointer and what is selected.</summary>
+        internal static string DescribeForTests()
+        {
+            UIComponent raw = TestHoverActive ? TestHovered : UIInput.hoveredComponent;
+            UIComponent selected = _selectedWindow;
+            return "hovered="
+                + (raw == null ? "none" : raw.name + " interactive=" + raw.isInteractive)
+                + " window="
+                + (
+                    WindowOf(InteractiveHovered()) == null
+                        ? "none"
+                        : WindowOf(InteractiveHovered()).name
+                )
+                + " selected="
+                + (selected == null ? "none" : selected.name + " visible=" + selected.isVisible)
+                + " overSelected="
+                + IsPointerOverSelectedWindow();
+        }
+
         public static void Reset()
         {
             _selectedWindow = null;

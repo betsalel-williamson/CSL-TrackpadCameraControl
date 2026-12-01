@@ -1,0 +1,7 @@
+# Proves the checks below mean something: with no gesture, nothing else moves the camera
+# while a scenario runs (the runner holds the game's own camera input).
+name with no gesture the camera stays where it is
+hover city
+press
+camera-remember
+expect-camera-still

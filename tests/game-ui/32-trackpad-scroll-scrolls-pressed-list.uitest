@@ -1,0 +1,9 @@
+name a trackpad scroll over a list you pressed scrolls it
+test-list
+hover TrackpadCameraControlTestList
+press
+precise-scroll on
+wait 0.3
+scroll-remember TrackpadCameraControlTestList
+wheel TrackpadCameraControlTestList -1
+expect-scroll-moved TrackpadCameraControlTestList

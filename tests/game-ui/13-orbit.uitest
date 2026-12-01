@@ -1,6 +1,9 @@
+# Orbit reaches the camera as a turning speed that the game's own camera code applies, so that
+# code must run. Edge scrolling may then move the camera, but it does not turn or tilt it.
 name Option and a two-finger drag orbits the camera
 hover city
 press
+game-camera on
 camera-remember
 gesture orbit 40 25
 expect-camera-moved orbit

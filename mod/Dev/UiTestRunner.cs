@@ -35,6 +35,74 @@ namespace TrackpadCameraControl.Rewrite
         private CameraSnapshot _remembered;
         private readonly Dictionary<string, Vector2> _scroll = new Dictionary<string, Vector2>();
 
+        // The game's own camera input (edge scrolling from wherever the mouse is parked, keys)
+        // would move the camera under a scenario. Its controller is switched off meanwhile; the
+        // mod writes the camera's target itself, so its moves still show.
+        private static CameraController _heldCamera;
+        private static bool _heldCameraWasEnabled;
+
+        public const string TestListName = "TrackpadCameraControlTestList";
+
+        private static UIScrollablePanel _testList;
+
+        /// <summary>A small scrolling list with more content than fits, to send the wheel to.</summary>
+        private static void MakeTestList()
+        {
+            RemoveTestList();
+            UIView view = UIView.GetAView();
+            var list = (UIScrollablePanel)view.AddUIComponent(typeof(UIScrollablePanel));
+            list.name = TestListName;
+            list.size = new Vector2(200f, 100f);
+            list.relativePosition = new Vector3(20f, 120f);
+            list.clipChildren = true;
+            list.scrollWheelDirection = UIOrientation.Vertical;
+            list.scrollWheelAmount = 20;
+            list.builtinKeyNavigation = true; // the game only wheel-scrolls a list with this on
+            for (int i = 0; i < 12; i++)
+            {
+                UILabel row = list.AddUIComponent<UILabel>();
+                row.text = "test row " + i;
+                row.autoSize = false;
+                row.size = new Vector2(200f, 30f);
+                row.relativePosition = new Vector3(0f, i * 30f);
+            }
+
+            _testList = list;
+        }
+
+        private static void RemoveTestList()
+        {
+            if (_testList != null)
+            {
+                Destroy(_testList.gameObject);
+            }
+
+            _testList = null;
+        }
+
+        private static void HoldGameCamera()
+        {
+            CameraController controller = FindObjectOfType<CameraController>();
+            if (controller == null)
+            {
+                return;
+            }
+
+            _heldCamera = controller;
+            _heldCameraWasEnabled = controller.enabled;
+            controller.enabled = false;
+        }
+
+        private static void ReleaseGameCamera()
+        {
+            if (_heldCamera != null)
+            {
+                _heldCamera.enabled = _heldCameraWasEnabled;
+            }
+
+            _heldCamera = null;
+        }
+
         private struct CameraSnapshot
         {
             public float X;
@@ -128,6 +196,8 @@ namespace TrackpadCameraControl.Rewrite
 
             _logStart = LogLength();
             _scroll.Clear();
+            HoldGameCamera();
+            yield return null;
             CameraSnapshot before = ReadCamera();
             bool haveCamera = !float.IsNaN(before.Size);
             _remembered = before;
@@ -186,6 +256,9 @@ namespace TrackpadCameraControl.Rewrite
                     cam.AngleX = camera.Turn;
                     cam.AngleY = camera.Tilt;
                 }
+
+                ReleaseGameCamera();
+                RemoveTestList();
             }
             catch (Exception ex)
             {
@@ -269,9 +342,12 @@ namespace TrackpadCameraControl.Rewrite
 
                     break;
                 case "expect-no-log-ever":
-                    if (LogSince(0).IndexOf(rest, StringComparison.Ordinal) >= 0)
                     {
-                        error[0] = "the log has it: " + LineWith(LogSince(0), rest);
+                        string found = LineWith(LogSince(0), rest);
+                        if (found != null)
+                        {
+                            error[0] = "the log has it: " + found;
+                        }
                     }
 
                     break;
@@ -419,8 +495,26 @@ namespace TrackpadCameraControl.Rewrite
 
                     break;
                 }
+                case "test-list":
+                    MakeTestList();
+                    yield return null;
+                    yield return null;
+                    break;
+                case "game-camera":
+                    if (_heldCamera == null)
+                    {
+                        error[0] = "no camera (is a city loaded?)";
+                        yield break;
+                    }
+
+                    _heldCamera.enabled = a == "on";
+                    yield return null;
+                    break;
                 case "dump":
                     Dump();
+                    break;
+                case "dump-pointer":
+                    ModLog.Info("uitest: dump pointer " + GameUiSelection.DescribeForTests());
                     break;
                 default:
                     error[0] = "unknown step";
@@ -639,13 +733,17 @@ namespace TrackpadCameraControl.Rewrite
         {
             foreach (string line in log.Split('\n'))
             {
-                if (line.IndexOf(text, StringComparison.Ordinal) >= 0)
+                // The runner's own lines quote the text a step looks for.
+                if (
+                    line.IndexOf(text, StringComparison.Ordinal) >= 0
+                    && line.IndexOf("uitest:", StringComparison.Ordinal) < 0
+                )
                 {
                     return line.Trim();
                 }
             }
 
-            return text;
+            return null;
         }
     }
 }

@@ -25,30 +25,38 @@ The trigger file is `TrackpadCameraControl.uitest` beside the game's settings. W
 
 ## Steps
 
-| Step                                  | What it does                                                                                |
-| ------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `name TEXT`                           | The scenario's title in the result line.                                                    |
-| `wait SECONDS`                        | Real time, so it works while the game is paused.                                            |
-| `gesture pan DX DY`                   | A two-finger drag, fed into the real pipeline as trackpad frames.                           |
-| `gesture pinch AMOUNT`                | A pinch.                                                                                    |
-| `gesture twist DEGREES`               | A two-finger twist.                                                                         |
-| `gesture orbit DX DY`                 | A two-finger drag with Option held.                                                         |
-| `hover CONTROL` / `hover city`        | Stands in for the control under the pointer.                                                |
-| `press`                               | What a mouse press does: selects the window under the pointer, or none over the city.       |
-| `camera-remember`                     | Notes where the camera is.                                                                  |
-| `expect-camera-moved [KIND]`          | The camera changed since then. `KIND`: `pan`, `zoom`, `turn`, `tilt`, `orbit`; default any. |
-| `expect-camera-still`                 | The camera has not changed after one second.                                                |
-| `precise-scroll on` / `off`           | Says a trackpad scroll is in progress, as the trackpad capture would.                       |
-| `scroll-remember LIST`                | Notes where a scrolling list is.                                                            |
-| `wheel CONTROL NOTCHES`               | The mouse wheel over a control, delivered the way the game delivers it.                     |
-| `expect-scroll-moved` / `-still LIST` | The list has or has not scrolled since it was remembered.                                   |
-| `click CONTROL`                       | `SimulateClick()` on the shown control with that name.                                      |
-| `expect-visible` / `expect-hidden`    | The control is shown (it and every parent visible) or not.                                  |
-| `expect-log TEXT`                     | The dev log has that text since the scenario started.                                       |
-| `expect-no-log-ever TEXT`             | The dev log has no such text since the build loaded.                                        |
-| `expect-enabled-copies N`             | That many copies of the mod are switched on.                                                |
-| `capture LABEL`                       | A screenshot, `TrackpadCameraControl-uitest-LABEL.png` beside the game's settings.          |
-| `dump`                                | Logs every shown scrolling list with its parents, for writing a scenario.                   |
+| Step                                  | What it does                                                                                   |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `name TEXT`                           | The scenario's title in the result line.                                                       |
+| `wait SECONDS`                        | Real time, so it works while the game is paused.                                               |
+| `gesture pan DX DY`                   | A two-finger drag, fed into the real pipeline as trackpad frames.                              |
+| `gesture pinch AMOUNT`                | A pinch.                                                                                       |
+| `gesture twist DEGREES`               | A two-finger twist.                                                                            |
+| `gesture orbit DX DY`                 | A two-finger drag with Option held.                                                            |
+| `hover CONTROL` / `hover city`        | Stands in for the control under the pointer.                                                   |
+| `press`                               | What a mouse press does: selects the window under the pointer, or none over the city.          |
+| `camera-remember`                     | Notes where the camera is.                                                                     |
+| `expect-camera-moved [KIND]`          | The camera changed since then. `KIND`: `pan`, `zoom`, `turn`, `tilt`, `orbit`; default any.    |
+| `expect-camera-still`                 | The camera has not changed after one second.                                                   |
+| `game-camera on` / `off`              | Lets the game's own camera code run again, or holds it again.                                  |
+| `test-list`                           | Shows a small scrolling list, `TrackpadCameraControlTestList`, removed when the scenario ends. |
+| `precise-scroll on` / `off`           | Says a trackpad scroll is in progress, as the trackpad capture would.                          |
+| `scroll-remember LIST`                | Notes where a scrolling list is.                                                               |
+| `wheel CONTROL NOTCHES`               | The mouse wheel over a control, delivered the way the game delivers it.                        |
+| `expect-scroll-moved` / `-still LIST` | The list has or has not scrolled since it was remembered.                                      |
+| `click CONTROL`                       | `SimulateClick()` on the shown control with that name.                                         |
+| `expect-visible` / `expect-hidden`    | The control is shown (it and every parent visible) or not.                                     |
+| `expect-log TEXT`                     | The dev log has that text since the scenario started.                                          |
+| `expect-no-log-ever TEXT`             | The dev log has no such text since the build loaded.                                           |
+| `expect-enabled-copies N`             | That many copies of the mod are switched on.                                                   |
+| `capture LABEL`                       | A screenshot, `TrackpadCameraControl-uitest-LABEL.png` beside the game's settings.             |
+| `dump`                                | Logs every shown scrolling list with its parents, for writing a scenario.                      |
+
+## The game's own camera input
+
+The game moves the camera itself: edge scrolling from wherever the mouse is parked, and the camera keys. Under a scenario that would look like a gesture working. So the runner switches the game's `CameraController` off while a scenario runs and back on afterwards; the mod writes the camera's target itself, so its pans, zooms and turns still show. `00-baseline-still` proves nothing else moves the camera.
+
+Orbit is the exception: the mod hands orbit to the game as a turning speed, which the game's camera code applies. The orbit scenario turns that code back on with `game-camera on` and checks only turn and tilt, which edge scrolling does not change.
 
 ## Seams
 
