@@ -262,8 +262,9 @@ namespace TrackpadCameraControl.Rewrite
                     return;
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("FeelHostBinder.RefreshOpDescriptions", ex);
                 DetachOptionsSync();
                 return;
             }

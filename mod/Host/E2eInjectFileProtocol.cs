@@ -18,8 +18,9 @@ namespace TrackpadCameraControl.Rewrite
             {
                 return Path.GetDirectoryName(typeof(FeelMath).Assembly.Location);
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("E2eInjectFileProtocol.ModDirectory", ex);
                 return null;
             }
         }
@@ -70,9 +71,9 @@ namespace TrackpadCameraControl.Rewrite
                     }
                 );
             }
-            catch
+            catch (Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("E2eInjectFileProtocol.Poll", ex);
             }
         }
 
@@ -97,9 +98,9 @@ namespace TrackpadCameraControl.Rewrite
                     Encoding.UTF8
                 );
             }
-            catch
+            catch (Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("E2eInjectFileProtocol.WriteResult", ex);
             }
         }
     }

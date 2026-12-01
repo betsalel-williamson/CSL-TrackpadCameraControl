@@ -40,9 +40,9 @@ namespace TrackpadCameraControl.Rewrite
 
                 frame.modifiers = mods;
             }
-            catch
+            catch (System.Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("GameModifierKeys.Enrich", ex);
             }
 #endif
             return frame;

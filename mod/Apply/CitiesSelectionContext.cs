@@ -59,9 +59,9 @@ namespace TrackpadCameraControl.Rewrite
                     return true;
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("CitiesSelectionContext.TryApplyObjectYawDelta", ex);
             }
 #endif
             return false;

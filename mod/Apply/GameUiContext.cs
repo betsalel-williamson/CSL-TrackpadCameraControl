@@ -24,9 +24,9 @@ namespace TrackpadCameraControl.Rewrite
                     return true;
                 }
             }
-            catch
+            catch (System.Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("GameUiContext.IsMenuOrOptionsOpen", ex);
             }
 #endif
             return false;
@@ -39,9 +39,9 @@ namespace TrackpadCameraControl.Rewrite
             {
                 return GameUiSelection.IsPointerOverSelectedWindow();
             }
-            catch
+            catch (System.Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("GameUiContext.IsPointerOverSelectedUi", ex);
             }
 #endif
             return false;
@@ -54,8 +54,9 @@ namespace TrackpadCameraControl.Rewrite
             {
                 return UnityEngine.Application.isFocused;
             }
-            catch
+            catch (System.Exception ex)
             {
+                ModLog.WarnOnce("GameUiContext.IsGameFocused", ex);
                 return true;
             }
 #else

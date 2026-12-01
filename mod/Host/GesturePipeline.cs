@@ -153,9 +153,9 @@ namespace TrackpadCameraControl.Rewrite
             {
                 _source.Disconnect();
             }
-            catch
+            catch (Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("GesturePipeline.ArmCapture", ex);
             }
 
             _reconnectCooldown = 0;
@@ -163,9 +163,9 @@ namespace TrackpadCameraControl.Rewrite
             {
                 _source.Connect();
             }
-            catch
+            catch (Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("GesturePipeline.ArmCapture#2", ex);
             }
 
             ModLog.Info("gestures armed");
@@ -196,9 +196,9 @@ namespace TrackpadCameraControl.Rewrite
                     return true;
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // fall through
+                ModLog.WarnOnce("GesturePipeline.IsAppKitAvailable", ex);
             }
 
             return false;

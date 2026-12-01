@@ -225,9 +225,9 @@ namespace TrackpadCameraControl.Rewrite
                     modalEffect.opacity = 1f;
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("FeelSaveAsDialog.RestoreOptionsChromeAfterClose", ex);
             }
         }
     }

@@ -73,9 +73,9 @@ namespace TrackpadCameraControl.Rewrite
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // fail soft
+                ModLog.WarnOnce("QaAssemblyVersions.FormatAssemblyVersion", ex);
             }
 
             return "missing";
@@ -89,8 +89,9 @@ namespace TrackpadCameraControl.Rewrite
                 string version = Application.unityVersion;
                 return string.IsNullOrEmpty(version) ? null : version;
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("QaAssemblyVersions.FormatUnityRuntimeDisplay", ex);
                 return null;
             }
 #else

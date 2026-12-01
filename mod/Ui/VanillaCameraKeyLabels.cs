@@ -78,8 +78,9 @@ namespace TrackpadCameraControl.Rewrite
             {
                 return Mod.Settings ?? ModSettings.CreateFactoryDefaults();
             }
-            catch
+            catch (Exception ex)
             {
+                ModLog.WarnOnce("VanillaCameraKeyLabels.LabelSettings", ex);
                 return ModSettings.CreateFactoryDefaults();
             }
         }
