@@ -174,6 +174,19 @@ namespace TrackpadCameraControl.Rewrite
             return false;
         }
 
+        /// <summary>
+        /// Once per rendered frame, on the game's main thread: lets a source that collects its
+        /// gestures on demand do so. Does not touch the camera.
+        /// </summary>
+        public void OnFrame()
+        {
+            IFramePumpedSource pumped = _source as IFramePumpedSource;
+            if (pumped != null)
+            {
+                pumped.OnFrame();
+            }
+        }
+
         public void Shutdown()
         {
             if (_source != null)

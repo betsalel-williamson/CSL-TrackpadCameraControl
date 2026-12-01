@@ -12,7 +12,7 @@ namespace TrackpadCameraControl.Gestures
     /// reports. Fail soft when Direct Manipulation is missing. Optional capture gate and
     /// precise-scroll callback keep game policy out of this type.
     /// </summary>
-    public sealed class WindowsGestureSource : IGestureSource, IDisposable
+    public sealed class WindowsGestureSource : IGestureSource, IFramePumpedSource, IDisposable
     {
         private const int GwlpWndProc = -4;
         private const uint WmInput = 0x00FF;
@@ -57,7 +57,13 @@ namespace TrackpadCameraControl.Gestures
 
         private readonly object _gate = new object();
         private readonly Queue<GestureFrame> _queue = new Queue<GestureFrame>();
-        private readonly WindowsGestureMapper _mapper = new WindowsGestureMapper();
+
+        // The share of the movement still owed that each rendered frame passes to the camera.
+        // Windows hands a gesture over in steps a frame apart or more; without this the camera
+        // jumps from step to step.
+        private const float FrameShare = 0.4f;
+
+        private readonly WindowsGestureMapper _mapper = CreateMapper();
 
         private volatile bool _connected;
         private IntPtr _hwnd;
@@ -78,6 +84,7 @@ namespace TrackpadCameraControl.Gestures
         private bool _timerOn;
         private bool _contactActive;
         private bool _roomy;
+        private bool _framePumped;
         private WindowsTouchpadRotation _rotation;
         private int _idleTicks;
 
@@ -87,6 +94,14 @@ namespace TrackpadCameraControl.Gestures
         private float _sumPinch;
         private float _sumRotate;
         private float _inertiaPan;
+
+        // The last updates of the gesture in progress, for the Verbose trace.
+        private const int TraceLength = 140;
+        private readonly Queue<string> _trace = new Queue<string>();
+        private float _rawX;
+        private float _rawY;
+        private readonly System.Diagnostics.Stopwatch _traceClock =
+            new System.Diagnostics.Stopwatch();
         private int _frames;
         private int _inertiaFrames;
         private bool _sawInertia;
@@ -191,6 +206,61 @@ namespace TrackpadCameraControl.Gestures
             }
         }
 
+        /// <summary>
+        /// Collect this frame's gesture movement. Windows timers are served only when the
+        /// window has nothing else to do, which during a gesture is a few times a second;
+        /// asking once per rendered frame gives the camera an even stream.
+        /// </summary>
+        public void OnFrame()
+        {
+            if (!_connected || !_timerOn)
+            {
+                return;
+            }
+
+            try
+            {
+                _framePumped = true;
+                Pump();
+                Tick();
+            }
+            catch (Exception ex)
+            {
+                Say("frame pump: " + ex.Message);
+            }
+        }
+
+        // Releases this frame's share of the movement still owed to the camera.
+        private void Tick()
+        {
+            GestureFrame frame;
+            if (_mapper.OnTick(Modifiers(), out frame))
+            {
+                Pass(frame);
+            }
+        }
+
+        private void Pass(GestureFrame frame)
+        {
+            Enqueue(frame);
+            _frames++;
+            _sumX += frame.centroidDeltaX;
+            _sumY += frame.centroidDeltaY;
+            _sumPinch += frame.pinchScaleDelta;
+            if (_sawInertia)
+            {
+                _inertiaFrames++;
+                _inertiaPan += Math.Abs(frame.centroidDeltaX) + Math.Abs(frame.centroidDeltaY);
+            }
+        }
+
+        private static WindowsGestureMapper CreateMapper()
+        {
+            WindowsGestureMapper mapper = new WindowsGestureMapper();
+            mapper.Smoothing = FrameShare;
+            return mapper;
+        }
+
         public bool TryDequeue(out GestureFrame frame)
         {
             lock (_gate)
@@ -274,7 +344,13 @@ namespace TrackpadCameraControl.Gestures
                     }
                     else if (msg == WmTimer && wParam == (IntPtr)(long)TimerId.ToUInt64())
                     {
-                        Pump();
+                        // The timer only collects movement for a host that never calls OnFrame.
+                        if (!_framePumped)
+                        {
+                            Pump();
+                            Tick();
+                        }
+
                         if (!_contactActive && ++_idleTicks >= IdleTicksBeforeTimerStops)
                         {
                             StopTimer();
@@ -658,6 +734,14 @@ namespace TrackpadCameraControl.Gestures
                 }
 
                 GestureFrame frame;
+                bool ending =
+                    current != WindowsGestureMapper.StatusRunning
+                    && current != WindowsGestureMapper.StatusInertia;
+                if (ending && _mapper.Flush(Modifiers(), out frame))
+                {
+                    Pass(frame);
+                }
+
                 if (_mapper.OnStatus(current, previous, Modifiers(), out frame))
                 {
                     Enqueue(frame);
@@ -719,6 +803,12 @@ namespace TrackpadCameraControl.Gestures
                 );
             }
 
+            if (Verbose && _trace.Count > 0)
+            {
+                Say("trace (ms:reported>passed): " + string.Join(" ", _trace.ToArray()));
+            }
+
+            _trace.Clear();
             _sumX = 0f;
             _sumY = 0f;
             _sumPinch = 0f;
@@ -753,19 +843,40 @@ namespace TrackpadCameraControl.Gestures
                 float[] m = new float[6];
                 Marshal.Copy(_transformBuffer, m, 0, 6);
                 GestureFrame frame;
-                if (_mapper.OnTransform(m[0], m[4], m[5], Modifiers(), out frame))
+                bool passed = _mapper.OnTransform(m[0], m[4], m[5], Modifiers(), out frame);
+                if (Verbose && _contactActive)
                 {
-                    Enqueue(frame);
-                    _frames++;
-                    _sumX += frame.centroidDeltaX;
-                    _sumY += frame.centroidDeltaY;
-                    _sumPinch += frame.pinchScaleDelta;
-                    if (_sawInertia)
+                    // What Windows reported since its last update, and after ">" what was
+                    // passed on to the camera (nothing when held back).
+                    string entry =
+                        _traceClock.ElapsedMilliseconds
+                        + ":"
+                        + (m[4] - _rawX).ToString("F2")
+                        + ","
+                        + (m[5] - _rawY).ToString("F2")
+                        + (
+                            passed
+                                ? ">"
+                                    + frame.centroidDeltaX.ToString("F1")
+                                    + ","
+                                    + frame.centroidDeltaY.ToString("F1")
+                                : ""
+                        );
+                    if (_trace.Count >= TraceLength)
                     {
-                        _inertiaFrames++;
-                        _inertiaPan +=
-                            Math.Abs(frame.centroidDeltaX) + Math.Abs(frame.centroidDeltaY);
+                        _trace.Dequeue();
                     }
+
+                    _trace.Enqueue(entry);
+                    _traceClock.Reset();
+                    _traceClock.Start();
+                }
+
+                _rawX = m[4];
+                _rawY = m[5];
+                if (passed)
+                {
+                    Pass(frame);
                 }
             }
             catch (Exception ex)

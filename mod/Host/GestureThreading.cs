@@ -22,6 +22,15 @@ namespace TrackpadCameraControl.Rewrite
             _ = simulationTimeDelta;
             try
             {
+                Mod.Runtime?.Pipeline?.OnFrame();
+            }
+            catch (System.Exception ex)
+            {
+                ModLog.WarnOnce("GestureThreading.OnUpdate#3", ex);
+            }
+
+            try
+            {
                 GameUiSelection.ProcessMouseDown();
             }
             catch (System.Exception ex)

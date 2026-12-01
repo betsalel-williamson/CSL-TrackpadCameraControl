@@ -44,6 +44,12 @@ The mod only takes over two-finger trackpad scrolling. Everything else stays as 
 3. Check that both Harmony and Trackpad Camera Control are enabled in Content Manager.
 4. If the pointer is over a window you have pressed on, your gestures scroll that window. Press on the city to give them back to the camera.
 
+## Windows in a virtual machine on a Mac
+
+If you run the Windows version of the game on a Mac through Parallels, the Mac's own trackpad does not work with this mod. Parallels passes it to Windows as a mouse, so Windows never sees a touchpad and the gestures arrive as plain wheel scrolling. No setting we have found changes this.
+
+A separate Apple Magic Trackpad connected by cable and handed to the virtual machine does work, once Windows has a Precision Touchpad driver for it. On a Mac the simpler choice is the Mac version of the game.
+
 ## If a two-finger drag also zooms
 
 Harmony is missing or disabled. Enable it in Content Manager and restart the game.

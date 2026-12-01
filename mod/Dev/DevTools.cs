@@ -66,6 +66,7 @@ namespace TrackpadCameraControl.Rewrite
                 var host = new GameObject(ObjectName);
                 UnityEngine.Object.DontDestroyOnLoad(host);
                 host.AddComponent<UiTestRunner>();
+                host.AddComponent<DevCameraMonitor>();
                 ModLog.Info("uitest: runner ready, watching " + UiTestRunner.TriggerPath);
             }
             catch (Exception ex)
