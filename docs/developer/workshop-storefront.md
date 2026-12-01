@@ -4,13 +4,13 @@ Paste-ready **Steam Workshop** and **Content Manager** title, description, and s
 
 ## Naming policy
 
-| Layer                                   | Value                                                                             |
-| --------------------------------------- | --------------------------------------------------------------------------------- |
-| **Core display name** (durable)         | Trackpad Camera Control                                                           |
-| **v1 Workshop / Content Manager title** | Trackpad Camera Control (macOS)                                                   |
-| **Folder / assembly / repo**            | `TrackpadCameraControl` / `CSL-TrackpadCameraControl` — never rename for platform |
+| Layer                                | Value                                                                             |
+| ------------------------------------ | --------------------------------------------------------------------------------- |
+| **Core display name** (durable)      | Trackpad Camera Control                                                           |
+| **Workshop / Content Manager title** | Trackpad Camera Control                                                           |
+| **Folder / assembly / repo**         | `TrackpadCameraControl` / `CSL-TrackpadCameraControl` — never rename for platform |
 
-`(macOS)` is a **temporary discoverability tag**, not product identity. When another OS backend ships, **update the same Workshop item**, drop the tag from the title, and keep the Workshop ID. Do not publish a second item.
+The title carried a `(macOS)` discoverability tag while macOS was the only platform with capture. Windows capture shipped, so the tag is gone: **update the same Workshop item**, retitle it, and keep the Workshop ID. Do not publish a second item. Copies installed from before still show the tag; the duplicate-copy alert recognises both.
 
 ## Workshop item
 
@@ -24,13 +24,13 @@ Keep this ID for every Update. Never create a second Workshop item for another O
 ## Title
 
 ```text
-Trackpad Camera Control (macOS)
+Trackpad Camera Control
 ```
 
-In-game `IUserMod.Name` / Options title uses the same core + tag, then the assembly version:
+In-game `IUserMod.Name` / Options title is the same name, then the version:
 
 ```text
-Trackpad Camera Control (macOS) 1.0.1
+Trackpad Camera Control 1.1.0
 ```
 
 ## Short description
@@ -38,7 +38,7 @@ Trackpad Camera Control (macOS) 1.0.1
 Use for `IUserMod.Description` and as the Workshop subtitle / first skim line:
 
 ```text
-macOS trackpad camera — pan, pinch zoom, orbit. Middle-mouse orbit still works. Windows/Linux not supported.
+Trackpad camera — pan, pinch zoom, orbit. Middle-mouse orbit still works. macOS and Windows; Linux not supported yet.
 ```
 
 ## Workshop long description
@@ -135,11 +135,11 @@ Invite players (Workshop comments or GitHub issues) to report:
 
 Fold solid reports into the QA known-good table and refresh the Workshop description when the claim changes.
 
-## Rename later (same Workshop item)
+## Rename (same Workshop item)
 
-When a second OS ships:
+A second OS (Windows) has shipped. With the release that carries it:
 
-1. Retitle Workshop / Content Manager to `Trackpad Camera Control` (drop `(macOS)`).
+1. Retitle the Workshop item to `Trackpad Camera Control` (drop `(macOS)`); the in-game title already has no tag.
 2. Rewrite the short description first line for the new platforms.
 3. Update this shard and `IUserMod` strings in the same release.
 4. Change note example: `Title no longer macOS-only — <platform> trackpad now supported.`

@@ -8,7 +8,7 @@ From the repository root:
 
 `./scripts/install-mod-local.sh`
 
-Overwrites **`Mods/TrackpadCameraControl`**. Content Manager shows one row: **Trackpad Camera Control (macOS)**. Options and Debug titles show **product semver** (`1.0.0`) by default.
+Overwrites **`Mods/TrackpadCameraControl`**. Content Manager shows one row: **Trackpad Camera Control**. Options and Debug titles show **product semver** (`1.0.0`) by default.
 
 The folder must contain **`TrackpadCameraControl.dll`, `TrackpadCameraControl.Core.dll` and `TrackpadCameraControl.Gestures.dll`**. Missing either library is a Content Manager load failure.
 
@@ -33,7 +33,7 @@ Cities Harmony stays enabled for either path.
 ## In game
 
 1. Enable **Cities Harmony**.
-2. Enable **Trackpad Camera Control (macOS)** (the single local row).
+2. Enable **Trackpad Camera Control** (the single local row).
 3. Load a city; keep the game focused; exercise Maps+ chords.
 4. Confirm Options / Debug titles show product semver (use `--dev` only when checking assembly reload identity).
 5. Record results on the [QA checklist](./qa-checklist.md) parity matrix.

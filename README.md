@@ -2,7 +2,7 @@
 
 **Cities: Skylines I** mod for **trackpad** camera control — pan, orbit, and zoom via multitouch (pinch, two-finger), with hot-configurable Options.
 
-> Status: **macOS v1** — Maps+ gestures (pan, pinch zoom, rotate, orbit) via in-process **AppKit** capture. **Windows preview** — pan, pinch zoom and orbit via **Direct Manipulation**; no two-finger twist. Content Manager / Workshop title: **Trackpad Camera Control (macOS)**.
+> Status: **macOS v1** — Maps+ gestures (pan, pinch zoom, rotate, orbit) via in-process **AppKit** capture. **Windows preview** — pan, pinch zoom and orbit via **Direct Manipulation**; no two-finger twist. Content Manager / Workshop title: **Trackpad Camera Control**.
 >
 > **Implementation status:** macOS AppKit first. Windows uses the system's own touchpad gestures (Direct Manipulation); Linux is a stub. Contacts MultitouchSupport and CAD three-finger orbit remain **future / unfinished**. High-level design and Options are platform-neutral.
 
@@ -17,7 +17,7 @@ CS1 camera orbit expects a middle mouse button. Trackpad players have asked for 
 v1 targets **macOS**. Windows with a Precision Touchpad is in preview (see [platform backends](docs/features/platform-backends.md)); Linux is unsupported.
 
 1. Subscribe to [Cities Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2040656402) and enable it.
-2. Subscribe to [Trackpad Camera Control (macOS)](https://steamcommunity.com/sharedfiles/filedetails/?id=3796575080) and enable it in Content Manager (or [local install](docs/developer/local-mvp-install.md) for contributors).
+2. Subscribe to [Trackpad Camera Control](https://steamcommunity.com/sharedfiles/filedetails/?id=3796575080) and enable it in Content Manager (or [local install](docs/developer/local-mvp-install.md) for contributors).
 3. Load a city and click the game so it is focused.
 4. Two-finger drag pans, pinch zooms, Option (`⌥`)+two-finger orbits (Alt on Windows). Tune Sensitivity in Options.
 
@@ -29,12 +29,12 @@ More: [Install and first run](docs/client/install-and-first-run.md). Harmony mus
 
 ## Naming
 
-| Surface                         | Name                                                                                                                                                                              |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Core display                    | **Trackpad Camera Control**                                                                                                                                                       |
-| Workshop / Content Manager (v1) | **Trackpad Camera Control (macOS)** — [Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3796575080); see [storefront](docs/developer/workshop-storefront.md) |
-| Repository                      | [`CSL-TrackpadCameraControl`](https://github.com/betsalel-williamson/CSL-TrackpadCameraControl)                                                                                   |
-| Parallel                        | Named like [Joystick Camera Control](https://github.com/RenaKunisaki/CSL-JoystickCameraControl)                                                                                   |
+| Surface                    | Name                                                                                                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core display               | **Trackpad Camera Control**                                                                                                                                               |
+| Workshop / Content Manager | **Trackpad Camera Control** — [Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3796575080); see [storefront](docs/developer/workshop-storefront.md) |
+| Repository                 | [`CSL-TrackpadCameraControl`](https://github.com/betsalel-williamson/CSL-TrackpadCameraControl)                                                                           |
+| Parallel                   | Named like [Joystick Camera Control](https://github.com/RenaKunisaki/CSL-JoystickCameraControl)                                                                           |
 
 ## Shipped gestures (Maps+)
 
@@ -43,7 +43,7 @@ v1 ships **[Maps+](docs/glossary/maps-plus-preset.md)** only:
 - Two-finger drag → pan
 - Pinch → zoom
 - Two-finger rotate → camera rotate (or place/relocate ghost)
-- Option (`⌥`)+two-finger drag → orbit (macOS)
+- Option (`⌥`)+two-finger drag → orbit (Alt on Windows)
 
 Feel (Slow / Default / Fast, Sensitivity) is hot-editable in Options — separate from which fingers map to which op. **CAD** three-finger orbit is a **future** gesture style (not a player choice in this release). A real mouse still works: wheel zoom and middle-mouse orbit stay vanilla alongside trackpad gestures.
 
