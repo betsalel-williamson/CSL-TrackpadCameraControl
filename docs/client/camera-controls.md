@@ -2,21 +2,21 @@
 
 The camera can make four moves. Each one has a trackpad gesture from this mod and keys from the game itself, and you can mix them freely.
 
-| Move   | What it does                        | Trackpad                       | Keyboard             | Mouse                                               |
-| ------ | ----------------------------------- | ------------------------------ | -------------------- | --------------------------------------------------- |
-| Pan    | Slides the view across the map      | Two-finger drag                | `W` `A` `S` `D`      | Pointer at a screen edge, when edge scrolling is on |
-| Zoom   | Moves closer or further away        | Pinch                          | `Z` closer, `X` away | Wheel                                               |
-| Rotate | Turns the view left or right        | Two-finger twist               | `Q` left, `E` right  | Middle-button drag                                  |
-| Tilt   | Looks more from above or more level | Option (`⌥`) + two-finger drag | `R` up, `F` down     | Middle-button drag                                  |
+| Move   | What it does                     | Trackpad                       | Keyboard                                         | Mouse                                               |
+| ------ | -------------------------------- | ------------------------------ | ------------------------------------------------ | --------------------------------------------------- |
+| Pan    | Slides the view across the map   | Two-finger drag                | `W` `A` `S` `D`                                  | Pointer at a screen edge, when edge scrolling is on |
+| Zoom   | Moves closer or further away     | Pinch                          | `Z` closer, `X` away                             | Wheel                                               |
+| Rotate | Turns the view left or right     | Two-finger twist               | `Q` left, `E` right                              | None                                                |
+| Orbit  | Turns and tilts the view at once | Option (`⌥`) + two-finger drag | `R` tilt up, `F` tilt down, with `Q` `E` to turn | Middle-button drag                                  |
 
-Option (`⌥`) + two-finger drag is an orbit: dragging across rotates and dragging up or down tilts, both at once. A middle-button drag does the same.
+In an orbit, dragging across turns the view and dragging up or down tilts it, both at once. The keyboard has no single orbit key: `R` and `F` tilt, and `Q` and `E` turn.
 
 ## The keys at a glance
 
 ```text
  Q  W  E  R        Q E   rotate left, right
  A  S  D  F        W A S D   pan
- Z  X              R F   tilt up, down
+ Z  X              R F   orbit: tilt up, down
                    Z X   zoom closer, away
 ```
 
