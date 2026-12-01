@@ -147,4 +147,4 @@ When a second OS ships:
 
 ## Player guide site
 
-The [client guide](../client/index.md) is published to GitHub Pages at `betsalel-williamson.github.io/CSL-TrackpadCameraControl` by `.github/workflows/pages.yml` (Astro Starlight in `site/`). Pages stay in `docs/client`; `site/scripts/sync-docs.mjs` copies them in at build time. Preview locally with `npm --prefix site ci` then `npm --prefix site run dev` (Node 22.23.4 or newer).
+The [client guide](../client/index.md) is published to GitHub Pages at `betsalel-williamson.github.io/CSL-TrackpadCameraControl` by `.github/workflows/pages.yml` (Astro Starlight in `site/`). Pages stay in `docs/client` and are written for players only: no build steps, flags, code names or links into the rest of `docs/`; `site/scripts/sync-docs.mjs` copies them in at build time. Preview locally with `npm --prefix site ci` then `npm --prefix site run dev` (Node 22.23.4 or newer).

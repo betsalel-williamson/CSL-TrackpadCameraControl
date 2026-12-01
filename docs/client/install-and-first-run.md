@@ -1,56 +1,53 @@
 # Install and first run
 
-How players get Trackpad Camera Control running. Who this is for: [Personas](./personas.md).
+## What you need
 
-## Distribution paths
+- Cities: Skylines (the first game) on a Mac with a trackpad.
+- The **Harmony** mod, subscribed and enabled. Without it, a two-finger drag also zooms the camera.
 
-| Path               | Who                    | How                                                                                                                           |
-| ------------------ | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **Steam Workshop** | Most players           | [Subscribe](https://steamcommunity.com/sharedfiles/filedetails/?id=3796575080); enable in Content Manager with Cities Harmony |
-| **GitHub Release** | Contributors / testers | Source archive → `./scripts/install-mod-local.sh`                                                                             |
-| **Local build**    | Contributors / testers | `./scripts/install-mod-local.sh`                                                                                              |
+On Windows and Linux the mod appears in Content Manager, but the gestures do nothing.
 
-Canonical player path is the Workshop item (**Trackpad Camera Control (macOS)**). GitHub Release remains for source builds and contributors.
+## Install
 
-## Getting started (macOS)
+1. Subscribe to Harmony on the Steam Workshop and enable it in Content Manager.
+2. [Subscribe to Trackpad Camera Control](https://steamcommunity.com/sharedfiles/filedetails/?id=3796575080) and enable it in Content Manager.
+3. Load a city. The gestures work in a city, not in the main menu.
 
-v1 is **macOS only**. Windows and Linux may show the mod in Content Manager; trackpad gestures will not work.
+## Try the gestures
 
-1. Subscribe to Cities Harmony and **enable** it.
-2. [Subscribe to Trackpad Camera Control](https://steamcommunity.com/sharedfiles/filedetails/?id=3796575080) and **enable** it in Content Manager.
-3. Load a city (not menus-only). Click the game window so it is focused.
-4. Two-finger drag **pans**, pinch **zooms**, two-finger twist **rotates** heading, Option (`⌥`)+two-finger drag **orbits**.
-5. Open **Options → Trackpad Camera Control** for Sensitivity and Slow / Default / Fast.
+Click the city once so the game has your input, then:
 
-Cities Harmony must be enabled or two-finger pan may still fight vanilla scroll-zoom. Skyve is optional (load order helper) and **not** required.
+| Gesture                        | Camera                |
+| ------------------------------ | --------------------- |
+| Two-finger drag                | Pan                   |
+| Pinch                          | Zoom                  |
+| Two-finger twist               | Rotate                |
+| Option (`⌥`) + two-finger drag | Orbit (turn and tilt) |
 
-## Requirements
+The gestures work straight away. To change how fast the camera moves, see [Options](./options.md).
 
-- Cities: Skylines I
-- Cities Harmony subscribed and enabled (needed for precise-trackpad scroll suppress and Option-orbit velocity flush)
-- Trackpad Camera Control installed via a path above
-- A **supported trackpad backend** (ship: **macOS AppKit** only)
+While you are placing or moving a building, a two-finger twist turns the building, not the camera.
 
-## Vanilla camera while the mod is on
+## The game's own controls still work
 
-While Trackpad Camera Control is **enabled**:
+The mod only takes over two-finger trackpad scrolling. Everything else stays as it was:
 
-- **Precise trackpad** two-finger scroll → mod [pan](../glossary/pan.md); vanilla scroll-zoom suppressed for that path
-- **Mouse wheel** (not precise) → vanilla [zoom](../glossary/zoom.md)
-- **Still on:** middle-mouse drag [orbit](../glossary/orbit.md) when the rotate-camera binding is held
-- **Still on:** edge pan, keyboard camera keys, gamepad / analog, free-cam / follow, one-finger tools and UI
+- A mouse wheel still zooms.
+- A middle-button drag still orbits.
+- Edge scrolling, the keyboard camera keys and a gamepad still move the camera.
+- One-finger clicks and drags still use tools and windows.
 
-Disable the mod in Content Manager to restore full vanilla camera input. There is no Options checkbox for this.
+## If the gestures do nothing
 
-## First run (ship Maps+)
+1. Wait a few seconds after the city loads, then try again.
+2. Click the city so the game window has your input.
+3. Check that both Harmony and Trackpad Camera Control are enabled in Content Manager.
+4. If the pointer is over a window you have pressed on, your gestures scroll that window. Press on the city to give them back to the camera.
 
-Shipped Capture is **AppKit** with Maps+ [gesture style](../glossary/gesture-style.md). Tune Sensitivity and [feel presets](./feel-presets.md) from Options (or the optional Debug panel). There is **no** player capture-backend switcher, CAD style switcher, Contacts low-pass, or Assist chrome on the ship DLL.
+## If a two-finger drag also zooms
 
-1. Enable **Cities Harmony** and **Trackpad Camera Control**.
-2. Load a city. With the game focused, try two-finger drag (pan), pinch (zoom), two-finger rotate (yaw / rotate selection), and Option (`⌥`)+two-finger drag (orbit).
-3. Trackpad pan should not also vanilla-zoom; a real mouse wheel should still zoom; middle-click drag should still orbit.
-4. You do not need Options or Debug first — gestures work out of the box.
-5. Open Options → Trackpad Camera Control to adjust Sensitivity or Slow / Default / Fast. Orbit pitch matches the game **0–90°** (not an Options field).
-6. Confirm edge pan and keyboard camera keys still move the camera.
+Harmony is missing or disabled. Enable it in Content Manager and restart the game.
 
-If gestures do nothing after the city has loaded and the game is focused, wait a few seconds and retry. Then confirm Cities Harmony is enabled and the game window has focus.
+## Turning the mod off
+
+Disable Trackpad Camera Control in Content Manager. The game's camera goes back to how it was. There is no on/off switch in Options.

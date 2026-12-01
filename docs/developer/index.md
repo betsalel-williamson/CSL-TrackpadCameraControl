@@ -14,6 +14,7 @@ North star: greenfield redesign lessons (L1–L13) in the features guide. Start 
   - [Release process](./release-process.md)
   - [Workshop storefront](./workshop-storefront.md)
   - [Community and marketing](./community-and-marketing.md)
+  - [Personas](./personas.md)
   - [Lint and format](./lint-and-format.md)
   - [Harnesses and testing](./harnesses-and-testing.md)
   - [Static analysis and quality](./static-analysis-and-quality.md)

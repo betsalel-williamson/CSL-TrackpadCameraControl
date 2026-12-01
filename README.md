@@ -65,7 +65,7 @@ npm run format:check  # csharpier + clang-format (see docs/developer/lint-and-fo
 | Community / marketing   | [`docs/developer/community-and-marketing.md`](docs/developer/community-and-marketing.md) |
 | Workshop storefront     | [`docs/developer/workshop-storefront.md`](docs/developer/workshop-storefront.md)         |
 | Release process         | [`docs/developer/release-process.md`](docs/developer/release-process.md)                 |
-| Personas                | [`docs/client/personas.md`](docs/client/personas.md)                                     |
+| Personas                | [`docs/developer/personas.md`](docs/developer/personas.md)                               |
 | Glossary                | [`docs/glossary/`](docs/glossary/)                                                       |
 
 The iterative prototype that preceded the greenfield cutover lives under [`bootstrap/`](bootstrap/) for reference.

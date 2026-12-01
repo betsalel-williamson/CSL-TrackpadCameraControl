@@ -8,7 +8,7 @@ Lead with the gap: CS1 camera orbit expects a middle mouse button; trackpad play
 
 Frame as a serious camera-**input** mod: learn continuous-input patterns from Joystick Camera Control; do not claim camera-suite features (saved views, zoom-limit overhaul, free-cam). Demo beats essay: short silent clips of pan / pinch / orbit sell the product.
 
-Product names and search keywords: [repository layout](./repository-layout.md). Paste-ready Workshop title, description, and tags: [Workshop storefront](./workshop-storefront.md). Personas: `docs/client/personas.md`.
+Product names and search keywords: [repository layout](./repository-layout.md). Paste-ready Workshop title, description, and tags: [Workshop storefront](./workshop-storefront.md). Personas: [personas](./personas.md).
 
 ## Channels (CS1 only)
 

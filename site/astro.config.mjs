@@ -25,15 +25,8 @@ export default defineConfig({
             },
             sidebar: [
                 { label: "Welcome", link: "/" },
-                {
-                    label: "Getting started",
-                    items: ["about-this-guide", "install-and-first-run"],
-                },
-                {
-                    label: "Tuning",
-                    items: ["feel-presets", "options-and-hot-tuning"],
-                },
-                { label: "Reference", items: ["personas"] },
+                { label: "Getting started", items: ["install-and-first-run"] },
+                { label: "Tuning", items: ["options", "feel-presets"] },
             ],
         }),
     ],
