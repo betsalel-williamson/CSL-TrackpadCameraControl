@@ -38,6 +38,9 @@ namespace TrackpadCameraControl.Rewrite
                 Camera.Touch();
                 BuildingPlacement.Touch();
                 KeymappingPanel.Touch();
+#if HAS_CITIES
+                Input.Touch();
+#endif
                 string[] missing;
                 lock (MissingMembers)
                 {
@@ -168,6 +171,62 @@ namespace TrackpadCameraControl.Rewrite
                 return TargetSize != null;
             }
         }
+
+#if HAS_CITIES
+        /// <summary>The game methods the mod patches to share input with the game's camera.</summary>
+        public static class Input
+        {
+            /// <summary>CameraController: the wheel zooming the camera.</summary>
+            public static readonly MethodInfo CameraScrollWheel = Method(
+                typeof(CameraController),
+                "HandleScrollWheelEvent"
+            );
+
+            /// <summary>CameraController: mouse drags turning and tilting the camera.</summary>
+            public static readonly MethodInfo CameraMouse = Method(
+                typeof(CameraController),
+                "HandleMouseEvents"
+            );
+
+            /// <summary>UIComponent: the wheel handed to the control under the pointer.</summary>
+            public static readonly MethodInfo UiWheelDelivery = Method(
+                typeof(ColossalFramework.UI.UIComponent),
+                "OnMouseWheelEvenIfInactive"
+            );
+
+            /// <summary>SavedInputKey: a key binding being changed.</summary>
+            public static readonly MethodInfo KeyBindingSetter = Setter(
+                typeof(SavedInputKey),
+                "value"
+            );
+
+            private static MethodInfo Setter(Type type, string property)
+            {
+                MethodInfo setter = null;
+                try
+                {
+                    setter = AccessTools.PropertySetter(type, property);
+                }
+                catch (Exception ex)
+                {
+                    ModLog.WarnOnce("GameInternals." + type.Name + "." + property, ex);
+                }
+
+                if (setter == null)
+                {
+                    NoteMissing(type.Name + "." + property + " (set)");
+                }
+
+                return setter;
+            }
+
+            /// <summary>Forces the lookups above to run now. Needs Harmony to be loaded.</summary>
+            internal static bool Touch()
+            {
+                return CameraScrollWheel != null;
+            }
+        }
+#endif
 
         /// <summary>BuildingTool: the angles its placement ghost is drawn with.</summary>
         public static class BuildingPlacement
@@ -309,10 +368,10 @@ namespace TrackpadCameraControl.Rewrite
         /// </summary>
         public static class UiWheel
         {
-            private static readonly MethodInfo Deliver = AccessTools.Method(
-                typeof(ColossalFramework.UI.UIComponent),
-                "OnMouseWheelEvenIfInactive"
-            );
+            private static MethodInfo Deliver
+            {
+                get { return Input.UiWheelDelivery; }
+            }
 
             /// <summary>Sends <paramref name="notches"/> of wheel to the control. False if it cannot.</summary>
             public static bool Send(ColossalFramework.UI.UIComponent control, float notches)
@@ -413,6 +472,28 @@ namespace TrackpadCameraControl.Rewrite
                     : "z";
             }
         }
+
+#if HAS_CITIES
+        private static MethodInfo Method(Type type, string name)
+        {
+            MethodInfo method = null;
+            try
+            {
+                method = AccessTools.Method(type, name);
+            }
+            catch (Exception ex)
+            {
+                ModLog.WarnOnce("GameInternals." + type.Name + "." + name, ex);
+            }
+
+            if (method == null)
+            {
+                NoteMissing(type.Name + "." + name);
+            }
+
+            return method;
+        }
+#endif
 
         private static FieldInfo Field(Type type, string name)
         {

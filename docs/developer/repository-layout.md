@@ -19,6 +19,8 @@ There is no separate `rewrite/` tree — that work was promoted to the paths abo
 
 `mod/Apply/GameInternals.cs` is the only file that names the game's private members. It holds one group per game type (`Camera`, `BuildingPlacement`, `KeymappingPanel`, `OptionsPanel`) with handles looked up once, and small helpers that do nothing when a handle is missing. After patching, `GameInternals.LogMissingOnce` writes one warning listing any member the game no longer has.
 
+`mod/Host/Patcher.cs` applies each Harmony patch on its own (`TryPatch`), taking the game method from `GameInternals` and the mod's method from the `Patches` class. A missing game method or a failed patch is logged by name and costs only that patch. The log line `harmony: N of M patches applied` gives the count. When the mod is switched off it removes only the patches it applied, not every patch under its Harmony id.
+
 No other file under `mod/` uses `BindingFlags` or Harmony's `AccessTools`. Add a new private member there, not at the call site.
 
 ## Deploy identity

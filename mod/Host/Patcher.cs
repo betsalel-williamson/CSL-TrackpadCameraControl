@@ -1,15 +1,17 @@
 #if HAS_CITIES
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using ColossalFramework;
-using ColossalFramework.UI;
 using HarmonyLib;
 using UnityEngine;
 
 namespace TrackpadCameraControl.Rewrite
 {
     /// <summary>
-    /// Harmony patches: scroll suppress (camera and unselected UI) + orbit flush, plus Options keymapping label watch.
+    /// Applies the mod's Harmony patches one at a time and removes only those it applied.
+    /// The patch methods are <see cref="Patches"/>; the game methods come from
+    /// <see cref="GameInternals"/>.
     /// </summary>
     public static class Patcher
     {
@@ -18,6 +20,11 @@ namespace TrackpadCameraControl.Rewrite
         private static bool patched;
         private static bool harmonyMissingLogged;
 
+        // Each patch this copy applied, as (game method, our method). Only these are removed
+        // when the mod is switched off: another copy, or another mod under the same id, keeps its own.
+        private static readonly List<KeyValuePair<MethodBase, MethodInfo>> OwnPatches =
+            new List<KeyValuePair<MethodBase, MethodInfo>>();
+
         public static void PatchAll()
         {
             if (patched)
@@ -25,27 +32,166 @@ namespace TrackpadCameraControl.Rewrite
                 return;
             }
 
+            patched = true;
+            int attempted = 0;
+            int applied = 0;
             try
             {
                 Harmony harmony = new Harmony(HarmonyId);
-                harmony.PatchAll(typeof(Patcher).Assembly);
-                patched = true;
+                TryPatch(
+                    harmony,
+                    GameInternals.Input.CameraScrollWheel,
+                    "CameraScrollWheelPrefix",
+                    null,
+                    ref attempted,
+                    ref applied
+                );
+                TryPatch(
+                    harmony,
+                    GameInternals.Input.UiWheelDelivery,
+                    "UiWheelPrefix",
+                    null,
+                    ref attempted,
+                    ref applied
+                );
+                TryPatch(
+                    harmony,
+                    GameInternals.Input.CameraMouse,
+                    "CameraMousePrefix",
+                    "CameraMousePostfix",
+                    ref attempted,
+                    ref applied
+                );
+                TryPatch(
+                    harmony,
+                    GameInternals.KeymappingPanel.Refresh,
+                    null,
+                    "KeyLabelsChangedPostfix",
+                    ref attempted,
+                    ref applied
+                );
+                TryPatch(
+                    harmony,
+                    GameInternals.KeymappingPanel.Reset,
+                    null,
+                    "KeyLabelsChangedPostfix",
+                    ref attempted,
+                    ref applied
+                );
+                TryPatch(
+                    harmony,
+                    GameInternals.KeymappingPanel.Clear,
+                    null,
+                    "KeyLabelsChangedPostfix",
+                    ref attempted,
+                    ref applied
+                );
+                TryPatch(
+                    harmony,
+                    GameInternals.Input.KeyBindingSetter,
+                    null,
+                    "KeyBindingChangedPostfix",
+                    ref attempted,
+                    ref applied
+                );
             }
             catch (Exception ex)
             {
                 LogHarmonyMissingOnce("patch failed: " + ex.Message);
             }
 
+            if (applied == attempted)
+            {
+                ModLog.Info("harmony: " + applied + " of " + attempted + " patches applied");
+            }
+            else
+            {
+                ModLog.Warn("harmony: " + applied + " of " + attempted + " patches applied");
+            }
+
             GameInternals.LogMissingOnce();
         }
 
         /// <summary>
-        /// Puts this copy's patches back after another copy of the mod, switched off, removed
-        /// every patch under the shared Harmony id.
+        /// Applies one patch. A missing target or a failure is logged by name and costs only
+        /// that patch; the rest still apply.
+        /// </summary>
+        private static void TryPatch(
+            Harmony harmony,
+            MethodBase target,
+            string prefixName,
+            string postfixName,
+            ref int attempted,
+            ref int applied
+        )
+        {
+            attempted++;
+            string label = prefixName ?? postfixName;
+            if (target == null)
+            {
+                ModLog.Warn("harmony: no game method to patch for " + label);
+                return;
+            }
+
+            try
+            {
+                MethodInfo prefix = Own(prefixName);
+                MethodInfo postfix = Own(postfixName);
+                harmony.Patch(
+                    target,
+                    prefix: prefix == null ? null : new HarmonyMethod(prefix),
+                    postfix: postfix == null ? null : new HarmonyMethod(postfix)
+                );
+                if (prefix != null)
+                {
+                    OwnPatches.Add(new KeyValuePair<MethodBase, MethodInfo>(target, prefix));
+                }
+
+                if (postfix != null)
+                {
+                    OwnPatches.Add(new KeyValuePair<MethodBase, MethodInfo>(target, postfix));
+                }
+
+                applied++;
+            }
+            catch (Exception ex)
+            {
+                ModLog.Warn(
+                    "harmony: patch "
+                        + label
+                        + " on "
+                        + target.DeclaringType.Name
+                        + "."
+                        + target.Name
+                        + " failed: "
+                        + ex.Message
+                );
+            }
+        }
+
+        private static MethodInfo Own(string name)
+        {
+            if (name == null)
+            {
+                return null;
+            }
+
+            MethodInfo method = typeof(Patches).GetMethod(name);
+            if (method == null)
+            {
+                throw new MissingMethodException("Patches." + name);
+            }
+
+            return method;
+        }
+
+        /// <summary>
+        /// Puts this copy's patches back after another copy of the mod was switched off. A copy
+        /// from before 1.1.0 removes every patch under the shared Harmony id, this copy's too.
         /// </summary>
         public static void Reapply()
         {
-            patched = false;
+            UnpatchAll(); // any of ours that survived, so none is applied twice
             PatchAll();
             ModLog.Info("patches reapplied");
         }
@@ -60,13 +206,25 @@ namespace TrackpadCameraControl.Rewrite
             try
             {
                 Harmony harmony = new Harmony(HarmonyId);
-                harmony.UnpatchAll(HarmonyId);
+                foreach (KeyValuePair<MethodBase, MethodInfo> patch in OwnPatches)
+                {
+                    try
+                    {
+                        harmony.Unpatch(patch.Key, patch.Value);
+                    }
+                    catch (Exception ex)
+                    {
+                        // Keep removing the rest.
+                        ModLog.WarnOnce("Patcher.UnpatchAll." + patch.Value.Name, ex);
+                    }
+                }
             }
             catch (Exception ex)
             {
                 ModLog.WarnOnce("Patcher.UnpatchAll", ex);
             }
 
+            OwnPatches.Clear();
             patched = false;
         }
 
@@ -101,20 +259,28 @@ namespace TrackpadCameraControl.Rewrite
         }
     }
 
-    [HarmonyPatch(typeof(CameraController), "HandleScrollWheelEvent")]
-    internal static class HandleScrollWheelEventPatch
+    /// <summary>
+    /// The methods Harmony runs around the game's. Public and static so Harmony can call them;
+    /// each is applied by name in <see cref="Patcher.PatchAll"/>.
+    /// </summary>
+    public static class Patches
     {
-        public static bool Prefix()
+        /// <summary>The wheel zooming the game's camera: held back while a trackpad scroll pans.</summary>
+        public static bool CameraScrollWheelPrefix()
         {
-            return InputGates.ShouldRunVanillaScrollWheel();
+            try
+            {
+                return InputGates.ShouldRunVanillaScrollWheel();
+            }
+            catch (Exception ex)
+            {
+                ModLog.WarnOnce("Patches.CameraScrollWheelPrefix", ex);
+                return true; // fail soft: the game keeps its wheel
+            }
         }
-    }
 
-    /// <summary>The wheel as the game hands it to the control under the pointer, then up its parents.</summary>
-    [HarmonyPatch(typeof(UIComponent), "OnMouseWheelEvenIfInactive")]
-    internal static class UiMouseWheelPatch
-    {
-        public static bool Prefix()
+        /// <summary>The wheel as the game hands it to the control under the pointer, then up its parents.</summary>
+        public static bool UiWheelPrefix()
         {
             try
             {
@@ -122,29 +288,34 @@ namespace TrackpadCameraControl.Rewrite
             }
             catch (Exception ex)
             {
-                ModLog.WarnOnce("Patcher.Prefix", ex);
+                ModLog.WarnOnce("Patches.UiWheelPrefix", ex);
                 return true; // fail soft: the game's UI keeps its wheel
             }
         }
-    }
 
-    [HarmonyPatch(typeof(CameraController), "HandleMouseEvents")]
-    internal static class HandleMouseEventsPatch
-    {
-        public static bool Prefix()
+        public static bool CameraMousePrefix()
         {
-            return InputGates.ShouldRunVanillaMouseEvents();
-        }
-
-        public static void Postfix()
-        {
-            if (!InputGates.ShouldFlushPendingOrbit())
-            {
-                return;
-            }
-
             try
             {
+                return InputGates.ShouldRunVanillaMouseEvents();
+            }
+            catch (Exception ex)
+            {
+                ModLog.WarnOnce("Patches.CameraMousePrefix", ex);
+                return true; // fail soft: the game keeps its mouse
+            }
+        }
+
+        /// <summary>Hands the orbit the gestures asked for to the game's camera as a turning speed.</summary>
+        public static void CameraMousePostfix()
+        {
+            try
+            {
+                if (!InputGates.ShouldFlushPendingOrbit())
+                {
+                    return;
+                }
+
                 ICameraController camera = Mod.Runtime?.Pipeline?.Camera;
                 if (camera == null)
                 {
@@ -155,64 +326,39 @@ namespace TrackpadCameraControl.Rewrite
             }
             catch (Exception ex)
             {
-                ModLog.WarnOnce("Patcher.Postfix", ex);
+                ModLog.WarnOnce("Patches.CameraMousePostfix", ex);
             }
         }
-    }
 
-    [HarmonyPatch]
-    internal static class OptionsKeymappingPanelRefreshPatch
-    {
-        private static MethodBase TargetMethod()
+        /// <summary>The Options pages refreshed, reset or cleared the key bindings.</summary>
+        public static void KeyLabelsChangedPostfix()
         {
-            return GameInternals.KeymappingPanel.Refresh;
-        }
-
-        public static void Postfix()
-        {
-            VanillaCameraKeyLabelsWatch.NotifyLabelsChangedFromGame();
-        }
-    }
-
-    [HarmonyPatch]
-    internal static class OptionsKeymappingPanelResetPatch
-    {
-        private static MethodBase TargetMethod()
-        {
-            return GameInternals.KeymappingPanel.Reset;
-        }
-
-        public static void Postfix()
-        {
-            VanillaCameraKeyLabelsWatch.NotifyLabelsChangedFromGame();
-        }
-    }
-
-    [HarmonyPatch]
-    internal static class OptionsKeymappingPanelClearPatch
-    {
-        private static MethodBase TargetMethod()
-        {
-            return GameInternals.KeymappingPanel.Clear;
-        }
-
-        public static void Postfix()
-        {
-            VanillaCameraKeyLabelsWatch.NotifyLabelsChangedFromGame();
-        }
-    }
-
-    [HarmonyPatch(typeof(SavedInputKey), "value", MethodType.Setter)]
-    internal static class SavedInputKeyValueSetterPatch
-    {
-        public static void Postfix(SavedInputKey __instance)
-        {
-            if (!VanillaCameraKeyLabels.IsWatchedCameraKey(__instance))
+            try
             {
-                return;
+                VanillaCameraKeyLabelsWatch.NotifyLabelsChangedFromGame();
             }
+            catch (Exception ex)
+            {
+                ModLog.WarnOnce("Patches.KeyLabelsChangedPostfix", ex);
+            }
+        }
 
-            VanillaCameraKeyLabelsWatch.NotifyLabelsChangedFromGame();
+        /// <summary>One key binding changed: only the camera's matter.</summary>
+        public static void KeyBindingChangedPostfix(SavedInputKey __instance)
+        {
+            try
+            {
+                if (!VanillaCameraKeyLabels.IsWatchedCameraKey(__instance))
+                {
+                    return;
+                }
+
+                VanillaCameraKeyLabelsWatch.NotifyLabelsChangedFromGame();
+            }
+            catch (Exception ex)
+            {
+                ModLog.WarnOnce("Patches.KeyBindingChangedPostfix", ex);
+            }
         }
     }
 }

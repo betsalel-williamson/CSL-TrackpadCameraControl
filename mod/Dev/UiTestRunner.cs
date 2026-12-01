@@ -341,6 +341,13 @@ namespace TrackpadCameraControl.Rewrite
                     }
 
                     break;
+                case "expect-log-ever":
+                    if (LogSince(0).IndexOf(rest, StringComparison.Ordinal) < 0)
+                    {
+                        error[0] = "the log since the build loaded does not have it";
+                    }
+
+                    break;
                 case "expect-no-log-ever":
                     {
                         string found = LineWith(LogSince(0), rest);
