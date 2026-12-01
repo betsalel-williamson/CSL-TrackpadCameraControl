@@ -2,7 +2,8 @@
 """Native leak pairing scan for the ship tree (Phase 3).
 
 Ports the approach of the historical bootstrap NativeResourceLeakAnalyzer:
-per-file acquire/release counts for GCHandle, CoreFoundation, Multitouch device, AppKit monitors.
+per-file acquire/release counts for GCHandle, CoreFoundation, Multitouch device, AppKit monitors,
+and on Windows unmanaged memory, COM interfaces, timers and Interaction Contexts.
 
 Scan roots:
   mod/
@@ -81,6 +82,10 @@ def analyze_source(path: str, source: str) -> list[str]:
     cf_create = cf_release = 0
     device_start = device_stop = 0
     add_monitor = remove_monitor = 0
+    hglobal_alloc = hglobal_free = 0
+    com_acquire = com_release = 0
+    timer_set = timer_kill = 0
+    context_create = context_destroy = 0
     gchandle_field = False
     idisposable = False
 
@@ -110,6 +115,23 @@ def analyze_source(path: str, source: str) -> list[str]:
             add_monitor += 1
         if "removeMonitor:" in line:
             remove_monitor += 1
+        if "Marshal.AllocHGlobal(" in line and not leak_ok:
+            hglobal_alloc += 1
+        hglobal_free += line.count("Marshal.FreeHGlobal(")
+        # A COM interface pointer this code is handed owns one reference.
+        if not leak_ok:
+            com_acquire += line.count("CoCreateInstance(")
+            com_acquire += line.count("Vt<GetInterfaceDelegate>(")
+            com_acquire += line.count("Vt<CreateViewportDelegate>(")
+        com_release += line.count("Marshal.Release(")
+        if "SetTimer(" in line and not leak_ok:
+            timer_set += 1
+        if "KillTimer(" in line:
+            timer_kill += 1
+        if "CreateInteractionContext(" in line and not leak_ok:
+            context_create += 1
+        if "DestroyInteractionContext(" in line:
+            context_destroy += 1
 
     if gch_alloc > gch_free:
         findings.append(
@@ -129,6 +151,21 @@ def analyze_source(path: str, source: str) -> list[str]:
     if add_monitor > remove_monitor:
         findings.append(
             f"{path}: addLocalMonitor ({add_monitor}) exceeds removeMonitor ({remove_monitor})"
+        )
+    if hglobal_alloc > hglobal_free:
+        findings.append(
+            f"{path}: Marshal.AllocHGlobal ({hglobal_alloc}) exceeds FreeHGlobal ({hglobal_free})"
+        )
+    if com_acquire > com_release:
+        findings.append(
+            f"{path}: COM interfaces acquired ({com_acquire}) exceed Marshal.Release ({com_release})"
+        )
+    if timer_set > timer_kill:
+        findings.append(f"{path}: SetTimer ({timer_set}) exceeds KillTimer ({timer_kill})")
+    if context_create > context_destroy:
+        findings.append(
+            f"{path}: CreateInteractionContext ({context_create}) exceeds "
+            f"DestroyInteractionContext ({context_destroy})"
         )
     return findings
 

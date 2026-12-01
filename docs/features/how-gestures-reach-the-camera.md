@@ -236,14 +236,14 @@ The window hook that makes all of this possible stands in front of the game wind
 
 A mod runs inside the game, so anything it wastes is taken from the frame rate.
 
-| Concern                                   | What the mod does                                                                                                                           |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Work when no one is touching the trackpad | None. On macOS no events arrive. On Windows collection stops shortly after a gesture ends and starts again at the next contact.             |
-| A burst of input                          | The queue holds a fixed number of frames and drops the rest; each simulation tick takes a bounded number. A flood can never stall the game. |
-| Cost per frame of a gesture               | A handful of calls into the system and some arithmetic. No searching, no allocation that grows with the gesture's length.                   |
-| The game's own input                      | Every event and message is handed on untouched, except the touchpad reports the mod itself asked Windows to send.                           |
-| A failure in the system's API             | Caught where it happens and logged once. The mod carries on with no gestures, and the game keeps running.                                   |
-| Diagnostics                               | The per-gesture trace exists only in development builds.                                                                                    |
+| Concern                                   | What the mod does                                                                                                                                                                                          |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Work when no one is touching the trackpad | None. On macOS no events arrive. On Windows collection stops shortly after a gesture ends and starts again at the next contact.                                                                            |
+| A burst of input                          | The queue holds a fixed number of frames and drops the rest; each simulation tick takes a bounded number. A flood can never stall the game.                                                                |
+| Cost per frame of a gesture               | A handful of calls into the system and some arithmetic. No searching, and in a released build nothing is allocated while a gesture runs: buffers are reused and the system's functions are looked up once. |
+| The game's own input                      | Every event and message is handed on untouched, except the touchpad reports the mod itself asked Windows to send.                                                                                          |
+| A failure in the system's API             | Caught where it happens and logged once. The mod carries on with no gestures, and the game keeps running.                                                                                                  |
+| Diagnostics                               | The per-gesture trace exists only in development builds.                                                                                                                                                   |
 
 ## Different devices
 

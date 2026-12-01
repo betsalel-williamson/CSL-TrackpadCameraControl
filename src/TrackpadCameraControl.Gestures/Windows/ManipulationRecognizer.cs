@@ -33,7 +33,10 @@ namespace TrackpadCameraControl.Gestures
 
         private readonly IntPtr _hwnd;
         private readonly Action<string> _log;
-        private readonly List<PointerInfo> _frame = new List<PointerInfo>();
+
+        // Reused for every report: nothing is allocated while a gesture runs.
+        private PointerInfo[] _frame = new PointerInfo[8];
+        private readonly float[] _delta = new float[3]; // scale, expansion, rotation
         private IntPtr _context;
         private OutputCallback _callback;
         private uint _frameId = 1;
@@ -116,7 +119,11 @@ namespace TrackpadCameraControl.Gestures
             long counter;
             QueryPerformanceCounter(out counter);
             uint now = (uint)Environment.TickCount;
-            _frame.Clear();
+            if (contacts.Count > _frame.Length)
+            {
+                _frame = new PointerInfo[contacts.Count * 2];
+            }
+
             for (int i = 0; i < contacts.Count; i++)
             {
                 TouchpadContact contact = contacts[i];
@@ -160,16 +167,11 @@ namespace TrackpadCameraControl.Gestures
                     info.buttonChangeType = 2;
                 }
 
-                _frame.Add(info);
+                _frame[i] = info;
             }
 
             _frameId++;
-            ProcessPointerFramesInteractionContext(
-                _context,
-                1,
-                (uint)_frame.Count,
-                _frame.ToArray()
-            );
+            ProcessPointerFramesInteractionContext(_context, 1, (uint)contacts.Count, _frame);
         }
 
         private void OnOutput(IntPtr clientData, IntPtr output)
@@ -190,7 +192,7 @@ namespace TrackpadCameraControl.Gestures
                     Began();
                 }
 
-                float[] delta = new float[3]; // scale, expansion, rotation
+                float[] delta = _delta;
                 Marshal.Copy(new IntPtr(output.ToInt64() + OutputScaleOffset), delta, 0, 3);
                 float scale = delta[0] > 0f ? delta[0] : 1f;
                 float rotation = delta[2];

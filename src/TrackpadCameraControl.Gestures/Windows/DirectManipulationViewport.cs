@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace TrackpadCameraControl.Gestures
 {
@@ -49,6 +51,19 @@ namespace TrackpadCameraControl.Gestures
         private QueryInterfaceDelegate _qi;
         private RefCountDelegate _addRef;
         private RefCountDelegate _release;
+        private int _handlerReferences;
+        private bool _handlerReleasedByUs;
+
+        // Called every frame of a gesture: looked up once, not on every call.
+        private ThisPtr _update;
+        private GetTransformDelegate _getTransform;
+        private IntPtr _getTransformFunction;
+        private readonly float[] _matrix = new float[6];
+
+        // Handler objects Windows still holds a reference to, with the viewport whose
+        // callbacks they point at, so those callbacks outlive the viewport if they must.
+        private static readonly Dictionary<IntPtr, DirectManipulationViewport> LiveHandlers =
+            new Dictionary<IntPtr, DirectManipulationViewport>();
         private StatusChangedDelegate _onStatus;
         private ViewportUpdatedDelegate _onViewportUpdated;
         private ContentUpdatedDelegate _onContentUpdated;
@@ -174,10 +189,17 @@ namespace TrackpadCameraControl.Gestures
         /// <summary>Has Direct Manipulation report what has happened since the last call.</summary>
         public void Update()
         {
-            if (_updateManager != IntPtr.Zero)
+            if (_updateManager == IntPtr.Zero)
             {
-                Vt<ThisPtr>(_updateManager, 5)(_updateManager, IntPtr.Zero); // Update
+                return;
             }
+
+            if (_update == null)
+            {
+                _update = Vt<ThisPtr>(_updateManager, 5); // Update
+            }
+
+            _update(_updateManager, IntPtr.Zero);
         }
 
         /// <summary>Back to the starting view, so the next gesture begins from a known transform.</summary>
@@ -213,6 +235,7 @@ namespace TrackpadCameraControl.Gestures
 
                     Vt<ThisOnly>(_viewport, 30)(_viewport); // Abandon
                     Marshal.Release(_viewport);
+                    ReleaseOurHandlerReference();
                 }
 
                 if (_manager != IntPtr.Zero)
@@ -239,13 +262,17 @@ namespace TrackpadCameraControl.Gestures
             _updateManager = IntPtr.Zero;
             _manager = IntPtr.Zero;
             _handlerCookie = 0;
+            _update = null;
+            _getTransform = null;
+            _getTransformFunction = IntPtr.Zero;
             if (_transformBuffer != IntPtr.Zero)
             {
                 Marshal.FreeHGlobal(_transformBuffer);
                 _transformBuffer = IntPtr.Zero;
             }
 
-            // The handler object and its vtable are left allocated: Windows may still hold them.
+            // A setup that failed before the viewport existed never handed the handler out.
+            ReleaseOurHandlerReference();
         }
 
         private bool GiveContentRoom()
@@ -280,8 +307,8 @@ namespace TrackpadCameraControl.Gestures
         private void BuildHandler()
         {
             _qi = HandlerQueryInterface;
-            _addRef = HandlerRefCount;
-            _release = HandlerRefCount;
+            _addRef = HandlerAddRef;
+            _release = HandlerRelease;
             _onStatus = HandlerStatusChanged;
             _onViewportUpdated = HandlerViewportUpdated;
             _onContentUpdated = HandlerContentUpdated;
@@ -295,6 +322,14 @@ namespace TrackpadCameraControl.Gestures
             WriteSlot(5, Marshal.GetFunctionPointerForDelegate(_onContentUpdated));
             _handler = Marshal.AllocHGlobal(IntPtr.Size);
             Marshal.WriteIntPtr(_handler, _handlerVtable);
+            // One reference is ours. Windows takes and returns its own; the memory is freed, and
+            // the callbacks let go, when the last one is returned (HandlerRelease).
+            _handlerReferences = 1;
+            _handlerReleasedByUs = false;
+            lock (LiveHandlers)
+            {
+                LiveHandlers[_handler] = this;
+            }
         }
 
         private void WriteSlot(int slot, IntPtr function)
@@ -310,6 +345,7 @@ namespace TrackpadCameraControl.Gestures
                 if (iid == IidUnknown || iid == IidViewportEventHandler)
                 {
                     Marshal.WriteIntPtr(ppv, self);
+                    Interlocked.Increment(ref _handlerReferences);
                     return 0;
                 }
 
@@ -323,9 +359,41 @@ namespace TrackpadCameraControl.Gestures
             return unchecked((int)0x80004002); // E_NOINTERFACE
         }
 
-        private static uint HandlerRefCount(IntPtr self)
+        private uint HandlerAddRef(IntPtr self)
         {
-            return 1; // lives as long as the process
+            return (uint)Interlocked.Increment(ref _handlerReferences);
+        }
+
+        private uint HandlerRelease(IntPtr self)
+        {
+            int left = Interlocked.Decrement(ref _handlerReferences);
+            if (left == 0)
+            {
+                // Nobody holds the object any more: free it, and let the callbacks go.
+                lock (LiveHandlers)
+                {
+                    LiveHandlers.Remove(self);
+                }
+
+                Marshal.FreeHGlobal(Marshal.ReadIntPtr(self)); // its vtable
+                Marshal.FreeHGlobal(self);
+            }
+
+            return left < 0 ? 0u : (uint)left;
+        }
+
+        private void ReleaseOurHandlerReference()
+        {
+            if (_handler == IntPtr.Zero || _handlerReleasedByUs)
+            {
+                return;
+            }
+
+            _handlerReleasedByUs = true;
+            IntPtr handler = _handler;
+            _handler = IntPtr.Zero;
+            _handlerVtable = IntPtr.Zero;
+            HandlerRelease(handler);
         }
 
         private int HandlerStatusChanged(IntPtr self, IntPtr viewport, int current, int previous)
@@ -361,13 +429,20 @@ namespace TrackpadCameraControl.Gestures
                 }
 
                 // GetContentTransform: [scale, 0, 0, scale, x, y]
-                int hr = Vt<GetTransformDelegate>(content, 9)(content, _transformBuffer, 6);
+                IntPtr function = Marshal.ReadIntPtr(Marshal.ReadIntPtr(content), 9 * IntPtr.Size);
+                if (_getTransform == null || function != _getTransformFunction)
+                {
+                    _getTransform = Vt<GetTransformDelegate>(content, 9);
+                    _getTransformFunction = function;
+                }
+
+                int hr = _getTransform(content, _transformBuffer, 6);
                 if (hr < 0)
                 {
                     return 0;
                 }
 
-                float[] m = new float[6];
+                float[] m = _matrix;
                 Marshal.Copy(_transformBuffer, m, 0, 6);
                 TransformHandler transformed = Transformed;
                 if (transformed != null)

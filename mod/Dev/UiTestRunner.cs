@@ -357,6 +357,11 @@ namespace TrackpadCameraControl.Rewrite
                     }
 
                     break;
+                case "rearm":
+                    // Takes the capture source down and brings it up again: every native
+                    // resource it holds is released and acquired afresh (leak soak).
+                    Mod.Runtime?.Pipeline?.ArmCapture();
+                    break;
                 case "rehearse-unsupported-platform":
                     UnsupportedPlatformAlert.Rehearse();
                     break;

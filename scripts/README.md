@@ -84,6 +84,10 @@ Same pairing model as the historical bootstrap analyzer:
 | `CFStringCreateWithCString` / `CreateCfString` | `CFRelease`                                             |
 | `.DeviceStart(`                                | `.DeviceStop(`                                          |
 | `addLocalMonitorForEventsMatchingMask`         | `removeMonitor:`                                        |
+| `Marshal.AllocHGlobal`                         | `Marshal.FreeHGlobal`                                   |
+| `CoCreateInstance`, COM interface getters      | `Marshal.Release`                                       |
+| `SetTimer`                                     | `KillTimer`                                             |
+| `CreateInteractionContext`                     | `DestroyInteractionContext`                             |
 
 **Scan roots:** `mod/`, `src/TrackpadCameraControl.Core`, `src/TrackpadCameraControl.Gestures`, and (if present) `bootstrap/src/{TrackpadCapture,TrackpadBridge,AppleGestureProbe}`.
 
