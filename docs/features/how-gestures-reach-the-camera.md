@@ -13,17 +13,26 @@ So the mod does not recognise gestures. It **listens** to the recognition the op
 ## The journey in one picture
 
 ```mermaid
-flowchart LR
-  fingers[Fingers on the trackpad] --> os[Operating system recognises the gesture]
-  os --> native[Native layer listens]
-  native --> mapping[Mapping turns it into plain numbers]
-  mapping --> conditioning[Conditioning decides what to pass on]
-  conditioning --> queue[Queue of gesture frames]
-  queue --> policy[Policy picks the camera move]
-  policy --> apply[Apply moves the game camera]
+flowchart TB
+  subgraph system [Your hands and the operating system]
+    direction LR
+    fingers[Fingers on the trackpad] --> os[The system recognises the gesture]
+  end
+  subgraph library [Gesture library]
+    direction LR
+    native[Native layer listens] --> mapping[Mapping turns it into plain numbers]
+    mapping --> conditioning[Conditioning decides what to pass on]
+    conditioning --> queue[Queue of gesture frames]
+  end
+  subgraph modSide [The mod]
+    direction LR
+    policy[Policy picks the camera move] --> apply[Apply moves the game camera]
+  end
+  system --> library
+  library --> modSide
 ```
 
-The first four boxes after the fingers are the [gesture library](../glossary/gesture-library.md). It knows nothing about the game. The last two are the mod. They know nothing about the operating system. The queue of gesture frames is the only thing that crosses between them.
+Read it row by row. The middle row is the [gesture library](../glossary/gesture-library.md): it knows nothing about the game. The bottom row is the mod: it knows nothing about the operating system. The queue of gesture frames is the only thing that crosses from one to the other.
 
 ## The common description: a gesture frame
 
