@@ -51,9 +51,9 @@ A frame says nothing about cameras. "The fingers moved 12 right" is a fact about
 
 ## macOS: listening to AppKit
 
-AppKit is the macOS framework for an app's windows and input: in Apple's words it is for building "a graphical, event-driven user interface" [\[1\]](https://developer.apple.com/documentation/appkit). It delivers input to an app as **events**, each an `NSEvent` object [\[2\]](https://developer.apple.com/documentation/appkit/nsevent). For a trackpad it delivers gesture events it has already recognised: a scroll [\[3\]](https://developer.apple.com/documentation/appkit/nsevent/eventtype/scrollwheel), a magnify (pinch) [\[4\]](https://developer.apple.com/documentation/appkit/nsevent/eventtype/magnify), a rotate [\[5\]](https://developer.apple.com/documentation/appkit/nsevent/eventtype/rotate).
+AppKit is the macOS framework for an app's windows and input. It delivers input to an app as **events**, each an `NSEvent` object [\[1\]](https://developer.apple.com/documentation/appkit/nsevent). For a trackpad it delivers gesture events it has already recognised: a scroll, a magnify (pinch), a rotate.
 
-The mod asks AppKit for a **local event monitor**: a function AppKit calls with a copy of each matching event before the app sees it [\[6\]](<https://developer.apple.com/documentation/appkit/nsevent/addlocalmonitorforevents(matching:handler:)>). The monitor reads the event and hands it back unchanged, so the game still receives everything it would have.
+The mod asks AppKit for a **local event monitor**: a function AppKit calls with a copy of each matching event before the app sees it. The monitor reads the event and hands it back unchanged, so the game still receives everything it would have.
 
 ```mermaid
 sequenceDiagram
@@ -71,10 +71,10 @@ sequenceDiagram
 
 What the mod reads from each event:
 
-- **Scroll:** the scrolling deltas [\[7\]](https://developer.apple.com/documentation/appkit/nsevent/scrollingdeltax). AppKit marks trackpad scrolling as having **precise** deltas [\[8\]](https://developer.apple.com/documentation/appkit/nsevent/hasprecisescrollingdeltas); a mouse wheel does not have them. The mod maps only precise scrolling, which is how a real mouse wheel keeps its normal behaviour in the game.
-- **Magnify:** the amount to add to the magnification [\[9\]](https://developer.apple.com/documentation/appkit/nsevent/magnification).
-- **Rotate:** the rotation, in degrees [\[10\]](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/EventOverview/HandlingTouchEvents/HandlingTouchEvents.html).
-- **Phase:** whether the gesture began, changed or ended [\[11\]](https://developer.apple.com/documentation/appkit/nsevent/phase-swift.property). After a flick, AppKit keeps sending scroll events on its own while the content coasts (the momentum phase [\[12\]](https://developer.apple.com/documentation/appkit/nsevent/momentumphase)); the mod passes those on as ordinary movement, so the camera coasts too.
+- **Scroll:** the scrolling deltas. AppKit marks trackpad scrolling as having **precise** deltas; a mouse wheel does not have them. The mod maps only precise scrolling, which is how a real mouse wheel keeps its normal behaviour in the game.
+- **Magnify:** the amount to add to the magnification.
+- **Rotate:** the rotation, in degrees.
+- **Phase:** whether the gesture began, changed or ended. After a flick, AppKit keeps sending scroll events on its own while the content coasts (the momentum phase); the mod passes those on as ordinary movement, so the camera coasts too.
 
 AppKit does three things here that matter later: it decides which gesture the fingers are making, it ignores the tiny movements of resting or lifting fingers, and it delivers a smooth stream of small events many times a second. On macOS the mod gets all three for free.
 
@@ -82,19 +82,19 @@ AppKit does three things here that matter later: it decides which gesture the fi
 
 Windows does recognise touchpad gestures, but it hands them to an old-style desktop program (which the game is) in the crudest form available. Three facts, each checked on a real touchpad while building this, shape the whole Windows design:
 
-| What you might expect                                                                                                                                                             | What actually happens                                                                                               |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Gesture messages (`WM_GESTURE` [\[13\]](https://learn.microsoft.com/en-us/windows/win32/wintouch/wm-gesture)) for pan, zoom and rotate                                            | None arrive for a touchpad. They are for touchscreens.                                                              |
-| Pointer messages with each finger's position, of the touchpad pointer type [\[14\]](https://learn.microsoft.com/en-us/windows/win32/api/winuser/ne-winuser-tagpointer_input_type) | None arrive for a touchpad.                                                                                         |
-| Something for a two-finger scroll and a pinch                                                                                                                                     | A plain window gets mouse-wheel messages for the scroll and Ctrl + wheel for the pinch. Nothing at all for a twist. |
+| What you might expect                                                      | What actually happens                                                                                               |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Gesture messages (`WM_GESTURE`) for pan, zoom and rotate                   | None arrive for a touchpad. They are for touchscreens.                                                              |
+| Pointer messages with each finger's position, of the touchpad pointer type | None arrive for a touchpad.                                                                                         |
+| Something for a two-finger scroll and a pinch                              | A plain window gets mouse-wheel messages for the scroll and Ctrl + wheel for the pinch. Nothing at all for a twist. |
 
-The right-hand column is what a test window logged from a Precision Touchpad on Windows 11; Microsoft's documentation does not spell it out. Its own list of touchpad gestures has pan and pinch and no rotate [\[15\]](https://learn.microsoft.com/en-us/windows/apps/develop/input/touchpad-interactions).
+The right-hand column is what a test window logged from a Precision Touchpad on Windows 11; Microsoft's documentation does not spell it out. Its own list of touchpad gestures has pan and pinch and no rotate.
 
 Wheel messages would be a poor source: they cannot be told apart from a real mouse wheel, pinch arrives in coarse steps, and there is no twist. Windows offers something better for each half of the problem.
 
 ### Pan and pinch: Direct Manipulation
 
-Direct Manipulation is the Windows component that turns touch and touchpad contacts into smooth pan and zoom [\[16\]](https://learn.microsoft.com/previous-versions/windows/desktop/directmanipulation/directmanipulation-processing-input-with-directmanipulation). An app gives it a **viewport**, an imaginary sheet of content. When fingers land on a Precision Touchpad, Windows sends the window one message asking "who takes this contact?" [\[17\]](https://learn.microsoft.com/en-us/windows/win32/inputmsg/dm-pointerhittest). If the app answers by handing the contact to its viewport [\[18\]](https://learn.microsoft.com/en-us/windows/win32/api/directmanipulation/nf-directmanipulation-idirectmanipulationviewport-setcontact), Direct Manipulation does the recognising and reports how the content should move: an offset for pan and a scale for pinch [\[19\]](https://learn.microsoft.com/en-us/windows/win32/api/directmanipulation/nf-directmanipulation-idirectmanipulationcontent-getcontenttransform), including the coasting after a flick.
+Direct Manipulation is the Windows component that turns touch and touchpad contacts into smooth pan and zoom [\[2\]](https://learn.microsoft.com/previous-versions/windows/desktop/directmanipulation/directmanipulation-processing-input-with-directmanipulation). An app gives it a **viewport**, an imaginary sheet of content. When fingers land on a Precision Touchpad, Windows sends the window one message asking "who takes this contact?". If the app answers by handing the contact to its viewport, Direct Manipulation does the recognising and reports how the content should move: an offset for pan and a scale for pinch, including the coasting after a flick.
 
 The mod's viewport has no content. It exists only so Windows will report the offset and scale, which the mod turns into frames. Once the mod takes the contact, Windows stops sending the wheel messages for that gesture, so the game's own wheel zoom does not fight it.
 
@@ -115,15 +115,15 @@ sequenceDiagram
   Hook->>Game: every other message, untouched
 ```
 
-Direct Manipulation supports panning and zooming only. Its configuration has translation and scaling and no rotation [\[20\]](https://learn.microsoft.com/en-us/windows/win32/api/directmanipulation/ne-directmanipulation-directmanipulation_configuration).
+Direct Manipulation supports panning and zooming only. Its configuration has translation and scaling and no rotation.
 
 ### Twist: contacts handed to Windows' recogniser
 
-No Windows gesture message reports a touchpad twist. Windows does have a recogniser that understands rotation, called Interaction Context [\[21\]](https://learn.microsoft.com/en-us/windows/win32/api/_input_intcontext/). It is the same machinery touchscreen apps use, and it recognises a manipulation from finger positions [\[22\]](https://learn.microsoft.com/en-us/windows/win32/api/interactioncontext/nf-interactioncontext-processpointerframesinteractioncontext), reporting rotation as a change in radians [\[23\]](https://learn.microsoft.com/en-us/windows/win32/api/interactioncontext/ns-interactioncontext-manipulation_transform). It only needs to be given the fingers.
+No Windows gesture message reports a touchpad twist. Windows does have a recogniser that understands rotation, called Interaction Context [\[3\]](https://learn.microsoft.com/en-us/windows/win32/api/_input_intcontext/). It is the same machinery touchscreen apps use, and it recognises a manipulation from finger positions, reporting rotation as a change in radians. It only needs to be given the fingers.
 
 So for twist the mod does two things:
 
-1. It asks Windows for the touchpad's **raw input** [\[24\]](https://learn.microsoft.com/en-us/windows/win32/inputdev/raw-input), [\[25\]](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerrawinputdevices): the reports the device itself sends, before any recognition. Each report lists the fingers and where they are [\[26\]](https://learn.microsoft.com/en-us/windows-hardware/design/component-guidelines/touchpad-windows-precision-touchpad-collection). The mod reads the positions using the description every touchpad publishes about its own reports [\[27\]](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidpi/nf-hidpi-hidp_getusagevalue).
+1. It asks Windows for the touchpad's **raw input** [\[4\]](https://learn.microsoft.com/en-us/windows/win32/inputdev/raw-input): the reports the device itself sends, before any recognition. Each report lists the fingers and where they are [\[5\]](https://learn.microsoft.com/en-us/windows-hardware/design/component-guidelines/touchpad-windows-precision-touchpad-collection). The mod reads the positions using the description every touchpad publishes about its own reports.
 2. It passes those positions to Interaction Context, which reports how far the fingers have turned.
 
 The mod still recognises nothing. It moves finger positions from one part of Windows to another, because Windows does not connect the two itself for a desktop program.
@@ -206,13 +206,13 @@ One place, in the mod's core library, asks which system the game is running on. 
 
 A program can do several things at once by running them on separate **threads**. The game uses at least three, and the mod touches two of them:
 
-| Thread         | What the game does on it                                                                                                                                                                                                      | What the mod does on it                                                                            |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| **Main**       | Owns the game window, so it receives every input message [\[28\]](https://learn.microsoft.com/en-us/windows/win32/winmsg/about-messages-and-message-queues). Runs the game's per-frame script updates and its user interface. | Listens for gestures (both systems). On Windows, asks Direct Manipulation for news once per frame. |
-| **Render**     | Sends the drawing commands to the graphics card. Unity keeps this apart from the thread that runs scripts [\[29\]](https://docs.unity3d.com/560/Documentation/Manual/NativePluginInterface.html).                             | Nothing.                                                                                           |
-| **Simulation** | Advances the city.                                                                                                                                                                                                            | Takes the waiting gesture frames and moves the camera.                                             |
+| Thread         | What the game does on it                                                                                                                                                                         | What the mod does on it                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| **Main**       | Owns the game window, so it receives every input message. Runs the game's per-frame script updates and its user interface.                                                                       | Listens for gestures (both systems). On Windows, asks Direct Manipulation for news once per frame. |
+| **Render**     | Sends the drawing commands to the graphics card. Unity keeps this apart from the thread that runs scripts [\[6\]](https://docs.unity3d.com/560/Documentation/Manual/NativePluginInterface.html). | Nothing.                                                                                           |
+| **Simulation** | Advances the city.                                                                                                                                                                               | Takes the waiting gesture frames and moves the camera.                                             |
 
-These are measured, not assumed: a development build logs the thread each part runs on, and in the Windows game the window messages and the per-frame update share thread 1 while camera moves are applied on a thread the game names "Simulation". On macOS, AppKit likewise handles events on the app's main thread [\[30\]](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/EventOverview/EventArchitecture/EventArchitecture.html), [\[31\]](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/Multithreading/ThreadSafetySummary/ThreadSafetySummary.html).
+These are measured, not assumed: a development build logs the thread each part runs on, and in the Windows game the window messages and the per-frame update share thread 1 while camera moves are applied on a thread the game names "Simulation". On macOS, AppKit likewise handles events on the app's main thread.
 
 So input and per-frame updates are one thread, not two; drawing is its own; and the simulation is a third. Gesture frames are produced on the main thread and used on the simulation thread. The queue between them is the hand-over point, and it is locked for the instant a frame is added or taken, so neither thread ever reads a half-written frame.
 
@@ -226,11 +226,11 @@ sequenceDiagram
   Sim->>Sim: Policy, then Apply to the camera
 ```
 
-The mod learns about both threads from the game's modding interface: one callback every rendered frame and one after every simulation step. Its changes to the game's own input handling are made with Harmony, a library for patching methods of a running .NET program [\[32\]](https://harmony.pardeike.net/articles/intro.html), supplied to Cities: Skylines mods by the Cities Harmony mod [\[33\]](https://github.com/boformer/CitiesHarmony).
+The mod learns about both threads from the game's modding interface: one callback every rendered frame and one after every simulation step. Its changes to the game's own input handling are made with Harmony, a library for patching methods of a running .NET program [\[7\]](https://harmony.pardeike.net/articles/intro.html), supplied to Cities: Skylines mods by the Cities Harmony mod [\[8\]](https://github.com/boformer/CitiesHarmony).
 
-On Windows the mod asks Direct Manipulation for news [\[34\]](https://learn.microsoft.com/en-us/windows/win32/api/directmanipulation/nf-directmanipulation-idirectmanipulationupdatemanager-update) **once per rendered frame**. The first version used a Windows timer, which seemed natural and was wrong: a timer message is low priority, and Windows posts it only when nothing more important is waiting [\[35\]](https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-timer). During a gesture something more important is always waiting. Updates arrived about twenty times a second and the camera stepped. Asking once per frame is steady, and matches how often the picture can change anyway.
+On Windows the mod asks Direct Manipulation for news **once per rendered frame**. The first version used a Windows timer, which seemed natural and was wrong: a timer message is low priority, and Windows posts it only when nothing more important is waiting. During a gesture something more important is always waiting. Updates arrived about twenty times a second and the camera stepped. Asking once per frame is steady, and matches how often the picture can change anyway.
 
-The window hook that makes all of this possible stands in front of the game window's own message handler and passes every message on [\[36\]](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowlongptrw), [\[37\]](https://learn.microsoft.com/en-us/windows/win32/winmsg/using-window-procedures).
+The window hook that makes all of this possible stands in front of the game window's own message handler and passes every message on.
 
 ## Performance
 
@@ -259,83 +259,23 @@ A mod runs inside the game, so anything it wastes is taken from the frame rate.
 ## What to keep in mind
 
 - The numbers in conditioning (how far counts as a start, how big a share each frame releases, when a twist is clear) were set by feel on one touchpad. They are the first thing to revisit if a device feels wrong.
-- Microsoft's documentation says a library should not register for raw input [\[25\]](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerrawinputdevices), because the registration belongs to the whole program. The mod does it from inside the game because nothing else offers the touchpad's contacts. If the game, or another mod, ever asked for the same reports, the two would compete.
+- Microsoft's documentation says a library should not register for raw input, because the registration belongs to the whole program. The mod does it from inside the game because nothing else offers the touchpad's contacts. If the game, or another mod, ever asked for the same reports, the two would compete.
 - Windows capture cannot be exercised by automated tests. The in-game scenarios inject frames after the queue, so they prove Policy and Apply, not the native layer. Native changes are checked by hand in the Windows game.
 
 ## References
 
-[1] Apple Inc. "AppKit." Apple Developer Documentation. <https://developer.apple.com/documentation/appkit> (accessed Dec. 1, 2026).
+[1] Apple Inc. "NSEvent." Apple Developer Documentation: AppKit. <https://developer.apple.com/documentation/appkit/nsevent> (accessed Dec. 1, 2026).
 
-[2] Apple Inc. "NSEvent." Apple Developer Documentation. <https://developer.apple.com/documentation/appkit/nsevent> (accessed Dec. 1, 2026).
+[2] Microsoft. "Processing input with Direct Manipulation." Microsoft Learn. <https://learn.microsoft.com/previous-versions/windows/desktop/directmanipulation/directmanipulation-processing-input-with-directmanipulation> (accessed Dec. 1, 2026).
 
-[3] Apple Inc. "NSEvent.EventType.scrollWheel." Apple Developer Documentation. <https://developer.apple.com/documentation/appkit/nsevent/eventtype/scrollwheel> (accessed Dec. 1, 2026).
+[3] Microsoft. "Interaction Context." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/api/_input_intcontext/> (accessed Dec. 1, 2026).
 
-[4] Apple Inc. "NSEvent.EventType.magnify." Apple Developer Documentation. <https://developer.apple.com/documentation/appkit/nsevent/eventtype/magnify> (accessed Dec. 1, 2026).
+[4] Microsoft. "Raw Input." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/inputdev/raw-input> (accessed Dec. 1, 2026).
 
-[5] Apple Inc. "NSEvent.EventType.rotate." Apple Developer Documentation. <https://developer.apple.com/documentation/appkit/nsevent/eventtype/rotate> (accessed Dec. 1, 2026).
+[5] Microsoft. "Windows Precision Touchpad Collection." Microsoft Learn. <https://learn.microsoft.com/en-us/windows-hardware/design/component-guidelines/touchpad-windows-precision-touchpad-collection> (accessed Dec. 1, 2026).
 
-[6] Apple Inc. "addLocalMonitorForEvents(matching:handler:)." Apple Developer Documentation. <https://developer.apple.com/documentation/appkit/nsevent/addlocalmonitorforevents(matching:handler:)> (accessed Dec. 1, 2026).
+[6] Unity Technologies. "Low-level Native Plugin Interface." Unity Manual, version 5.6, 2017. <https://docs.unity3d.com/560/Documentation/Manual/NativePluginInterface.html> (accessed Dec. 1, 2026).
 
-[7] Apple Inc. "scrollingDeltaX." Apple Developer Documentation. <https://developer.apple.com/documentation/appkit/nsevent/scrollingdeltax> (accessed Dec. 1, 2026).
+[7] A. Pardeike. "Introduction." Harmony. <https://harmony.pardeike.net/articles/intro.html> (accessed Dec. 1, 2026).
 
-[8] Apple Inc. "hasPreciseScrollingDeltas." Apple Developer Documentation. <https://developer.apple.com/documentation/appkit/nsevent/hasprecisescrollingdeltas> (accessed Dec. 1, 2026).
-
-[9] Apple Inc. "magnification." Apple Developer Documentation. <https://developer.apple.com/documentation/appkit/nsevent/magnification> (accessed Dec. 1, 2026).
-
-[10] Apple Inc. "Handling Trackpad Events." Apple Developer Documentation Archive, 2016. <https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/EventOverview/HandlingTouchEvents/HandlingTouchEvents.html> (accessed Dec. 1, 2026). An AppKit document: it describes the `NSEvent` gesture events, and is filed under Apple's older umbrella name, _Cocoa Event Handling Guide_. Cited for the rotate gesture's rotation value, which the current `NSEvent` reference describes only for tablets.
-
-[11] Apple Inc. "phase." Apple Developer Documentation. <https://developer.apple.com/documentation/appkit/nsevent/phase-swift.property> (accessed Dec. 1, 2026).
-
-[12] Apple Inc. "momentumPhase." Apple Developer Documentation. <https://developer.apple.com/documentation/appkit/nsevent/momentumphase> (accessed Dec. 1, 2026).
-
-[13] Microsoft. "WM_GESTURE message." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/wintouch/wm-gesture> (accessed Dec. 1, 2026).
-
-[14] Microsoft. "POINTER_INPUT_TYPE enumeration (winuser.h)." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/api/winuser/ne-winuser-tagpointer_input_type> (accessed Dec. 1, 2026).
-
-[15] Microsoft. "Touchpad interactions." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/apps/develop/input/touchpad-interactions> (accessed Dec. 1, 2026).
-
-[16] Microsoft. "Processing input with Direct Manipulation." Microsoft Learn (archived). <https://learn.microsoft.com/previous-versions/windows/desktop/directmanipulation/directmanipulation-processing-input-with-directmanipulation> (accessed Dec. 1, 2026).
-
-[17] Microsoft. "DM_POINTERHITTEST message." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/inputmsg/dm-pointerhittest> (accessed Dec. 1, 2026).
-
-[18] Microsoft. "IDirectManipulationViewport::SetContact method (directmanipulation.h)." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/api/directmanipulation/nf-directmanipulation-idirectmanipulationviewport-setcontact> (accessed Dec. 1, 2026).
-
-[19] Microsoft. "IDirectManipulationContent::GetContentTransform method (directmanipulation.h)." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/api/directmanipulation/nf-directmanipulation-idirectmanipulationcontent-getcontenttransform> (accessed Dec. 1, 2026).
-
-[20] Microsoft. "DIRECTMANIPULATION_CONFIGURATION enumeration (directmanipulation.h)." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/api/directmanipulation/ne-directmanipulation-directmanipulation_configuration> (accessed Dec. 1, 2026).
-
-[21] Microsoft. "Interaction Context." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/api/_input_intcontext/> (accessed Dec. 1, 2026).
-
-[22] Microsoft. "ProcessPointerFramesInteractionContext function (interactioncontext.h)." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/api/interactioncontext/nf-interactioncontext-processpointerframesinteractioncontext> (accessed Dec. 1, 2026).
-
-[23] Microsoft. "MANIPULATION_TRANSFORM structure (interactioncontext.h)." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/api/interactioncontext/ns-interactioncontext-manipulation_transform> (accessed Dec. 1, 2026).
-
-[24] Microsoft. "Raw Input." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/inputdev/raw-input> (accessed Dec. 1, 2026).
-
-[25] Microsoft. "RegisterRawInputDevices function (winuser.h)." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerrawinputdevices> (accessed Dec. 1, 2026).
-
-[26] Microsoft. "Windows Precision Touchpad Collection." Microsoft Learn. <https://learn.microsoft.com/en-us/windows-hardware/design/component-guidelines/touchpad-windows-precision-touchpad-collection> (accessed Dec. 1, 2026).
-
-[27] Microsoft. "HidP_GetUsageValue function (hidpi.h)." Microsoft Learn. <https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/hidpi/nf-hidpi-hidp_getusagevalue> (accessed Dec. 1, 2026).
-
-[28] Microsoft. "About Messages and Message Queues." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/winmsg/about-messages-and-message-queues> (accessed Dec. 1, 2026).
-
-[29] Unity Technologies. "Low-level Native Plugin Interface." Unity Manual, version 5.6, 2017. <https://docs.unity3d.com/560/Documentation/Manual/NativePluginInterface.html> (accessed Dec. 1, 2026).
-
-[30] Apple Inc. "Event Architecture." Apple Developer Documentation Archive, 2016. <https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/EventOverview/EventArchitecture/EventArchitecture.html> (accessed Dec. 1, 2026).
-
-[31] Apple Inc. "Thread Safety Summary." Apple Developer Documentation Archive, 2014. <https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/Multithreading/ThreadSafetySummary/ThreadSafetySummary.html> (accessed Dec. 1, 2026).
-
-[32] A. Pardeike. "Introduction." Harmony. <https://harmony.pardeike.net/articles/intro.html> (accessed Dec. 1, 2026).
-
-[33] boformer. "CitiesHarmony: Harmony 2.x assembly provider mod for Cities: Skylines." GitHub. <https://github.com/boformer/CitiesHarmony> (accessed Dec. 1, 2026).
-
-[34] Microsoft. "IDirectManipulationUpdateManager::Update method (directmanipulation.h)." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/api/directmanipulation/nf-directmanipulation-idirectmanipulationupdatemanager-update> (accessed Dec. 1, 2026).
-
-[35] Microsoft. "WM_TIMER message." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/winmsg/wm-timer> (accessed Dec. 1, 2026).
-
-[36] Microsoft. "SetWindowLongPtrW function (winuser.h)." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowlongptrw> (accessed Dec. 1, 2026).
-
-[37] Microsoft. "Using Window Procedures." Microsoft Learn. <https://learn.microsoft.com/en-us/windows/win32/winmsg/using-window-procedures> (accessed Dec. 1, 2026).
-
-Not cited, because it could not be read: the Cities: Skylines modding pages on the Paradox wiki, which refused automated access. What this shard says about the game's modding callbacks and threads comes from the game's behaviour as logged, not from that documentation.
+[8] boformer. "CitiesHarmony: Harmony 2.x assembly provider mod for Cities: Skylines." GitHub. <https://github.com/boformer/CitiesHarmony> (accessed Dec. 1, 2026).
