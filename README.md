@@ -2,7 +2,7 @@
 
 **Cities: Skylines I** mod for **trackpad** camera control — pan, orbit, and zoom via multitouch (pinch, two-finger), with hot-configurable Options.
 
-> Status: **macOS v1** — Maps+ gestures (pan, pinch zoom, rotate, orbit) via in-process **AppKit** capture. **Windows preview** — pan, pinch zoom and orbit via **Direct Manipulation**; no two-finger twist. Content Manager / Workshop title: **Trackpad Camera Control**.
+> Status: **macOS v1** — Maps+ gestures (pan, pinch zoom, rotate, orbit) via in-process **AppKit** capture. **Windows preview** — pan, pinch zoom, rotate and orbit: pan and pinch via **Direct Manipulation**, twist via Windows' manipulation recogniser. Content Manager / Workshop title: **Trackpad Camera Control**.
 >
 > **Implementation status:** macOS AppKit first. Windows uses the system's own touchpad gestures (Direct Manipulation); Linux is a stub. Contacts MultitouchSupport and CAD three-finger orbit remain **future / unfinished**. High-level design and Options are platform-neutral.
 
@@ -86,7 +86,7 @@ Learns continuous-input patterns from [Joystick Camera Control](https://github.c
 
 - **Design / Options:** platform-neutral (shared gesture primitives + settings)
 - **v1 backend:** macOS trackpad (in-process AppKit capture in the mod DLL)
-- **Windows (preview):** Precision Touchpad pan and pinch through Direct Manipulation — Windows recognises the gestures; it reports no two-finger twist
+- **Windows (preview):** Precision Touchpad pan and pinch through Direct Manipulation; two-finger twist through Windows' manipulation recogniser, fed with the touchpad's contacts — Windows recognises every gesture
 - **Stub:** Linux — same interface; contributions welcome
 
 ## License

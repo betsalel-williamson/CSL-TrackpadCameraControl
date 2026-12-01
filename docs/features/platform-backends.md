@@ -10,7 +10,7 @@ Keep product language and Options **platform-neutral**. Isolate OS capture behin
 | ------------------------------------------ | ---------------------------------------------- |
 | Features, client Outcomes, settings schema | No required OS brand in the capability story   |
 | v1 shipping backend                        | **macOS AppKit** — only validated Capture path |
-| Windows                                    | **Direct Manipulation** — preview: pan, pinch  |
+| Windows                                    | **Direct Manipulation** + recogniser — preview |
 | Linux                                      | Stub; not supported                            |
 | Contacts / IPC / socket bridge             | **Removed** from v1 — not in the ship tree     |
 
@@ -34,7 +34,8 @@ A backend in the gesture library must:
 
 - **Direct Manipulation:** Windows recognises two-finger pan and pinch on a Precision Touchpad and asks each window who takes the contact (`DM_POINTERHITTEST`). The gesture library answers for the game window, hands the contact to a Direct Manipulation viewport, and maps the transform Windows reports to the same primitives — the counterpart of the AppKit monitor and mapper. The library recognises nothing itself.
 - **What a plain window gets instead:** without that answer Windows falls back to mouse-wheel messages (pan) and Ctrl+wheel (pinch). Windows Touch gestures (`WM_GESTURE`) and pointer contacts (`WM_POINTER`) are **not** delivered for a touchpad; they are touchscreen paths.
-- **No twist:** Windows reports no two-finger rotate from a touchpad, and Direct Manipulation has no rotation. Rotating the camera is the modifier chord (Alt + two-finger drag → orbit).
+- **Twist:** Windows reports no two-finger rotate from a touchpad through any gesture message, and Direct Manipulation has no rotation. Windows' manipulation recogniser (Interaction Context) does recognise rotation from finger contacts, so the gesture library reads the touchpad's contacts from its raw HID reports and hands them to that recogniser; the rotation it reports becomes rotate frames. The library still recognises nothing itself.
+- **When a rotation counts:** fingers turn a little in any pinch or pan. Rotation is passed on once it has added up to about 8°, never after Windows has called the gesture a pan, and never while a flick coasts — the hold-back AppKit applies before it sends rotate events.
 - **Vanilla wheel:** once the contact is taken Windows sends no wheel messages for the gesture, and the trackpad-scroll suppress is raised only while a gesture runs. A real mouse wheel stays vanilla.
 - **In-process, managed only:** Direct Manipulation is called through its COM vtables directly (the game's Mono runtime has no dependable COM interop), on the game window's own thread. No native helper, no Accessibility-style permission.
 - **Gesture library version:** the library's assembly version changes every build. The game keeps every assembly it has loaded and resolves the mod's reference by name and version, so a fixed version binds a reloaded mod to a stale copy.
@@ -43,7 +44,7 @@ A backend in the gesture library must:
 ## Linux (stub)
 
 - Runtime **noop** `IGestureSource` when no capture exists (or Connect fails). Detect Mac via OS / AppKit **framework directory** — do not use `File.Exists` on the AppKit binary (dyld shared cache makes that path a broken symlink). The mod **stays enabled**: Options and Debug open; gestures no-op; vanilla mouse wheel and middle-mouse orbit remain. Do **not** crash Content Manager / city load — never retry AppKit construction in the enable catch.
-- Future: a Linux backend mapped to the same primitives; on Windows, twist would need the touchpad's raw contacts, which no gesture API provides.
+- Future: a Linux backend mapped to the same primitives.
 
 ## Acceptance
 

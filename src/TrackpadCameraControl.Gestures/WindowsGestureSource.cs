@@ -15,6 +15,7 @@ namespace TrackpadCameraControl.Gestures
     public sealed class WindowsGestureSource : IGestureSource, IDisposable
     {
         private const int GwlpWndProc = -4;
+        private const uint WmInput = 0x00FF;
         private const uint WmTimer = 0x0113;
         private const uint DmPointerHitTest = 0x0250;
         private const uint PtTouchpad = 5;
@@ -32,6 +33,12 @@ namespace TrackpadCameraControl.Gestures
         private const int ViewportOptionsManualUpdate = 0x2;
         private const float ViewportSize = 1000f;
 
+        // The content is made far larger than the viewport and the view parked at its centre,
+        // so a pan never reaches an edge: at an edge Direct Manipulation resists the fingers
+        // and ends inertia at once.
+        private const int ContentExtent = 200000;
+        private const float ViewOrigin = (ContentExtent - ViewportSize) / 2f;
+
         private static readonly UIntPtr TimerId = (UIntPtr)0x7CC1u;
         private const uint TimerMs = 8;
 
@@ -42,6 +49,7 @@ namespace TrackpadCameraControl.Gestures
         private static Guid IidManager = new Guid("FBF5D3B4-70C7-4163-9322-5A6F660D6FBC");
         private static Guid IidUpdateManager = new Guid("B0AE62FD-BE34-46E7-9CAA-D361FACBB9CC");
         private static Guid IidViewport = new Guid("28B85A3D-60A0-48BD-9BA1-5CE8D9EA3A6D");
+        private static Guid IidContent = new Guid("B89962CB-3D89-442B-BB58-5098FA0F9F16");
         private static readonly Guid IidViewportEventHandler = new Guid(
             "952121DA-D69F-45F9-B0F9-F23944321A6D"
         );
@@ -69,12 +77,15 @@ namespace TrackpadCameraControl.Gestures
         private uint _handlerCookie;
         private bool _timerOn;
         private bool _contactActive;
+        private bool _roomy;
+        private WindowsTouchpadRotation _rotation;
         private int _idleTicks;
 
         // Totals for the gesture in progress, for the Verbose summary.
         private float _sumX;
         private float _sumY;
         private float _sumPinch;
+        private float _sumRotate;
         private int _frames;
         private int _inertiaFrames;
         private bool _sawInertia;
@@ -247,7 +258,16 @@ namespace TrackpadCameraControl.Gestures
                         StartDirectManipulation();
                     }
 
-                    if (msg == DmPointerHitTest)
+                    if (msg == WmInput && _rotation != null)
+                    {
+                        Func<bool> gate = ShouldCapture;
+                        if (_rotation.OnRawInput(lParam, gate == null || gate()))
+                        {
+                            // A touchpad report this source asked for: the game has no use for it.
+                            return DefWindowProcW(hwnd, msg, wParam, lParam);
+                        }
+                    }
+                    else if (msg == DmPointerHitTest)
                     {
                         OnPointerHitTest((uint)(wParam.ToInt64() & 0xFFFF));
                     }
@@ -378,17 +398,97 @@ namespace TrackpadCameraControl.Gestures
                 rect.right = (int)ViewportSize;
                 rect.bottom = (int)ViewportSize;
                 Check(Vt<SetRectDelegate>(_viewport, 12)(_viewport, ref rect), "SetViewportRect");
+                bool roomy = GiveContentRoom();
                 Check(Vt<ThisPtr>(_manager, 3)(_manager, _hwnd), "Activate");
                 Check(Vt<ThisOnly>(_viewport, 3)(_viewport), "Enable");
+                if (roomy)
+                {
+                    ParkView();
+                }
+
                 Pump();
                 _transformBuffer = Marshal.AllocHGlobal(6 * sizeof(float));
                 Say("Direct Manipulation ready");
+                StartRotation();
             }
             catch (Exception ex)
             {
                 Say("Direct Manipulation setup failed: " + ex.Message);
                 ReleaseDirectManipulation();
             }
+        }
+
+        private void StartRotation()
+        {
+            WindowsTouchpadRotation rotation = new WindowsTouchpadRotation(_hwnd, Say);
+            rotation.Began = _mapper.OnRotationBegan;
+            rotation.Rotated = delegate(float radians)
+            {
+                GestureFrame frame;
+                if (_mapper.OnRotation(radians, Modifiers(), out frame))
+                {
+                    Enqueue(frame);
+                    _frames++;
+                    _sumRotate += frame.rotateDelta;
+                }
+            };
+            rotation.Ended = delegate
+            {
+                GestureFrame frame;
+                if (_mapper.OnRotationEnded(Modifiers(), out frame))
+                {
+                    Enqueue(frame);
+                    Summarise();
+                }
+            };
+            if (rotation.Start())
+            {
+                _rotation = rotation;
+                Say("twist ready");
+            }
+        }
+
+        private bool GiveContentRoom()
+        {
+            IntPtr content;
+            int hr = Vt<GetUpdateManagerDelegate>(_viewport, 16)(
+                _viewport,
+                ref IidContent,
+                out content
+            ); // GetPrimaryContent
+            if (hr < 0 || content == IntPtr.Zero)
+            {
+                Say("GetPrimaryContent failed 0x" + hr.ToString("X8"));
+                return false;
+            }
+
+            Rect rect = new Rect();
+            rect.right = ContentExtent;
+            rect.bottom = ContentExtent;
+            hr = Vt<SetRectDelegate>(content, 4)(content, ref rect); // SetContentRect
+            Marshal.Release(content);
+            if (hr < 0)
+            {
+                Say("SetContentRect failed 0x" + hr.ToString("X8"));
+                return false;
+            }
+
+            _roomy = true;
+            return true;
+        }
+
+        // Back to the starting view, so the next gesture begins from a known transform.
+        private void ParkView()
+        {
+            float origin = _roomy ? ViewOrigin : 0f;
+            Vt<ZoomToRectDelegate>(_viewport, 13)(
+                _viewport,
+                origin,
+                origin,
+                origin + ViewportSize,
+                origin + ViewportSize,
+                0
+            );
         }
 
         private static void Check(int hr, string what)
@@ -403,6 +503,12 @@ namespace TrackpadCameraControl.Gestures
         {
             StopTimer();
             _contactActive = false;
+            if (_rotation != null)
+            {
+                _rotation.Stop();
+                _rotation = null;
+            }
+
             ReleaseDirectManipulation();
             // Put the window procedure back only if nobody subclassed the window after us.
             if (_hwnd != IntPtr.Zero && GetWindowLongPtrW(_hwnd, GwlpWndProc) == _ourWndProcPtr)
@@ -578,15 +684,7 @@ namespace TrackpadCameraControl.Gestures
 
                 if (current == WindowsGestureMapper.StatusReady && wasActive)
                 {
-                    // Back to identity, so the next gesture starts from a known transform.
-                    Vt<ZoomToRectDelegate>(_viewport, 13)(
-                        _viewport,
-                        0f,
-                        0f,
-                        ViewportSize,
-                        ViewportSize,
-                        0
-                    );
+                    ParkView();
                 }
             }
             catch (Exception ex)
@@ -612,12 +710,15 @@ namespace TrackpadCameraControl.Gestures
                         + _sumY.ToString("F0")
                         + " pinch="
                         + _sumPinch.ToString("F3")
+                        + " rotate="
+                        + _sumRotate.ToString("F0")
                 );
             }
 
             _sumX = 0f;
             _sumY = 0f;
             _sumPinch = 0f;
+            _sumRotate = 0f;
             _frames = 0;
             _inertiaFrames = 0;
             _sawInertia = false;
@@ -823,6 +924,14 @@ namespace TrackpadCameraControl.Gestures
 
         [DllImport("user32.dll")]
         private static extern IntPtr GetWindowLongPtrW(IntPtr hwnd, int index);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr DefWindowProcW(
+            IntPtr hwnd,
+            uint msg,
+            IntPtr wParam,
+            IntPtr lParam
+        );
 
         [DllImport("user32.dll")]
         private static extern IntPtr CallWindowProcW(

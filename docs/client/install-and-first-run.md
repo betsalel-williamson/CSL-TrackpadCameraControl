@@ -5,7 +5,7 @@
 - Cities: Skylines (the first game) on a Mac with a trackpad, or on Windows 10 or later with a Precision Touchpad.
 - The **Harmony** mod, subscribed and enabled. Without it, a two-finger drag also zooms the camera.
 
-On Windows there is no two-finger twist, and Alt takes the place of Option (`⌥`). On Linux the mod appears in Content Manager, but the gestures do nothing.
+On Windows, Alt takes the place of Option (`⌥`). On Linux the mod appears in Content Manager, but the gestures do nothing.
 
 ## Install
 

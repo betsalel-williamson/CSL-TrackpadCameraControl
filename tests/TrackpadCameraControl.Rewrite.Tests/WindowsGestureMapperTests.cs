@@ -95,6 +95,70 @@ namespace TrackpadCameraControl.Rewrite.Tests
         }
 
         [Fact]
+        public void Twist_IsHeldBackUntilItIsClear_ThenReportedCounterClockwisePositive()
+        {
+            WindowsGestureMapper mapper = Started();
+            mapper.OnRotationBegan();
+
+            Assert.False(mapper.OnRotation(0.05f, 0, out _));
+            Assert.False(mapper.OnRotation(0.05f, 0, out _));
+            Assert.True(mapper.OnRotation(0.05f, 0, out GestureFrame first));
+            Assert.Equal((int)GesturePhase.Began, first.phase);
+            Assert.Equal(2, first.fingerCount);
+            // 0.05 rad clockwise is about -2.865 degrees the way AppKit counts.
+            Assert.Equal(-2.8648f, first.rotateDelta, 3);
+            Assert.Equal(0f, first.pinchScaleDelta);
+
+            Assert.True(mapper.OnRotation(-0.01f, 0, out GestureFrame back));
+            Assert.Equal((int)GesturePhase.Changed, back.phase);
+            Assert.True(back.rotateDelta > 0f);
+        }
+
+        [Fact]
+        public void Twist_IsIgnoredOnceWindowsCallsTheGestureAPan_AndWhileCoasting()
+        {
+            WindowsGestureMapper pan = Started();
+            pan.OnRotationBegan();
+            Assert.True(pan.OnTransform(1f, 30f, 0f, 0, out _));
+            Assert.False(pan.OnRotation(0.5f, 0, out _));
+
+            WindowsGestureMapper coast = Started();
+            coast.OnRotationBegan();
+            Assert.False(coast.OnStatus(Inertia, Running, 0, out _));
+            Assert.False(coast.OnRotation(0.5f, 0, out _));
+        }
+
+        [Fact]
+        public void Twist_GoesOnAlongsideAPinch()
+        {
+            WindowsGestureMapper mapper = Started();
+            mapper.OnRotationBegan();
+            Assert.True(mapper.OnTransform(1.05f, 0f, 0f, 0, out _));
+            Assert.True(mapper.OnRotation(0.3f, 0, out GestureFrame twist));
+            Assert.Equal((int)GesturePhase.Changed, twist.phase);
+            Assert.True(mapper.OnTransform(1.1f, 0f, 0f, 0, out GestureFrame pinch));
+            Assert.True(pinch.pinchScaleDelta > 0f);
+        }
+
+        [Fact]
+        public void Twist_AloneEndsWhenTheFingersLift_ButDirectManipulationEndsItsOwn()
+        {
+            var alone = new WindowsGestureMapper();
+            alone.OnRotationBegan();
+            Assert.True(alone.OnRotation(0.3f, 0, out _));
+            Assert.True(alone.OnRotationEnded(0, out GestureFrame end));
+            Assert.Equal((int)GesturePhase.Ended, end.phase);
+            Assert.Equal(0, end.fingerCount);
+
+            WindowsGestureMapper both = Started();
+            both.OnRotationBegan();
+            Assert.True(both.OnRotation(0.3f, 0, out _));
+            Assert.False(both.OnRotationEnded(0, out _));
+            Assert.True(both.OnStatus(Ready, Running, 0, out GestureFrame ready));
+            Assert.Equal((int)GesturePhase.Ended, ready.phase);
+        }
+
+        [Fact]
         public void Modifiers_AndUnchangedTransform_AndBadScale()
         {
             WindowsGestureMapper mapper = Started();

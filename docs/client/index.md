@@ -2,7 +2,7 @@
 
 ![Trackpad Camera Control](./img/trackpad-camera-control.png)
 
-Trackpad Camera Control moves the Cities: Skylines camera with trackpad gestures, the way a maps app works. It is built for the Mac. On Windows with a Precision Touchpad, drag, pinch and orbit work, but Windows has no two-finger twist, and the modifier key is Alt. On Linux the mod loads but the gestures do nothing.
+Trackpad Camera Control moves the Cities: Skylines camera with trackpad gestures, the way a maps app works. It is built for the Mac. On Windows with a Precision Touchpad the same gestures work, and the modifier key is Alt. On Linux the mod loads but the gestures do nothing.
 
 | Gesture                        | Camera                          |
 | ------------------------------ | ------------------------------- |
