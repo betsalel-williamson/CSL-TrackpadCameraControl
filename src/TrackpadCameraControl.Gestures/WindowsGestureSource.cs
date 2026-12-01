@@ -86,6 +86,7 @@ namespace TrackpadCameraControl.Gestures
         private float _sumY;
         private float _sumPinch;
         private float _sumRotate;
+        private float _inertiaPan;
         private int _frames;
         private int _inertiaFrames;
         private bool _sawInertia;
@@ -704,6 +705,9 @@ namespace TrackpadCameraControl.Gestures
                         + _frames
                         + " inertia="
                         + _inertiaFrames
+                        + "("
+                        + _inertiaPan.ToString("F0")
+                        + "px)"
                         + " pan="
                         + _sumX.ToString("F0")
                         + ","
@@ -719,6 +723,7 @@ namespace TrackpadCameraControl.Gestures
             _sumY = 0f;
             _sumPinch = 0f;
             _sumRotate = 0f;
+            _inertiaPan = 0f;
             _frames = 0;
             _inertiaFrames = 0;
             _sawInertia = false;
@@ -758,6 +763,8 @@ namespace TrackpadCameraControl.Gestures
                     if (_sawInertia)
                     {
                         _inertiaFrames++;
+                        _inertiaPan +=
+                            Math.Abs(frame.centroidDeltaX) + Math.Abs(frame.centroidDeltaY);
                     }
                 }
             }
