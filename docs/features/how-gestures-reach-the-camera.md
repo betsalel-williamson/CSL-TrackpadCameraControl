@@ -129,16 +129,30 @@ So for twist the mod does two things:
 The mod still recognises nothing. It moves finger positions from one part of Windows to another, because Windows does not connect the two itself for a desktop program.
 
 ```mermaid
-flowchart LR
-  pad[Precision Touchpad] --> raw[Raw input: where each finger is]
-  raw --> reader[Contact reader]
-  reader --> recogniser[Windows' manipulation recogniser]
-  recogniser --> turn[How far the fingers turned]
-  pad --> dm[Direct Manipulation]
-  dm --> panzoom[Pan offset and zoom scale]
-  turn --> mapper[Windows mapper]
-  panzoom --> mapper
-  mapper --> frames[Gesture frames]
+flowchart TB
+  pad[Precision Touchpad]
+
+  subgraph twist [Twist]
+    direction LR
+    raw[Raw input: where each finger is] --> reader[Contact reader]
+    reader --> recogniser[Windows' manipulation recogniser]
+    recogniser --> turn[How far the fingers turned]
+  end
+
+  subgraph panpinch [Pan and pinch]
+    direction LR
+    dm[Direct Manipulation] --> panzoom[Pan offset and zoom scale]
+  end
+
+  subgraph out [Result]
+    direction LR
+    mapper[Windows mapper] --> frames[Gesture frames]
+  end
+
+  pad --> twist
+  pad --> panpinch
+  twist --> out
+  panpinch --> out
 ```
 
 ## Why Windows needs conditioning and macOS does not
@@ -228,7 +242,7 @@ sequenceDiagram
 
 The mod learns about both threads from the game's modding interface: one callback every rendered frame and one after every simulation step. Its changes to the game's own input handling are made with Harmony, a library for patching methods of a running .NET program [\[7\]](https://harmony.pardeike.net/articles/intro.html), supplied to Cities: Skylines mods by the Cities Harmony mod [\[8\]](https://github.com/boformer/CitiesHarmony).
 
-On Windows the mod asks Direct Manipulation for news **once per rendered frame**. The first version used a Windows timer, which seemed natural and was wrong: a timer message is low priority, and Windows posts it only when nothing more important is waiting. During a gesture something more important is always waiting. Updates arrived about twenty times a second and the camera stepped. Asking once per frame is steady, and matches how often the picture can change anyway.
+On Windows the mod asks Direct Manipulation for news **once per rendered frame**. A Windows timer cannot do this job: a timer message is low priority, and Windows posts it only when nothing more important is waiting. During a gesture something more important is always waiting. Testing confirmed it: a timer delivered about twenty updates a second during a gesture, which shows as a stepping camera. Asking once per frame is steady, and matches how often the picture can change anyway.
 
 The window hook that makes all of this possible stands in front of the game window's own message handler and passes every message on.
 
