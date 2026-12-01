@@ -11,7 +11,14 @@
         <RootNamespace>TrackpadCameraControl.Gestures</RootNamespace>
         <AssemblyName>TrackpadCameraControl.Gestures</AssemblyName>
         <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-        <Deterministic>true</Deterministic>
+        <!--
+          A new version every build, like the mod's own DLL. The game keeps every assembly it
+          has ever loaded, and resolves the mod's reference to this library by name and
+          version: with a fixed version a reloaded mod (or one loaded after the Workshop copy)
+          binds to an older copy of the library and fails on any type added since.
+        -->
+        <AssemblyVersion>1.0.*</AssemblyVersion>
+        <Deterministic>false</Deterministic>
     </PropertyGroup>
 
     <ItemGroup>

@@ -244,8 +244,52 @@ namespace TrackpadCameraControl.Rewrite
             return false;
         }
 
+        /// <summary>True on Windows, where Direct Manipulation reports touchpad pan and pinch.</summary>
+        public static bool IsWindows()
+        {
+            try
+            {
+                PlatformID platform = Environment.OSVersion.Platform;
+                return platform == PlatformID.Win32NT;
+            }
+            catch (Exception ex)
+            {
+                ModLog.WarnOnce("GesturePipeline.IsWindows", ex);
+                return false;
+            }
+        }
+
+        /// <summary>Whether this platform has a capture source at all.</summary>
+        public static bool IsCaptureSupported()
+        {
+            return IsAppKitAvailable() || IsWindows();
+        }
+
+        /// <summary>The capture source's name for the log.</summary>
+        internal static string CaptureName()
+        {
+            if (IsAppKitAvailable())
+            {
+                return "AppKit";
+            }
+
+            return IsWindows() ? "DirectManipulation" : "noop";
+        }
+
         internal static IGestureSource CreateDefaultCaptureSource()
         {
+            if (IsWindows())
+            {
+                var windows = new WindowsGestureSource();
+                windows.ShouldCapture = InputGates.ShouldCaptureGestures;
+                windows.PreciseScrollChanged = precise =>
+                {
+                    VanillaCameraSuppress.PreciseTrackpadScroll = precise;
+                };
+                windows.Log = line => ModLog.Info("capture: " + line);
+                return windows;
+            }
+
             if (!IsAppKitAvailable())
             {
                 return new NoopGestureSource();
@@ -273,7 +317,9 @@ namespace TrackpadCameraControl.Rewrite
             }
 
             _loggedUnsupportedCapture = true;
-            ModLog.Info("capture unsupported — gestures no-op (AppKit unavailable)");
+            ModLog.Info(
+                "capture unsupported — gestures no-op (no trackpad capture on this platform)"
+            );
         }
     }
 }

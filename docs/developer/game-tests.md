@@ -10,6 +10,8 @@ Unit tests cannot show that a Harmony patch landed, that a private game member s
 2. Switch the mod on and load a city.
 3. Run `npm run test:game`, or `scripts/game-ui-test.sh tests/game-ui/10-pan.uitest` for one scenario.
 
+For the Windows game in a Parallels VM, install with `./scripts/install-mod-vm.sh` and add `--vm`: `scripts/game-ui-test.sh --vm tests/game-ui/10-pan.uitest`.
+
 The game does not need to be the front window. One scenario runs at a time; the driver waits up to `TCC_UITEST_TIMEOUT` seconds (60) for each.
 
 ## How it works

@@ -76,16 +76,22 @@ namespace TrackpadCameraControl.Rewrite
             switch (modifier)
             {
                 case GestureModifierKey.Option:
-                    return "Option (⌥)";
+                    return IsWindows() ? "Alt" : "Option (⌥)";
                 case GestureModifierKey.Shift:
                     return "Shift";
                 case GestureModifierKey.Command:
-                    return "Command (⌘)";
+                    return IsWindows() ? "Windows key" : "Command (⌘)";
                 case GestureModifierKey.Control:
                     return "Control";
                 default:
                     return null;
             }
+        }
+
+        // The same physical keys carry different names on a Windows keyboard.
+        private static bool IsWindows()
+        {
+            return System.Environment.OSVersion.Platform == System.PlatformID.Win32NT;
         }
 
         public static string ToDisplayLabel(TrackpadGestureBinding binding)

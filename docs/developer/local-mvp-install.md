@@ -46,3 +46,22 @@ Capture remains in-process AppKit for ship-shaped builds. Do not use Contacts or
 - [QA checklist](./qa-checklist.md)
 - [Repository layout](./repository-layout.md)
 - [Release process](./release-process.md) (dev vs release build identity)
+
+## Windows game in a Parallels VM
+
+The Windows build of the game runs in a Parallels Windows VM and is driven from the Mac; nothing is compiled in Windows. The mod's DLLs are plain managed code, so the Mac build loads there unchanged.
+
+`./scripts/install-mod-vm.sh`
+
+| Option       | Effect                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------ |
+| (none)       | Build a dev build on the Mac and install it into the VM's Mods folder                      |
+| `--launch`   | Also start the game, bypassing the Paradox launcher (it opens no window on Windows on ARM) |
+| `--log`      | Print the tail of the mod's dev log from the VM                                            |
+| `--no-build` | Install what is already built                                                              |
+
+- The first run adds one read-only Parallels shared folder, `tcc-stage`, pointing at `.tmp/vm-stage` in the checkout.
+- A running game reloads the mod: the script removes the old DLLs before copying, because the Windows game notices new DLLs but not ones overwritten in place.
+- The Mac game's copy of the mod is not touched.
+- Steam must be running in the VM. Unsubscribe from or switch off the Workshop copy there, or the duplicate-copy alert appears.
+- Trackpad gestures need Windows to see a Precision Touchpad. A Mac's own trackpad reaches the VM only as a mouse; a Magic Trackpad passed through over USB with a Precision Touchpad driver works.

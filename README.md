@@ -2,9 +2,9 @@
 
 **Cities: Skylines I** mod for **trackpad** camera control — pan, orbit, and zoom via multitouch (pinch, two-finger), with hot-configurable Options.
 
-> Status: **macOS v1** — Maps+ gestures (pan, pinch zoom, rotate, orbit) via in-process **AppKit** capture. Content Manager / Workshop title: **Trackpad Camera Control (macOS)**.
+> Status: **macOS v1** — Maps+ gestures (pan, pinch zoom, rotate, orbit) via in-process **AppKit** capture. **Windows preview** — pan, pinch zoom and orbit via **Direct Manipulation**; no two-finger twist. Content Manager / Workshop title: **Trackpad Camera Control (macOS)**.
 >
-> **Implementation status:** macOS AppKit first. Windows / Linux backends are stubs. Contacts MultitouchSupport and CAD three-finger orbit remain **future / unfinished**. High-level design and Options are platform-neutral.
+> **Implementation status:** macOS AppKit first. Windows uses the system's own touchpad gestures (Direct Manipulation); Linux is a stub. Contacts MultitouchSupport and CAD three-finger orbit remain **future / unfinished**. High-level design and Options are platform-neutral.
 
 ![Content Manager / Workshop preview](mod/PreviewImage.png)
 
@@ -14,12 +14,12 @@ CS1 camera orbit expects a middle mouse button. Trackpad players have asked for 
 
 ## Getting started (macOS)
 
-v1 is **macOS only**. Windows and Linux are unsupported.
+v1 targets **macOS**. Windows with a Precision Touchpad is in preview (see [platform backends](docs/features/platform-backends.md)); Linux is unsupported.
 
 1. Subscribe to [Cities Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2040656402) and enable it.
 2. Subscribe to [Trackpad Camera Control (macOS)](https://steamcommunity.com/sharedfiles/filedetails/?id=3796575080) and enable it in Content Manager (or [local install](docs/developer/local-mvp-install.md) for contributors).
 3. Load a city and click the game so it is focused.
-4. Two-finger drag pans, pinch zooms, Option (`⌥`)+two-finger orbits. Tune Sensitivity in Options.
+4. Two-finger drag pans, pinch zooms, Option (`⌥`)+two-finger orbits (Alt on Windows). Tune Sensitivity in Options.
 
 More: [Install and first run](docs/client/install-and-first-run.md). Harmony must be on or trackpad pan may fight vanilla zoom. [Skyve](https://steamcommunity.com/sharedfiles/filedetails/?id=2881031511) is optional and not required.
 
@@ -85,8 +85,9 @@ Learns continuous-input patterns from [Joystick Camera Control](https://github.c
 ## Platform
 
 - **Design / Options:** platform-neutral (shared gesture primitives + settings)
-- **v1 backend:** macOS trackpad (in-process capture in the mod DLL)
-- **Stubs:** Windows / Linux — same interface; contributions welcome
+- **v1 backend:** macOS trackpad (in-process AppKit capture in the mod DLL)
+- **Windows (preview):** Precision Touchpad pan and pinch through Direct Manipulation — Windows recognises the gestures; it reports no two-finger twist
+- **Stub:** Linux — same interface; contributions welcome
 
 ## License
 
