@@ -1,5 +1,4 @@
 using System;
-using System.Reflection;
 #if HAS_CITIES
 using ColossalFramework.UI;
 #endif
@@ -43,22 +42,7 @@ namespace TrackpadCameraControl.Rewrite
 
             try
             {
-                MethodInfo method = panel
-                    .GetType()
-                    .GetMethod(
-                        "SelectMod",
-                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
-                        null,
-                        new Type[] { typeof(string) },
-                        null
-                    );
-                if (method == null)
-                {
-                    return false;
-                }
-
-                method.Invoke(panel, new object[] { modName });
-                return true;
+                return GameInternals.OptionsPanel.SelectMod(panel, modName);
             }
             catch (Exception ex)
             {

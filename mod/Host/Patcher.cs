@@ -35,6 +35,8 @@ namespace TrackpadCameraControl.Rewrite
             {
                 LogHarmonyMissingOnce("patch failed: " + ex.Message);
             }
+
+            GameInternals.LogMissingOnce();
         }
 
         public static void UnpatchAll()
@@ -152,8 +154,7 @@ namespace TrackpadCameraControl.Rewrite
     {
         private static MethodBase TargetMethod()
         {
-            Type panelType = AccessTools.TypeByName("OptionsKeymappingPanel");
-            return panelType == null ? null : AccessTools.Method(panelType, "RefreshKeyMapping");
+            return GameInternals.KeymappingPanel.Refresh;
         }
 
         public static void Postfix()
@@ -167,8 +168,7 @@ namespace TrackpadCameraControl.Rewrite
     {
         private static MethodBase TargetMethod()
         {
-            Type panelType = AccessTools.TypeByName("OptionsKeymappingPanel");
-            return panelType == null ? null : AccessTools.Method(panelType, "ResetKeyMapping");
+            return GameInternals.KeymappingPanel.Reset;
         }
 
         public static void Postfix()
@@ -182,8 +182,7 @@ namespace TrackpadCameraControl.Rewrite
     {
         private static MethodBase TargetMethod()
         {
-            Type panelType = AccessTools.TypeByName("OptionsKeymappingPanel");
-            return panelType == null ? null : AccessTools.Method(panelType, "OnClearKeyMapping");
+            return GameInternals.KeymappingPanel.Clear;
         }
 
         public static void Postfix()
