@@ -287,6 +287,7 @@ namespace TrackpadCameraControl.Rewrite
                     VanillaCameraSuppress.PreciseTrackpadScroll = precise;
                 };
                 windows.Log = line => ModLog.Info("capture: " + line);
+                windows.Verbose = BuildIdentity.IsDevBuild;
                 return windows;
             }
 

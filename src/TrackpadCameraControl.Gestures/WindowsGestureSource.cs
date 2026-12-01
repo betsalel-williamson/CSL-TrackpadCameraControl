@@ -70,6 +70,14 @@ namespace TrackpadCameraControl.Gestures
         private bool _timerOn;
         private bool _contactActive;
         private int _idleTicks;
+
+        // Totals for the gesture in progress, for the Verbose summary.
+        private float _sumX;
+        private float _sumY;
+        private float _sumPinch;
+        private int _frames;
+        private int _inertiaFrames;
+        private bool _sawInertia;
         private QueryInterfaceDelegate _qi;
         private RefCountDelegate _addRef;
         private RefCountDelegate _release;
@@ -85,6 +93,9 @@ namespace TrackpadCameraControl.Gestures
 
         /// <summary>Optional diagnostics sink.</summary>
         public Action<string> Log { get; set; }
+
+        /// <summary>When true, each finished gesture is summarised to <see cref="Log"/>.</summary>
+        public bool Verbose { get; set; }
 
         /// <summary>The window to watch. Zero (default): this process's Unity window.</summary>
         public IntPtr TargetWindow { get; set; }
@@ -534,10 +545,20 @@ namespace TrackpadCameraControl.Gestures
                 }
 
                 bool wasActive = _mapper.IsActive;
+                if (current == WindowsGestureMapper.StatusInertia)
+                {
+                    _sawInertia = true;
+                }
+
                 GestureFrame frame;
                 if (_mapper.OnStatus(current, previous, Modifiers(), out frame))
                 {
                     Enqueue(frame);
+                }
+
+                if (wasActive && !_mapper.IsActive)
+                {
+                    Summarise();
                 }
 
                 if (_mapper.IsActive != wasActive)
@@ -576,6 +597,32 @@ namespace TrackpadCameraControl.Gestures
             return 0;
         }
 
+        private void Summarise()
+        {
+            if (Verbose && _frames > 0)
+            {
+                Say(
+                    "gesture: frames="
+                        + _frames
+                        + " inertia="
+                        + _inertiaFrames
+                        + " pan="
+                        + _sumX.ToString("F0")
+                        + ","
+                        + _sumY.ToString("F0")
+                        + " pinch="
+                        + _sumPinch.ToString("F3")
+                );
+            }
+
+            _sumX = 0f;
+            _sumY = 0f;
+            _sumPinch = 0f;
+            _frames = 0;
+            _inertiaFrames = 0;
+            _sawInertia = false;
+        }
+
         private static int HandlerViewportUpdated(IntPtr self, IntPtr viewport)
         {
             return 0;
@@ -603,6 +650,14 @@ namespace TrackpadCameraControl.Gestures
                 if (_mapper.OnTransform(m[0], m[4], m[5], Modifiers(), out frame))
                 {
                     Enqueue(frame);
+                    _frames++;
+                    _sumX += frame.centroidDeltaX;
+                    _sumY += frame.centroidDeltaY;
+                    _sumPinch += frame.pinchScaleDelta;
+                    if (_sawInertia)
+                    {
+                        _inertiaFrames++;
+                    }
                 }
             }
             catch (Exception ex)
