@@ -13,22 +13,6 @@ namespace TrackpadCameraControl.Rewrite
     {
         private const string KeyNameCategory = "KEYNAME";
 
-        private static readonly string[] WatchedCameraKeyFields =
-        {
-            "m_cameraZoomCloser",
-            "m_cameraZoomAway",
-            "m_cameraMoveForward",
-            "m_cameraMoveBackward",
-            "m_cameraMoveLeft",
-            "m_cameraMoveRight",
-            "m_cameraRotateLeft",
-            "m_cameraRotateRight",
-            "m_cameraMouseRotate",
-        };
-
-        private static readonly Dictionary<string, FieldInfo> CameraKeyFields =
-            new Dictionary<string, FieldInfo>();
-
         private static CameraController _cachedCamera;
 
         internal static bool IsWatchedCameraKey(SavedInputKey key)
@@ -44,15 +28,10 @@ namespace TrackpadCameraControl.Rewrite
                 return false;
             }
 
-            for (int i = 0; i < WatchedCameraKeyFields.Length; i++)
+            FieldInfo[] keys = GameInternals.Camera.AllKeys;
+            for (int i = 0; i < keys.Length; i++)
             {
-                FieldInfo field = ResolveField(WatchedCameraKeyFields[i]);
-                if (field == null)
-                {
-                    continue;
-                }
-
-                if (ReferenceEquals(field.GetValue(camera) as SavedInputKey, key))
+                if (ReferenceEquals(GameInternals.Camera.ReadKey(camera, keys[i]), key))
                 {
                     return true;
                 }
@@ -66,9 +45,10 @@ namespace TrackpadCameraControl.Rewrite
             var sb = new StringBuilder(128);
             AppendLocaleFingerprint(sb, "OPTIONS", "mouseWheelZoom");
             AppendLocaleFingerprint(sb, "OPTIONS", "edgeScrolling");
-            for (int i = 0; i < WatchedCameraKeyFields.Length; i++)
+            FieldInfo[] keys = GameInternals.Camera.AllKeys;
+            for (int i = 0; i < keys.Length; i++)
             {
-                AppendKeyFingerprint(sb, ReadCameraKey(WatchedCameraKeyFields[i]));
+                AppendKeyFingerprint(sb, ReadCameraKey(keys[i]));
             }
 
             return sb.ToString();
@@ -110,8 +90,8 @@ namespace TrackpadCameraControl.Rewrite
         {
             var labels = new List<string>();
             AddLocaleLabel(labels, "OPTIONS", "mouseWheelZoom");
-            AddBindingLabel(labels, "m_cameraZoomCloser");
-            AddBindingLabel(labels, "m_cameraZoomAway");
+            AddBindingLabel(labels, GameInternals.Camera.ZoomCloserKey);
+            AddBindingLabel(labels, GameInternals.Camera.ZoomAwayKey);
             return JoinBindingLabels(labels);
         }
 
@@ -119,29 +99,29 @@ namespace TrackpadCameraControl.Rewrite
         {
             var labels = new List<string>();
             AddLocaleLabel(labels, "OPTIONS", "edgeScrolling");
-            AddBindingLabel(labels, "m_cameraMoveForward");
-            AddBindingLabel(labels, "m_cameraMoveBackward");
-            AddBindingLabel(labels, "m_cameraMoveLeft");
-            AddBindingLabel(labels, "m_cameraMoveRight");
+            AddBindingLabel(labels, GameInternals.Camera.MoveForwardKey);
+            AddBindingLabel(labels, GameInternals.Camera.MoveBackwardKey);
+            AddBindingLabel(labels, GameInternals.Camera.MoveLeftKey);
+            AddBindingLabel(labels, GameInternals.Camera.MoveRightKey);
             return JoinBindingLabels(labels);
         }
 
         private static string ResolveRotateVanillaBindings()
         {
             var labels = new List<string>();
-            AddBindingLabel(labels, "m_cameraRotateLeft");
-            AddBindingLabel(labels, "m_cameraRotateRight");
+            AddBindingLabel(labels, GameInternals.Camera.RotateLeftKey);
+            AddBindingLabel(labels, GameInternals.Camera.RotateRightKey);
             return JoinBindingLabels(labels);
         }
 
         private static string ResolveOrbitVanillaBindings()
         {
-            return FormatBindingLabel(ReadCameraKey("m_cameraMouseRotate"));
+            return FormatBindingLabel(ReadCameraKey(GameInternals.Camera.MouseRotateKey));
         }
 
-        private static void AddBindingLabel(List<string> labels, string fieldName)
+        private static void AddBindingLabel(List<string> labels, FieldInfo keyField)
         {
-            string label = FormatBindingLabel(ReadCameraKey(fieldName));
+            string label = FormatBindingLabel(ReadCameraKey(keyField));
             if (!string.IsNullOrEmpty(label))
             {
                 labels.Add(label);
@@ -216,23 +196,11 @@ namespace TrackpadCameraControl.Rewrite
             }
         }
 
-        private static SavedInputKey ReadCameraKey(string fieldName)
+        private static SavedInputKey ReadCameraKey(FieldInfo keyField)
         {
             try
             {
-                CameraController camera = GetCameraController();
-                if (camera == null)
-                {
-                    return null;
-                }
-
-                FieldInfo field = ResolveField(fieldName);
-                if (field == null)
-                {
-                    return null;
-                }
-
-                return field.GetValue(camera) as SavedInputKey;
+                return GameInternals.Camera.ReadKey(GetCameraController(), keyField);
             }
             catch (Exception ex)
             {
@@ -261,31 +229,6 @@ namespace TrackpadCameraControl.Rewrite
             }
 
             return _cachedCamera;
-        }
-
-        private static FieldInfo ResolveField(string fieldName)
-        {
-            FieldInfo cached;
-            if (CameraKeyFields.TryGetValue(fieldName, out cached))
-            {
-                return cached;
-            }
-
-            try
-            {
-                cached = typeof(CameraController).GetField(
-                    fieldName,
-                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
-                );
-            }
-            catch (Exception ex)
-            {
-                ModLog.WarnOnce("VanillaCameraKeyLabels.Cities.ResolveField", ex);
-                cached = null;
-            }
-
-            CameraKeyFields[fieldName] = cached;
-            return cached;
         }
     }
 }

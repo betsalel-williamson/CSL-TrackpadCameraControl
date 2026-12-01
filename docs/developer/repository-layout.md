@@ -15,6 +15,12 @@ Primary ship tree after the greenfield cutover. Stack layers: glossary _gesture 
 
 There is no separate `rewrite/` tree — that work was promoted to the paths above.
 
+## Reaching into the game
+
+`mod/Apply/GameInternals.cs` is the only file that names the game's private members. It holds one group per game type (`Camera`, `BuildingPlacement`, `KeymappingPanel`, `OptionsPanel`) with handles looked up once, and small helpers that do nothing when a handle is missing. After patching, `GameInternals.LogMissingOnce` writes one warning listing any member the game no longer has.
+
+No other file under `mod/` uses `BindingFlags` or Harmony's `AccessTools`. Add a new private member there, not at the call site.
+
 ## Deploy identity
 
 | Surface                       | Name                                                                                                     |

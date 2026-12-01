@@ -1,5 +1,4 @@
 using System;
-using System.Reflection;
 #if HAS_CITIES
 using UnityEngine;
 #endif
@@ -13,13 +12,6 @@ namespace TrackpadCameraControl.Rewrite
     public sealed class CitiesSelectionContext : ISelectionContext
     {
         public static readonly CitiesSelectionContext Instance = new CitiesSelectionContext();
-
-#if HAS_CITIES
-        private static FieldInfo _buildingMouseAngleField;
-        private static FieldInfo _buildingCachedAngleField;
-        private static FieldInfo _buildingAngleChangedField;
-        private static bool _buildingAngleFieldsResolved;
-#endif
 
         public bool TryGetSelectedWorldPosition(out float x, out float y, out float z)
         {
@@ -49,7 +41,10 @@ namespace TrackpadCameraControl.Rewrite
                 )
                 {
                     buildingTool.m_angle = NormalizeDegrees(buildingTool.m_angle + deltaDegrees);
-                    ApplyBuildingToolAngleDelta(buildingTool, deltaDegrees);
+                    GameInternals.BuildingPlacement.TurnGhost(
+                        buildingTool,
+                        BuildingToolAngleDelta.DegreesToRadians(deltaDegrees)
+                    );
                     return true;
                 }
 
@@ -68,53 +63,6 @@ namespace TrackpadCameraControl.Rewrite
         }
 
 #if HAS_CITIES
-        private static void ApplyBuildingToolAngleDelta(
-            BuildingTool buildingTool,
-            float deltaDegrees
-        )
-        {
-            EnsureBuildingAngleFields();
-            float deltaRad = BuildingToolAngleDelta.DegreesToRadians(deltaDegrees);
-            if (_buildingMouseAngleField != null)
-            {
-                object raw = _buildingMouseAngleField.GetValue(buildingTool);
-                if (raw is float mouseAngle)
-                {
-                    _buildingMouseAngleField.SetValue(buildingTool, mouseAngle + deltaRad);
-                }
-            }
-
-            if (_buildingCachedAngleField != null)
-            {
-                object raw = _buildingCachedAngleField.GetValue(buildingTool);
-                if (raw is float cachedAngle)
-                {
-                    _buildingCachedAngleField.SetValue(buildingTool, cachedAngle + deltaRad);
-                }
-            }
-
-            if (_buildingAngleChangedField != null)
-            {
-                _buildingAngleChangedField.SetValue(buildingTool, true);
-            }
-        }
-
-        private static void EnsureBuildingAngleFields()
-        {
-            if (_buildingAngleFieldsResolved)
-            {
-                return;
-            }
-
-            _buildingAngleFieldsResolved = true;
-            BindingFlags flags =
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-            Type type = typeof(BuildingTool);
-            _buildingMouseAngleField = type.GetField("m_mouseAngle", flags);
-            _buildingCachedAngleField = type.GetField("m_cachedAngle", flags);
-            _buildingAngleChangedField = type.GetField("m_angleChanged", flags);
-        }
-
         private static float NormalizeDegrees(float degrees)
         {
             degrees %= 360f;

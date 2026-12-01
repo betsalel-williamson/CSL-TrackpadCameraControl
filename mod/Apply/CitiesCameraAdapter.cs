@@ -1,5 +1,4 @@
 using System;
-using System.Reflection;
 #if HAS_CITIES
 using UnityEngine;
 #endif
@@ -7,21 +6,10 @@ using UnityEngine;
 namespace TrackpadCameraControl.Rewrite
 {
     /// <summary>
-    /// Thin Cities camera adapter: queue-only orbit; reflect CameraController fields when present.
+    /// Thin Cities camera adapter: queue-only orbit; CameraController fields come from <see cref="GameInternals.Camera"/>.
     /// </summary>
     public class CitiesCameraAdapter : ICameraController
     {
-        private static FieldInfo _targetSizeField;
-        private static FieldInfo _currentSizeField;
-        private static FieldInfo _targetPositionField;
-        private static FieldInfo _currentPositionField;
-        private static FieldInfo _targetAngleField;
-        private static FieldInfo _currentAngleField;
-        private static FieldInfo _angleVelocityField;
-        private static Type _camType;
-        private static bool _resolved;
-        private static bool _available;
-
         private object _cachedController;
         private float _pendingYaw;
         private float _pendingPitch;
@@ -30,24 +18,24 @@ namespace TrackpadCameraControl.Rewrite
         {
             get
             {
-                if (!TryGetController(out object cam) || _targetSizeField == null)
+                if (!TryGetController(out object cam) || GameInternals.Camera.TargetSize == null)
                 {
                     return float.NaN;
                 }
 
-                return (float)_targetSizeField.GetValue(cam);
+                return (float)GameInternals.Camera.TargetSize.GetValue(cam);
             }
             set
             {
-                if (!TryGetController(out object cam) || _targetSizeField == null)
+                if (!TryGetController(out object cam) || GameInternals.Camera.TargetSize == null)
                 {
                     return;
                 }
 
-                _targetSizeField.SetValue(cam, value);
-                if (_currentSizeField != null)
+                GameInternals.Camera.TargetSize.SetValue(cam, value);
+                if (GameInternals.Camera.CurrentSize != null)
                 {
-                    _currentSizeField.SetValue(cam, value);
+                    GameInternals.Camera.CurrentSize.SetValue(cam, value);
                 }
             }
         }
@@ -127,7 +115,7 @@ namespace TrackpadCameraControl.Rewrite
             if (
                 (_pendingYaw == 0f && _pendingPitch == 0f)
                 || !TryGetController(out object cam)
-                || _angleVelocityField == null
+                || GameInternals.Camera.AngleVelocity == null
             )
             {
                 _pendingYaw = 0f;
@@ -146,15 +134,15 @@ namespace TrackpadCameraControl.Rewrite
             _pendingYaw = 0f;
             _pendingPitch = 0f;
 
-            object vec = _angleVelocityField.GetValue(cam);
+            object vec = GameInternals.Camera.AngleVelocity.GetValue(cam);
             if (vec == null)
             {
                 return;
             }
 
-            Type vectorType = _angleVelocityField.FieldType;
-            float x = GetVectorComponent(vec, 0);
-            float y = GetVectorComponent(vec, 1);
+            Type vectorType = GameInternals.Camera.AngleVelocity.FieldType;
+            float x = GameInternals.Vectors.Get(vec, 0);
+            float y = GameInternals.Vectors.Get(vec, 1);
             if (float.IsNaN(x))
             {
                 x = 0f;
@@ -165,9 +153,9 @@ namespace TrackpadCameraControl.Rewrite
                 y = 0f;
             }
 
-            object next = SetVectorComponent(vec, vectorType, 0, x + yawDelta);
-            next = SetVectorComponent(next, vectorType, 1, y + pitchDelta);
-            _angleVelocityField.SetValue(cam, next);
+            object next = GameInternals.Vectors.With(vec, vectorType, 0, x + yawDelta);
+            next = GameInternals.Vectors.With(next, vectorType, 1, y + pitchDelta);
+            GameInternals.Camera.AngleVelocity.SetValue(cam, next);
         }
 
         public void ClearPendingAngleVelocity()
@@ -190,22 +178,22 @@ namespace TrackpadCameraControl.Rewrite
 
             if (
                 !TryGetController(out object cam)
-                || _angleVelocityField == null
+                || GameInternals.Camera.AngleVelocity == null
                 || (!yaw && !pitch)
             )
             {
                 return;
             }
 
-            object vec = _angleVelocityField.GetValue(cam);
+            object vec = GameInternals.Camera.AngleVelocity.GetValue(cam);
             if (vec == null)
             {
                 return;
             }
 
-            Type vectorType = _angleVelocityField.FieldType;
-            float x = GetVectorComponent(vec, 0);
-            float y = GetVectorComponent(vec, 1);
+            Type vectorType = GameInternals.Camera.AngleVelocity.FieldType;
+            float x = GameInternals.Vectors.Get(vec, 0);
+            float y = GameInternals.Vectors.Get(vec, 1);
             if (float.IsNaN(x))
             {
                 x = 0f;
@@ -226,119 +214,79 @@ namespace TrackpadCameraControl.Rewrite
                 y = 0f;
             }
 
-            object next = SetVectorComponent(vec, vectorType, 0, x);
-            next = SetVectorComponent(next, vectorType, 1, y);
-            _angleVelocityField.SetValue(cam, next);
+            object next = GameInternals.Vectors.With(vec, vectorType, 0, x);
+            next = GameInternals.Vectors.With(next, vectorType, 1, y);
+            GameInternals.Camera.AngleVelocity.SetValue(cam, next);
         }
 
         private float GetPositionComponent(int index)
         {
-            if (!TryGetController(out object cam) || _targetPositionField == null)
+            if (!TryGetController(out object cam) || GameInternals.Camera.TargetPosition == null)
             {
                 return float.NaN;
             }
 
-            return GetVectorComponent(_targetPositionField.GetValue(cam), index);
+            return GameInternals.Vectors.Get(
+                GameInternals.Camera.TargetPosition.GetValue(cam),
+                index
+            );
         }
 
         private void SetPositionComponent(int index, float value)
         {
-            if (!TryGetController(out object cam) || _targetPositionField == null)
+            if (!TryGetController(out object cam) || GameInternals.Camera.TargetPosition == null)
             {
                 return;
             }
 
-            object vec = _targetPositionField.GetValue(cam);
-            vec = SetVectorComponent(vec, _targetPositionField.FieldType, index, value);
-            _targetPositionField.SetValue(cam, vec);
-            if (_currentPositionField != null)
+            object vec = GameInternals.Camera.TargetPosition.GetValue(cam);
+            vec = GameInternals.Vectors.With(
+                vec,
+                GameInternals.Camera.TargetPosition.FieldType,
+                index,
+                value
+            );
+            GameInternals.Camera.TargetPosition.SetValue(cam, vec);
+            if (GameInternals.Camera.CurrentPosition != null)
             {
-                _currentPositionField.SetValue(cam, vec);
+                GameInternals.Camera.CurrentPosition.SetValue(cam, vec);
             }
         }
 
         private float GetAngleComponent(int index)
         {
-            if (!TryGetController(out object cam) || _targetAngleField == null)
+            if (!TryGetController(out object cam) || GameInternals.Camera.TargetAngle == null)
             {
                 return float.NaN;
             }
 
-            return GetVectorComponent(_targetAngleField.GetValue(cam), index);
+            return GameInternals.Vectors.Get(GameInternals.Camera.TargetAngle.GetValue(cam), index);
         }
 
         private void SetAngleComponent(int index, float value)
         {
-            if (!TryGetController(out object cam) || _targetAngleField == null)
+            if (!TryGetController(out object cam) || GameInternals.Camera.TargetAngle == null)
             {
                 return;
             }
 
-            Type vectorType = _targetAngleField.FieldType;
-            object target = _targetAngleField.GetValue(cam);
-            target = SetVectorComponent(target, vectorType, index, value);
-            _targetAngleField.SetValue(cam, target);
+            Type vectorType = GameInternals.Camera.TargetAngle.FieldType;
+            object target = GameInternals.Camera.TargetAngle.GetValue(cam);
+            target = GameInternals.Vectors.With(target, vectorType, index, value);
+            GameInternals.Camera.TargetAngle.SetValue(cam, target);
 
-            if (_currentAngleField != null)
+            if (GameInternals.Camera.CurrentAngle != null)
             {
-                object current = _currentAngleField.GetValue(cam);
-                current = SetVectorComponent(current, vectorType, index, value);
-                _currentAngleField.SetValue(cam, current);
+                object current = GameInternals.Camera.CurrentAngle.GetValue(cam);
+                current = GameInternals.Vectors.With(current, vectorType, index, value);
+                GameInternals.Camera.CurrentAngle.SetValue(cam, current);
             }
-        }
-
-        private static float GetVectorComponent(object vector, int index)
-        {
-            if (vector == null)
-            {
-                return float.NaN;
-            }
-
-            string name =
-                index == 0 ? "x"
-                : index == 1 ? "y"
-                : "z";
-            FieldInfo f = vector.GetType().GetField(name);
-            if (f == null)
-            {
-                return float.NaN;
-            }
-
-            return (float)f.GetValue(vector);
-        }
-
-        private static object SetVectorComponent(
-            object vector,
-            Type vectorType,
-            int index,
-            float value
-        )
-        {
-            if (vector == null)
-            {
-                vector = Activator.CreateInstance(vectorType);
-            }
-
-            string name =
-                index == 0 ? "x"
-                : index == 1 ? "y"
-                : "z";
-            FieldInfo f = vectorType.GetField(name);
-            if (f == null)
-            {
-                return vector;
-            }
-
-            object boxed = vector;
-            f.SetValue(boxed, value);
-            return boxed;
         }
 
         private bool TryGetController(out object cam)
         {
             cam = null;
-            EnsureCameraFields();
-            if (!_available)
+            if (GameInternals.Camera.TargetSize == null)
             {
                 return false;
             }
@@ -372,39 +320,6 @@ namespace TrackpadCameraControl.Rewrite
 
             _cachedController = cam;
             return true;
-        }
-
-        private static void EnsureCameraFields()
-        {
-            if (_resolved)
-            {
-                return;
-            }
-
-            _resolved = true;
-            try
-            {
-#if HAS_CITIES
-                _camType = typeof(CameraController);
-                BindingFlags bf =
-                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-                _targetSizeField = _camType.GetField("m_targetSize", bf);
-                _currentSizeField = _camType.GetField("m_currentSize", bf);
-                _targetPositionField = _camType.GetField("m_targetPosition", bf);
-                _currentPositionField = _camType.GetField("m_currentPosition", bf);
-                _targetAngleField = _camType.GetField("m_targetAngle", bf);
-                _currentAngleField = _camType.GetField("m_currentAngle", bf);
-                _angleVelocityField = _camType.GetField("m_angleVelocity", bf);
-                _available = _targetSizeField != null;
-#else
-                _available = false;
-#endif
-            }
-            catch (Exception ex)
-            {
-                ModLog.WarnOnce("CitiesCameraAdapter.EnsureCameraFields", ex);
-                _available = false;
-            }
         }
     }
 }
