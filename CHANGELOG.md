@@ -1,5 +1,16 @@
 # csl-trackpad-camera-control
 
+## 1.1.0
+
+### Minor Changes
+
+- efbb144: When two copies of the mod are switched on (the Workshop copy and a local one, say), the game now asks which to keep, so gestures are no longer counted twice. Fixed: Options key labels now refresh after "Reset key mapping" and after clearing a binding.
+
+### Patch Changes
+
+- 5feb2c7: Errors the mod recovers from are now written to the game's log once each, so a problem report can show what went wrong.
+- a1d2200: Trackpad gestures over a window you have not pressed on now move the camera instead of being given to that window. Press on a window to select it and two-finger scrolls it as before; press on the city to let go.
+
 ## 1.0.2
 
 ### Patch Changes
