@@ -1,45 +1,40 @@
 # Feel presets
 
-A [feel preset](../glossary/feel-preset.md) stores how the camera _feels_: Sensitivity values. It does **not** change [gesture style](../glossary/gesture-style.md) — ship play stays Maps+ (AppKit), including Option (`⌥`)+two-finger for [orbit](../glossary/orbit.md).
+A feel preset is a saved set of Sensitivity values. Picking one changes how fast the camera moves for every gesture at once. It does not change which gesture does what.
 
-Use the feel-preset **dropdown** in Options → Trackpad Camera Control or the in-game Debug panel.
+Pick a preset from the list in **Options → Trackpad Camera Control**, or from the debug panel. It is used as soon as you pick it.
 
-## Built-in profiles
+## Built-in presets
 
-| Profile     | What it does                                                        |
-| ----------- | ------------------------------------------------------------------- |
-| **Default** | Factory / playtest feel (same values **Reset to factory** restores) |
-| **Slow**    | Default’s Sensitivity values × **0.75**, rounded to three decimals  |
-| **Fast**    | Default’s Sensitivity values × **1.25**, rounded to three decimals  |
+| Preset      | What it does                                       |
+| ----------- | -------------------------------------------------- |
+| **Slow**    | Every Sensitivity at three quarters of the default |
+| **Default** | The Sensitivity the mod ships with                 |
+| **Fast**    | Every Sensitivity at one and a quarter times it    |
 
-Built-ins (**Slow**, **Default**, **Fast**) are **immutable** — the mod never overwrites them. Slow and Fast only scale Sensitivity.
+You cannot change or delete the built-in presets.
 
-### Default (factory) numbers
+## Making your own
 
-| Setting                       | Value                        |
-| ----------------------------- | ---------------------------- |
-| Pan Sensitivity X / Y         | 0.005 / 0.005                |
-| Zoom Sensitivity              | 1.00                         |
-| Yaw (rotate) Sensitivity      | 2.00                         |
-| Orbit yaw / pitch Sensitivity | 1.00 / 1.00                  |
-| Gesture style                 | Maps+ (`⌥`+two-finger orbit) |
-| Capture                       | AppKit                       |
-| Orbit pitch                   | vanilla **0** / **90**       |
+1. Pick the preset closest to what you want.
+2. Move any Sensitivity slider. The list now shows **New Preset**, and your changes are saved there as you make them.
+3. Choose **Save as…**, type a name and confirm.
 
-**Sensitivity** sliders use a **[0, 1]** UI track mapped piecewise to about **0.1×–2×** factory (mid = Default).
+Your presets are kept when you quit the game.
 
-## Dropdown, New Preset, Save as…, and Delete
+Things to know:
 
-Selecting an entry in the dropdown **loads** that profile immediately.
+- **Save as…** can only be used while the list shows **New Preset**.
+- You cannot save under the names Slow, Default or Fast.
+- Saving under the name of a preset you already made replaces it without asking.
+- If you cancel the name box, your changes stay in **New Preset**.
 
-If you edit while a built-in (or any named preset) is active, the active identity becomes **New Preset** and the change **autosaves** there (Options and Debug dropdowns update live). **Save as…** becomes **enabled** when you are on New Preset. Click it to open a name dialog prefilled with the next free **New Preset 1**, **New Preset 2**, … (or the current named preset if you dirty a named profile). You cannot save as Slow / Default / Fast; saving over another named preset replaces it without a confirm. Cancel leaves New Preset unsaved as a named profile. Named profiles persist with your other mod settings across quit.
+## Deleting a preset
 
-**Delete** is **enabled** only when the active feel is a **named user preset** you saved — not Slow / Default / Fast, and not New Preset. Click it to remove that named profile immediately (no confirm). The active feel switches to **Default**. Disabled Save as… / Delete labels show **grey** text.
+Pick a preset you saved and choose **Delete**. It is removed at once, without asking, and the list goes back to **Default**.
 
-## Reset to factory
+**Delete** cannot be used on the built-in presets or on **New Preset**. A button you cannot use has grey text.
 
-Restores the Default profile above and saves it. Does not switch gesture style away from Maps+.
+## Reset
 
-## Not a feel preset
-
-Which fingers trigger orbit is [gesture style](../glossary/gesture-style.md), not a feel preset. Ship DLL: Maps+ only.
+**Reset** puts every Sensitivity back to the default.

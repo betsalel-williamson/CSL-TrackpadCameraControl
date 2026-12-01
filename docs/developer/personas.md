@@ -8,18 +8,18 @@ Cities: Skylines I player on a **laptop trackpad** (often macOS) who wants Maps+
 
 **Needs:** clear install path, Maps+ chords that match muscle memory, Sensitivity and Slow / Default / Fast that feel hot.
 
-**Guide home:** [install and first run](./install-and-first-run.md), [feel presets](./feel-presets.md), [options and hot tuning](./options-and-hot-tuning.md).
+**Guide home:** `docs/client/install-and-first-run.md`, `docs/client/feel-presets.md`, `docs/client/options.md`.
 
 ## Beta tester — early adopter
 
 Willing to install from the **Steam Workshop**, a **GitHub Release**, or a local contributor build. Comfortable with Content Manager, Cities Harmony, and reporting capture bugs.
 
-**Guide home:** [Install and first run](./install-and-first-run.md). Contributors: `./scripts/install-mod-local.sh`.
+**Guide home:** `docs/client/install-and-first-run.md`. Contributors: `./scripts/install-mod-local.sh`.
 
 ## Future — CAD-style camera user
 
 Prefers **three-finger orbit**. Not a ship audience while `EnableCadGestureStyle` is off — Maps+ Option (`⌥`)+two-finger orbit remains the only player path.
 
-## Out of scope for this guide
+## Not player personas
 
-Contributors implementing Capture / Policy / Apply or packaging — use the developer guide. Maintainers announcing releases — use the developer community / marketing guidance.
+Contributors implementing Capture / Policy / Apply or packaging, and maintainers announcing releases, are served by this developer guide, not by the player guide.
