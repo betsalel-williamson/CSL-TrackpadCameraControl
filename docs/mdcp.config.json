@@ -53,6 +53,7 @@
       ".changeset/**",
       "infra/**",
       ".superpowers/**",
+      "AGENTS.md",
       "CHANGELOG.md",
       "CONTRIBUTING.md",
       "README.md",

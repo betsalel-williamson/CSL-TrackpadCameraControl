@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# CI validate: choose and run docs / csharp / native gates.
-# PRs: only gates for paths changed vs base (GITHUB_BASE_REF or origin/main).
-# FORCE_FULL=1 (or GITHUB_REF=refs/heads/main): all gates — for local/manual runs.
+# Validate: choose and run docs / csharp / native gates. `npm run validate` runs this,
+# locally and in the CI "Validate" job, so both give the same result.
+# Only gates for paths changed vs base (GITHUB_BASE_REF or origin/main) run.
+# FORCE_FULL=1 (`npm run validate:full`) or GITHUB_REF=refs/heads/main: all gates.
+# Outside CI, a checkout with no changes vs base also runs all gates.
 #
 # Safe: never evals git-derived strings. Writes only allowlisted KEY=value to GITHUB_OUTPUT.
 set -euo pipefail
@@ -30,6 +32,17 @@ path_is() {
     esac
   done
   return 1
+}
+
+# Paths changed since the merge base. Outside CI this includes uncommitted and
+# untracked files, so the command checks what is on disk, not only what is committed.
+changed_paths() {
+  if [[ -n "${CI:-}" ]]; then
+    git diff --name-only "$1" HEAD
+  else
+    git diff --name-only "$1"
+    git ls-files --others --exclude-standard
+  fi
 }
 
 select_scopes() {
@@ -66,6 +79,7 @@ select_scopes() {
       "scripts/hooks-*" \
       "scripts/ci-validate.sh" \
       "scripts/ensure-tool-path.sh" \
+      "scripts/test-coverage.sh" \
       "commitlint.config.mjs" \
       "package.json" \
       "package-lock.json" \
@@ -75,7 +89,7 @@ select_scopes() {
     fi
     if path_is "$path" \
       "docs/*" \
-      "README.md" \
+      "*.md" \
       "docs/mdcp.config.json" \
       ".prettierrc.json" \
       ".prettierignore" \
@@ -92,7 +106,10 @@ select_scopes() {
       ".csharpierignore" \
       ".config/dotnet-tools.json" \
       "TrackpadCameraControl.sln" \
-      "scripts/lint-staged-csharpier.sh"; then
+      "scripts/lint-staged-csharpier.sh" \
+      "scripts/sa-rewrite.sh" \
+      "scripts/semgrep/*" \
+      "scripts/*.py"; then
       CSHARP=1
     fi
     if path_is "$path" \
@@ -103,7 +120,7 @@ select_scopes() {
       NATIVE=1
     fi
   done <<EOF
-$(git diff --name-only "$merge_base" HEAD)
+$(changed_paths "$merge_base")
 EOF
 }
 
@@ -118,6 +135,12 @@ if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
 fi
 
 printf '==> validate scopes docs=%s csharp=%s native=%s\n' "$DOCS" "$CSHARP" "$NATIVE"
+
+if [[ "$DOCS" -eq 0 && "$CSHARP" -eq 0 && "$NATIVE" -eq 0 && -z "${CI:-}" ]]; then
+  # Local run with nothing changed vs base (a clean checkout): check everything.
+  echo "==> no changes vs base; running all gates"
+  mark_all
+fi
 
 if [[ "$DOCS" -eq 0 && "$CSHARP" -eq 0 && "$NATIVE" -eq 0 ]]; then
   # Fail closed on PRs / feature branches so required status checks cannot go green with no gates.
@@ -139,6 +162,8 @@ if [[ "$CSHARP" -eq 1 ]]; then
   # blind spots and over-tested surfaces, not for forcing more tests.
   mkdir -p TestResults
   bash scripts/test-coverage.sh
+  echo "==> static analysis"
+  npm run sa:rewrite
 fi
 
 if [[ "$NATIVE" -eq 1 ]]; then

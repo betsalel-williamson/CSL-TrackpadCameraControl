@@ -77,4 +77,4 @@ jobs:
       - name: Run scoped validate
         env:
           GITHUB_BASE_REF: ${{ github.base_ref }}
-        run: bash scripts/ci-validate.sh
+        run: npm run validate
