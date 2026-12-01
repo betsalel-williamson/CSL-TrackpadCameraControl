@@ -1,5 +1,5 @@
 using System;
-using System.IO;
+using System.Runtime.CompilerServices;
 using TrackpadCameraControl.Gestures;
 
 namespace TrackpadCameraControl.Rewrite
@@ -231,84 +231,60 @@ namespace TrackpadCameraControl.Rewrite
         /// </summary>
         public static bool IsAppKitAvailable()
         {
-            try
-            {
-                PlatformID platform = Environment.OSVersion.Platform;
-                if (platform == PlatformID.MacOSX)
-                {
-                    return true;
-                }
-
-                // Mono on macOS reports Unix; framework directory exists even when the binary
-                // path does not resolve on disk.
-                if (
-                    platform == PlatformID.Unix
-                    && Directory.Exists("/System/Library/Frameworks/AppKit.framework")
-                )
-                {
-                    return true;
-                }
-            }
-            catch (Exception ex)
-            {
-                ModLog.WarnOnce("GesturePipeline.IsAppKitAvailable", ex);
-            }
-
-            return false;
-        }
-
-        /// <summary>True on Windows, where Direct Manipulation reports touchpad pan and pinch.</summary>
-        public static bool IsWindows()
-        {
-            try
-            {
-                PlatformID platform = Environment.OSVersion.Platform;
-                return platform == PlatformID.Win32NT;
-            }
-            catch (Exception ex)
-            {
-                ModLog.WarnOnce("GesturePipeline.IsWindows", ex);
-                return false;
-            }
+            return HostPlatform.IsMac;
         }
 
         /// <summary>Whether this platform has a capture source at all.</summary>
         public static bool IsCaptureSupported()
         {
-            return IsAppKitAvailable() || IsWindows();
+            return HostPlatform.IsMac || HostPlatform.IsWindows;
         }
 
         /// <summary>The capture source's name for the log.</summary>
         internal static string CaptureName()
         {
-            if (IsAppKitAvailable())
+            if (HostPlatform.IsMac)
             {
                 return "AppKit";
             }
 
-            return IsWindows() ? "DirectManipulation" : "noop";
+            return HostPlatform.IsWindows ? "DirectManipulation" : "noop";
         }
 
         internal static IGestureSource CreateDefaultCaptureSource()
         {
-            if (IsWindows())
+            if (HostPlatform.IsWindows)
             {
-                var windows = new WindowsGestureSource();
-                windows.ShouldCapture = InputGates.ShouldCaptureGestures;
-                windows.PreciseScrollChanged = precise =>
-                {
-                    VanillaCameraSuppress.PreciseTrackpadScroll = precise;
-                };
-                windows.Log = line => ModLog.Info("capture: " + line);
-                windows.Verbose = BuildIdentity.IsDevBuild;
-                return windows;
+                return CreateWindowsCaptureSource();
             }
 
-            if (!IsAppKitAvailable())
+            if (HostPlatform.IsMac)
             {
-                return new NoopGestureSource();
+                return CreateAppleCaptureSource();
             }
 
+            return new NoopGestureSource();
+        }
+
+        // One method per platform, never inlined: a platform's source type is first touched
+        // when its own method runs, so the game on one system never loads the other's.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static IGestureSource CreateWindowsCaptureSource()
+        {
+            var windows = new WindowsGestureSource();
+            windows.ShouldCapture = InputGates.ShouldCaptureGestures;
+            windows.PreciseScrollChanged = precise =>
+            {
+                VanillaCameraSuppress.PreciseTrackpadScroll = precise;
+            };
+            windows.Log = line => ModLog.Info("capture: " + line);
+            windows.Verbose = BuildIdentity.IsDevBuild;
+            return windows;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static IGestureSource CreateAppleCaptureSource()
+        {
             var apple = new AppleGestureSource();
             apple.ShouldCapture = InputGates.ShouldCaptureGestures;
             apple.PreciseScrollChanged = precise =>

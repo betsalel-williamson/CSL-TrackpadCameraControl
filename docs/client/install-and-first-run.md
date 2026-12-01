@@ -5,7 +5,7 @@
 - Cities: Skylines (the first game) on a Mac with a trackpad, or on Windows 10 or later with a Precision Touchpad.
 - The **Harmony** mod, subscribed and enabled. Without it, a two-finger drag also zooms the camera.
 
-On Windows, Alt takes the place of Option (`⌥`). On Linux the mod appears in Content Manager, but the gestures do nothing.
+On Windows, Alt takes the place of Option (`⌥`). On Linux the gestures do nothing yet: the mod says so when the game starts and offers to switch itself off. If you can help add Linux touchpad support, the project would like to hear from you at `github.com/betsalel-williamson/CSL-TrackpadCameraControl`.
 
 ## Install
 
@@ -48,7 +48,7 @@ The mod only takes over two-finger trackpad scrolling. Everything else stays as 
 
 If you run the Windows version of the game on a Mac through Parallels, the Mac's own trackpad does not work with this mod. Parallels passes it to Windows as a mouse, so Windows never sees a touchpad and the gestures arrive as plain wheel scrolling. No setting we have found changes this.
 
-A separate Apple Magic Trackpad connected by cable and handed to the virtual machine does work, once Windows has a Precision Touchpad driver for it. On a Mac the simpler choice is the Mac version of the game.
+A separate Apple Magic Trackpad connected by cable and handed to the virtual machine does work, once Windows has a Precision Touchpad driver for it.
 
 ## If a two-finger drag also zooms
 

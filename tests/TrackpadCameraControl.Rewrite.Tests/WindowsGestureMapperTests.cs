@@ -94,7 +94,7 @@ namespace TrackpadCameraControl.Rewrite.Tests
             }
 
             Assert.InRange(updates, 3, 10);
-            Assert.True(moved.centroidDeltaX >= WindowsGestureMapper.PanStartPixels);
+            Assert.True(moved.centroidDeltaX >= PanRestFilter.StartPixels);
         }
 
         [Fact]

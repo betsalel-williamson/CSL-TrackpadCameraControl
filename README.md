@@ -12,9 +12,9 @@
 
 CS1 camera orbit expects a middle mouse button. Trackpad players have asked for map-app-style gestures for years; no Workshop mod ships true multitouch camera control. Vanilla workarounds (Rotate Camera Modifier + OS middle-click tools) are partial. This project fills that gap.
 
-## Getting started (macOS)
+## Getting started
 
-v1 targets **macOS**. Windows with a Precision Touchpad is in preview (see [platform backends](docs/features/platform-backends.md)); Linux is unsupported.
+Works on **macOS**, and from 1.1 on **Windows 10 or later** with a Precision Touchpad (details in [platform backends](docs/features/platform-backends.md)). Linux is not supported yet: there the mod offers to switch itself off. If you can help add Linux touchpad support, please [get in touch](https://github.com/betsalel-williamson/CSL-TrackpadCameraControl/issues).
 
 1. Subscribe to [Cities Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2040656402) and enable it.
 2. Subscribe to [Trackpad Camera Control](https://steamcommunity.com/sharedfiles/filedetails/?id=3796575080) and enable it in Content Manager (or [local install](docs/developer/local-mvp-install.md) for contributors).

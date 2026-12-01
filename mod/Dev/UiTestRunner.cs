@@ -357,6 +357,9 @@ namespace TrackpadCameraControl.Rewrite
                     }
 
                     break;
+                case "rehearse-unsupported-platform":
+                    UnsupportedPlatformAlert.Rehearse();
+                    break;
                 case "expect-enabled-copies":
                 {
                     int copies = DuplicateCopyAlert.EnabledCopies();

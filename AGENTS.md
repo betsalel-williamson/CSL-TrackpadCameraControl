@@ -1,6 +1,6 @@
 # Agent guide
 
-Trackpad Camera Control is a Cities: Skylines 1 mod (C#, net35, Harmony) that turns macOS trackpad gestures into camera moves. This file holds what an agent needs before changing the repo. Longer explanations live in `docs/developer/`.
+Trackpad Camera Control is a Cities: Skylines 1 mod (C#, net35, Harmony) that turns trackpad gestures into camera moves, on macOS and Windows. This file holds what an agent needs before changing the repo. Longer explanations live in `docs/developer/`.
 
 ## Two trees, one ships
 
@@ -26,7 +26,9 @@ Trackpad Camera Control is a Cities: Skylines 1 mod (C#, net35, Harmony) that tu
 - **Private game members** (reflection, `AccessTools`) are looked up in `mod/Apply/GameInternals.cs` and nowhere else.
 - **Harmony patches** go through `Patcher.TryPatch`, one at a time, with the patch method in the `Patches` class.
 - **Swallowed exceptions** are reported with `ModLog.WarnOnce("File.Method", ex)`. No bare `catch`.
-- **AppKit and multitouch P/Invoke** belong in the gesture library, not in `mod/` or the core library.
+- **Native calls (P/Invoke)** belong in the gesture library, under `Apple/` or `Windows/`, and nowhere else. Mappers (`*GestureMapper.cs`) and `Conditioning/` are plain code with no native calls; `Conditioning/` names no platform.
+- **One DLL ships to every system.** Only `GesturePipeline` creates a platform's gesture source, each in its own method, and only `HostPlatform` asks which system this is. Code for one system must never run, or be needed to load, on another.
+- **Windows capture cannot be unit-tested on a Mac.** After changing anything under `Windows/`, run it in the Windows game (`./scripts/install-mod-vm.sh`, `scripts/game-ui-test.sh --vm`) and try the gestures by hand; the in-game scenarios inject gestures and do not reach the native code.
 - **CI does not build `mod/`**, because that needs the game. After changing it, build it locally and run the in-game scenarios.
 
 ## Validate

@@ -3,10 +3,10 @@ using System;
 namespace TrackpadCameraControl.Gestures
 {
     /// <summary>
-    /// Windows' reports of a touchpad gesture → GestureFrame. Direct Manipulation recognises
-    /// the pan or pinch (viewport status + content transform) and Windows' manipulation
-    /// recogniser the twist; this turns successive values into deltas and lets one of pinch
-    /// and twist own the gesture, as AppKit does before it sends its events. No camera ops.
+    /// Mapping (Windows). What Windows reports of a touchpad gesture → GestureFrame: Direct
+    /// Manipulation's viewport status and content transform for pan and pinch, and the
+    /// manipulation recogniser's rotation for twist. Successive values become deltas; the
+    /// conditioning classes decide what is passed on and when. No camera ops, no native calls.
     /// </summary>
     public sealed class WindowsGestureMapper
     {
@@ -18,46 +18,6 @@ namespace TrackpadCameraControl.Gestures
         /// <summary>Direct Manipulation takes two-finger touchpad gestures.</summary>
         public const int ActiveFingerCount = 2;
 
-        /// <summary>
-        /// Fingers turn a little during any pinch. A twist owns the gesture once the rotation
-        /// has added up to this much (radians) and outweighs the pinch so far.
-        /// </summary>
-        public const float RotationStartRadians = 0.14f;
-
-        /// <summary>
-        /// A pinch owns the gesture once the fingers have moved apart or together by this
-        /// fraction of their spread and that outweighs any rotation so far.
-        /// </summary>
-        public const float PinchStartTravel = 0.03f;
-
-        /// <summary>
-        /// Resting fingers wobble by a fraction of a pixel, and one pixel of pan is a visible
-        /// step of the camera. From rest, pan starts only once the fingers have clearly moved
-        /// this far (pixels); the wobble never adds up to it.
-        /// </summary>
-        public const float PanStartPixels = 2f;
-
-        /// <summary>
-        /// Fingers shift a pixel or two as they lift. A pan that starts from rest with less
-        /// than this (pixels) is held until the fingers keep moving, and dropped if they lift
-        /// instead. Only while <see cref="Smoothing"/> is on, which is what holds it.
-        /// </summary>
-        public const float SureStartPixels = 6f;
-
-        // Updates of continued movement that confirm a small start.
-        private const int ConfirmUpdates = 2;
-
-        // Movement short of a start fades, so wobble cannot creep up to it over time.
-        private const float PendingKeep = 0.93f;
-
-        // Pan goes back to rest after this many updates in a row smaller than RestPixels.
-        private const int RestUpdates = 6;
-        private const float RestPixels = 0.5f;
-
-        // Left-over movement smaller than this is released in one go.
-        private const float BacklogFloorPixels = 0.25f;
-        private const float BacklogFloorPinch = 0.0005f;
-
         private const float ScaleEpsilon = 0.00001f;
 
         private enum Owner
@@ -68,6 +28,8 @@ namespace TrackpadCameraControl.Gestures
             Twist,
         }
 
+        private readonly PanRestFilter _rest = new PanRestFilter();
+        private readonly FrameShareSmoother _smoother = new FrameShareSmoother();
         private bool _active;
         private bool _inertia;
         private bool _emitted;
@@ -75,24 +37,19 @@ namespace TrackpadCameraControl.Gestures
         private float _scale = 1f;
         private float _x;
         private float _y;
-        private float _pendingX;
-        private float _pendingY;
-        private bool _panMoving;
-        private bool _unconfirmed;
-        private int _updatesSinceStart;
-        private int _quietUpdates;
-        private float _backlogX;
-        private float _backlogY;
-        private float _backlogPinch;
         private float _rotationTotal;
 
         /// <summary>
         /// Windows hands over a gesture's movement in a few large steps a second. With a value
         /// between 0 and 1, pan and pinch are not passed on as they arrive: each
-        /// <see cref="OnTick"/> releases this fraction of what is still owed, so the camera
+        /// <see cref="OnTick"/> releases this share of what is still owed, so the camera
         /// glides through a step instead of jumping. 0 (the default) passes them straight on.
         /// </summary>
-        public float Smoothing { get; set; }
+        public float Smoothing
+        {
+            get { return _smoother.Share; }
+            set { _smoother.Share = value; }
+        }
 
         /// <summary>True from the fingers starting a manipulation until it (and any inertia) ends.</summary>
         public bool IsActive
@@ -109,81 +66,9 @@ namespace TrackpadCameraControl.Gestures
             _scale = 1f;
             _x = 0f;
             _y = 0f;
-            _pendingX = 0f;
-            _pendingY = 0f;
-            _panMoving = false;
-            _unconfirmed = false;
-            _updatesSinceStart = 0;
-            _quietUpdates = 0;
-            _backlogX = 0f;
-            _backlogY = 0f;
-            _backlogPinch = 0f;
             _rotationTotal = 0f;
-        }
-
-        private bool Smoothed
-        {
-            get { return Smoothing > 0f && Smoothing < 1f; }
-        }
-
-        /// <summary>
-        /// Once per rendered frame while smoothing: releases part of the pan or pinch still owed.
-        /// </summary>
-        public bool OnTick(uint modifiers, out GestureFrame frame)
-        {
-            frame = default(GestureFrame);
-            if (!Smoothed || !_active)
-            {
-                return false;
-            }
-
-            return Release(Smoothing, modifiers, out frame);
-        }
-
-        /// <summary>Releases everything still owed, before the gesture ends.</summary>
-        public bool Flush(uint modifiers, out GestureFrame frame)
-        {
-            frame = default(GestureFrame);
-            if (_unconfirmed)
-            {
-                // The fingers lifted straight after a small start from rest: a lift, not a pan.
-                _unconfirmed = false;
-                _backlogX = 0f;
-                _backlogY = 0f;
-                return false;
-            }
-
-            return _active && Release(1f, modifiers, out frame);
-        }
-
-        private bool Release(float share, uint modifiers, out GestureFrame frame)
-        {
-            frame = default(GestureFrame);
-            if (_backlogPinch != 0f)
-            {
-                float pinch =
-                    Math.Abs(_backlogPinch) <= BacklogFloorPinch
-                        ? _backlogPinch
-                        : _backlogPinch * share;
-                _backlogPinch -= pinch;
-                frame = Frame(NextPhase(), ActiveFingerCount, 0f, 0f, pinch, 0f, modifiers);
-                return true;
-            }
-
-            if (_unconfirmed || (_backlogX == 0f && _backlogY == 0f))
-            {
-                return false;
-            }
-
-            bool small =
-                _backlogX * _backlogX + _backlogY * _backlogY
-                <= BacklogFloorPixels * BacklogFloorPixels;
-            float dx = small ? _backlogX : _backlogX * share;
-            float dy = small ? _backlogY : _backlogY * share;
-            _backlogX -= dx;
-            _backlogY -= dy;
-            frame = Frame(NextPhase(), ActiveFingerCount, dx, dy, 0f, 0f, modifiers);
-            return true;
+            _rest.Reset();
+            _smoother.Reset();
         }
 
         /// <summary>The viewport changed status. Returns true when a frame should be queued.</summary>
@@ -266,10 +151,7 @@ namespace TrackpadCameraControl.Gestures
 
             if (_owner != Owner.Pinch && scaled)
             {
-                // Windows has stopped calling this a pan. It is a pinch once that is clear and
-                // the fingers have not turned further than they have spread.
-                float travel = PinchTravel();
-                if (travel < PinchStartTravel || travel < Math.Abs(_rotationTotal))
+                if (!PinchTwistRule.PinchTakes(scale, _rotationTotal))
                 {
                     return false;
                 }
@@ -290,11 +172,10 @@ namespace TrackpadCameraControl.Gestures
                 // taken as a logarithm so that pinching in and out by the same finger travel
                 // zooms by the same amount.
                 float pinch = (float)Math.Log(scale / lastScale);
-                if (Smoothed)
+                if (_smoother.Enabled)
                 {
-                    _backlogX = 0f;
-                    _backlogY = 0f;
-                    _backlogPinch += pinch;
+                    _smoother.DropPan();
+                    _smoother.AddPinch(pinch);
                     return false;
                 }
 
@@ -302,69 +183,54 @@ namespace TrackpadCameraControl.Gestures
                 return true;
             }
 
-            if (!_panMoving)
+            bool wentToRest;
+            bool passed = _rest.Accept(ref dx, ref dy, _inertia, _smoother.Enabled, out wentToRest);
+            if (wentToRest)
             {
-                _pendingX = _pendingX * PendingKeep + dx;
-                _pendingY = _pendingY * PendingKeep + dy;
-                if (_pendingX * _pendingX + _pendingY * _pendingY < PanStartPixels * PanStartPixels)
-                {
-                    return false;
-                }
-
-                _panMoving = true;
-                _quietUpdates = 0;
-                _updatesSinceStart = 0;
-                _unconfirmed =
-                    Smoothed
-                    && _pendingX * _pendingX + _pendingY * _pendingY
-                        < SureStartPixels * SureStartPixels;
-                dx = _pendingX;
-                dy = _pendingY;
-                _pendingX = 0f;
-                _pendingY = 0f;
-            }
-            else
-            {
-                if (_unconfirmed && ++_updatesSinceStart >= ConfirmUpdates)
-                {
-                    _unconfirmed = false;
-                }
-
-                if (!_inertia)
-                {
-                    // Fingers that have stopped: back to rest, so their wobble is not a pan.
-                    bool quiet = dx * dx + dy * dy < RestPixels * RestPixels;
-                    _quietUpdates = quiet ? _quietUpdates + 1 : 0;
-                    if (_quietUpdates >= RestUpdates)
-                    {
-                        _panMoving = false;
-                        if (_unconfirmed)
-                        {
-                            _unconfirmed = false;
-                            _backlogX = 0f;
-                            _backlogY = 0f;
-                        }
-
-                        return false;
-                    }
-                }
+                _smoother.DropPan();
             }
 
-            if (dx == 0f && dy == 0f)
+            if (!passed)
             {
                 return false;
             }
 
             _owner = Owner.Pan;
-            if (Smoothed)
+            if (_smoother.Enabled)
             {
-                _backlogX += dx;
-                _backlogY += dy;
+                _smoother.AddPan(dx, dy);
                 return false;
             }
 
             frame = Frame(NextPhase(), ActiveFingerCount, dx, dy, 0f, 0f, modifiers);
             return true;
+        }
+
+        /// <summary>
+        /// Once per rendered frame while smoothing: releases part of the pan or pinch still owed.
+        /// </summary>
+        public bool OnTick(uint modifiers, out GestureFrame frame)
+        {
+            frame = default(GestureFrame);
+            if (!_smoother.Enabled || !_active)
+            {
+                return false;
+            }
+
+            return Release(_smoother.Share, _rest.Unsure, modifiers, out frame);
+        }
+
+        /// <summary>Releases everything still owed, before the gesture ends.</summary>
+        public bool Flush(uint modifiers, out GestureFrame frame)
+        {
+            frame = default(GestureFrame);
+            if (_rest.LiftedWhileUnsure())
+            {
+                // The fingers lifted straight after a small start from rest: a lift, not a pan.
+                _smoother.DropPan();
+            }
+
+            return _active && Release(1f, false, modifiers, out frame);
         }
 
         /// <summary>The recogniser saw two fingers start moving.</summary>
@@ -389,8 +255,7 @@ namespace TrackpadCameraControl.Gestures
 
             if (_owner == Owner.None)
             {
-                float turned = Math.Abs(_rotationTotal);
-                if (turned < RotationStartRadians || turned <= PinchTravel())
+                if (!PinchTwistRule.TwistTakes(_scale, _rotationTotal))
                 {
                     return false;
                 }
@@ -422,11 +287,19 @@ namespace TrackpadCameraControl.Gestures
             return true;
         }
 
-        // How far the fingertips have moved apart or together so far, as a fraction of their
-        // spread: the same measure as an angle in radians is of their travel around each other.
-        private float PinchTravel()
+        private bool Release(float share, bool holdPan, uint modifiers, out GestureFrame frame)
         {
-            return _scale > 0f ? (float)Math.Abs(Math.Log(_scale)) : 0f;
+            frame = default(GestureFrame);
+            float dx;
+            float dy;
+            float pinch;
+            if (!_smoother.Release(share, holdPan, out dx, out dy, out pinch))
+            {
+                return false;
+            }
+
+            frame = Frame(NextPhase(), ActiveFingerCount, dx, dy, pinch, 0f, modifiers);
+            return true;
         }
 
         private GesturePhase NextPhase()

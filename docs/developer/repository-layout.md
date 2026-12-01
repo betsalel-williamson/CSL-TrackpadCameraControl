@@ -19,7 +19,7 @@ There is no separate `rewrite/` tree — that work was promoted to the paths abo
 
 | Project                              | Holds                                                                     | Needs the game |
 | ------------------------------------ | ------------------------------------------------------------------------- | -------------- |
-| `src/TrackpadCameraControl.Gestures` | Frame contract, AppKit capture, inject seam                               | No             |
+| `src/TrackpadCameraControl.Gestures` | Frame contract; AppKit and Windows capture; conditioning; inject seam     | No             |
 | `src/TrackpadCameraControl.Core`     | Policy, feel and settings, camera math, logging, the Options/Debug models | No             |
 | `mod/`                               | Camera and UI adapters, Options and Debug windows, Harmony patches        | Yes            |
 

@@ -164,12 +164,10 @@ namespace TrackpadCameraControl.Rewrite
 
         private static void AppendInputDevices(StringBuilder sb)
         {
-            if (Environment.OSVersion.Platform == PlatformID.Win32NT)
+            if (HostPlatform.IsWindows)
             {
                 // Windows recognises the gestures; the mod never sees the devices themselves.
-                sb.AppendLine(
-                    "Trackpad capture: Windows Direct Manipulation (two-finger pan, pinch)"
-                );
+                sb.AppendLine("Trackpad capture: Windows touchpad gestures (pan, pinch, twist)");
                 return;
             }
 

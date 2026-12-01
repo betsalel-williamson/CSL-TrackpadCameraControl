@@ -11,7 +11,7 @@ Keep product language and Options **platform-neutral**. Isolate OS capture behin
 | Features, client Outcomes, settings schema | No required OS brand in the capability story   |
 | v1 shipping backend                        | **macOS AppKit** — only validated Capture path |
 | Windows                                    | **Direct Manipulation** + recogniser — preview |
-| Linux                                      | Stub; not supported                            |
+| Linux                                      | None yet; the mod offers to switch itself off  |
 | Contacts / IPC / socket bridge             | **Removed** from v1 — not in the ship tree     |
 
 ## Backend contract
@@ -53,10 +53,26 @@ A backend in the gesture library must:
 - **Workaround used for development:** a Magic Trackpad on a cable, assigned to the VM as a USB device, with a Precision Touchpad driver installed in Windows (the trackpad's inbox driver exposes it as a mouse only). The VM's mouse must be in "optimise for games" mode or Parallels' pointer sync fights the trackpad's cursor.
 - Not addressed: a wheel-message fallback for this case would give pan and zoom only, and cannot tell the trackpad from a real mouse wheel.
 
-## Linux (stub)
+## Linux (none yet)
 
-- Runtime **noop** `IGestureSource` when no capture exists (or Connect fails). Detect Mac via OS / AppKit **framework directory** — do not use `File.Exists` on the AppKit binary (dyld shared cache makes that path a broken symlink). The mod **stays enabled**: Options and Debug open; gestures no-op; vanilla mouse wheel and middle-mouse orbit remain. Do **not** crash Content Manager / city load — never retry AppKit construction in the enable catch.
-- Future: a Linux backend mapped to the same primitives.
+- No capture source: runtime **noop** `IGestureSource`. The mod stays loadable: Options and Debug open; gestures do nothing; vanilla mouse wheel and middle-mouse orbit remain. Do **not** crash Content Manager / city load.
+- **The player is told.** Once the game's UI is up, the game's own Yes / No dialog says trackpad gestures work on macOS and Windows only, asks anyone who can help add Linux touchpad support to get in touch, and offers to switch the mod off. "No" leaves it on and is remembered, so the question is asked once. Wording: `UnsupportedPlatform` in the core library; dialog: `mod/Host/UnsupportedPlatformAlert.cs`.
+- Future: a Linux backend mapped to the same primitives, reusing the conditioning layer.
+
+## Layers in the gesture library
+
+One shipped DLL carries every platform's code, so the layers keep a system from running another's:
+
+| Layer        | Where                                        | What it may do                                                                                    |
+| ------------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Native       | `Apple/`, `Windows/`                         | Call the operating system. The only place with `DllImport`. No decisions about gestures.          |
+| Mapping      | `*GestureMapper.cs`                          | Turn what the system reported into the shared primitives. No native calls.                        |
+| Conditioning | `Conditioning/`                              | Decide what is passed on and when: rest, lift, smoothing, pinch against twist. Knows no platform. |
+| Source       | `AppleGestureSource`, `WindowsGestureSource` | Connect the three and queue frames.                                                               |
+
+- Native calls are bound when first made, not when a type loads, and each platform's source is created in its own method in `GesturePipeline`, so a type written for one system is never touched on another.
+- `HostPlatform` in the core library is the one place that asks which system this is.
+- `npm run sa:rewrite:layer-import` enforces all of this.
 
 ## Acceptance
 
