@@ -25,7 +25,7 @@ export default defineConfig({
             },
             sidebar: [
                 { label: "Welcome", link: "/" },
-                { label: "Getting started", items: ["install-and-first-run"] },
+                { label: "Getting started", items: ["install-and-first-run", "camera-controls"] },
                 { label: "Tuning", items: ["options", "feel-presets"] },
             ],
         }),

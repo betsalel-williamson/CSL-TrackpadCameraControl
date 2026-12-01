@@ -16,6 +16,7 @@ A window you have not pressed on does not take your gestures: the camera still m
 
 - [Trackpad Camera Control player guide](#table-of-contents)
   - [Install and first run](./install-and-first-run.md)
+  - [Camera controls](./camera-controls.md)
   - [Options](./options.md)
   - [Feel presets](./feel-presets.md)
 
