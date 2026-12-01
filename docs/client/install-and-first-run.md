@@ -34,7 +34,7 @@ The mod only takes over two-finger trackpad scrolling. Everything else stays as 
 
 - A mouse wheel still zooms.
 - A middle-button drag still orbits.
-- Edge scrolling, the keyboard camera keys and a gamepad still move the camera.
+- Edge scrolling, the keyboard camera keys (`W` `A` `S` `D`, `Q` `E`, `R` `F`, `Z` `X`) and a gamepad still move the camera. [Camera controls](./camera-controls.md) lists them beside the gestures.
 - One-finger clicks and drags still use tools and windows.
 
 ## If the gestures do nothing
