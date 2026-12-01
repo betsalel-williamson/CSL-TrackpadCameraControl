@@ -29,8 +29,9 @@ namespace TrackpadCameraControl.Rewrite
     {
         private const string Product = "Trackpad Camera Control";
 
-        // The tag every copy carried before Windows capture shipped; newer copies have none.
-        private const string Platform = "(macOS)";
+        // Copies from before 1.1 are named "Trackpad Camera Control (macOS) <version>". The
+        // tag is stripped so an old and a new copy are described alike; nothing else reads it.
+        private const string LegacyNameTag = "(macOS)";
 
         /// <summary>More than one copy switched on.</summary>
         public static bool Conflict(ICollection<ModCopy> enabled)
@@ -91,9 +92,9 @@ namespace TrackpadCameraControl.Rewrite
                 name = name.Substring(Product.Length).Trim();
             }
 
-            if (name.StartsWith(Platform, StringComparison.Ordinal))
+            if (name.StartsWith(LegacyNameTag, StringComparison.Ordinal))
             {
-                name = name.Substring(Platform.Length).Trim();
+                name = name.Substring(LegacyNameTag.Length).Trim();
             }
 
             if (name.Length == 0)

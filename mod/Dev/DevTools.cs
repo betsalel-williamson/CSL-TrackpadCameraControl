@@ -17,7 +17,10 @@ namespace TrackpadCameraControl.Rewrite
             get { return BuildInfo.ShowDevBuildIdentity; }
         }
 
-        /// <summary>The dev log: <c>$TMPDIR/trackpad-camera-control.log</c>.</summary>
+        /// <summary>
+        /// The dev log: <c>trackpad-camera-control.log</c> in <c>$TMPDIR</c>, or in the system's
+        /// temporary folder where that is not set (Windows: <c>%TEMP%</c>).
+        /// </summary>
         internal static string LogPath
         {
             get

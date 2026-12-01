@@ -42,7 +42,7 @@ namespace TrackpadCameraControl.Rewrite.Tests
         public void Format_WithSystemInfo_OffMac_ShowsEnumerationUnavailable()
         {
             string text = QaClipboardReport.Format(true);
-            Assert.Contains("(macOS input enumeration unavailable on this host)", text);
+            Assert.Contains("(the input devices cannot be listed on this system)", text);
         }
 
         [Fact]

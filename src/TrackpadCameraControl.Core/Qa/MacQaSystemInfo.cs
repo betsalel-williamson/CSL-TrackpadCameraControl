@@ -7,7 +7,8 @@ using System.Text;
 namespace TrackpadCameraControl.Rewrite
 {
     /// <summary>
-    /// macOS-first QA context (OS, hardware, connected input devices). Fail soft off Mac or on API errors.
+    /// macOS only: the connected input devices and the hardware model, read from IOKit and
+    /// sysctl, for the QA report. Every entry point checks for a Mac first; fail soft on API errors.
     /// </summary>
     internal static class MacQaSystemInfo
     {
@@ -111,70 +112,21 @@ namespace TrackpadCameraControl.Rewrite
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate bool CFBooleanGetValueFn(IntPtr boolean);
 
-        internal static void AppendSection(StringBuilder sb)
+        /// <summary>The model identifier macOS reports (for example a MacBook's), or null.</summary>
+        internal static string HardwareModel()
         {
-            sb.AppendLine();
-            sb.AppendLine("--- System ---");
-            AppendOperatingSystem(sb);
-            AppendHardware(sb);
-            sb.AppendLine();
-            sb.AppendLine("--- Input devices ---");
-            AppendInputDevices(sb);
+            return TryReadSysctl("hw.model");
         }
 
-        private static void AppendOperatingSystem(StringBuilder sb)
+        /// <summary>
+        /// Lists the keyboards, mice and trackpads macOS knows of. Returns false, writing
+        /// nothing, when this is not a Mac.
+        /// </summary>
+        internal static bool AppendInputDevices(StringBuilder sb)
         {
-            try
-            {
-                string os = GameServices.Text(GameServices.OperatingSystem);
-                if (!string.IsNullOrEmpty(os))
-                {
-                    sb.AppendLine("OS: " + os);
-                    return;
-                }
-            }
-            catch (Exception ex)
-            {
-                ModLog.WarnOnce("MacQaSystemInfo.AppendOperatingSystem", ex);
-            }
-            sb.AppendLine("OS: " + Environment.OSVersion);
-        }
-
-        private static void AppendHardware(StringBuilder sb)
-        {
-            try
-            {
-                string model = GameServices.Text(GameServices.DeviceModel);
-                if (!string.IsNullOrEmpty(model))
-                {
-                    sb.AppendLine("Model: " + model);
-                    return;
-                }
-            }
-            catch (Exception ex)
-            {
-                ModLog.WarnOnce("MacQaSystemInfo.AppendHardware", ex);
-            }
-            string hwModel = TryReadSysctl("hw.model");
-            if (!string.IsNullOrEmpty(hwModel))
-            {
-                sb.AppendLine("Model: " + hwModel);
-            }
-        }
-
-        private static void AppendInputDevices(StringBuilder sb)
-        {
-            if (HostPlatform.IsWindows)
-            {
-                // Windows recognises the gestures; the mod never sees the devices themselves.
-                sb.AppendLine("Trackpad capture: Windows touchpad gestures (pan, pinch, twist)");
-                return;
-            }
-
             if (!IsMacOS())
             {
-                sb.AppendLine("(macOS input enumeration unavailable on this host)");
-                return;
+                return false;
             }
 
             List<string> keyboards = new List<string>();
@@ -188,7 +140,7 @@ namespace TrackpadCameraControl.Rewrite
                         ? "(unable to enumerate input devices)"
                         : "(unable to enumerate input devices: " + error + ")"
                 );
-                return;
+                return true;
             }
 
             AppendDeviceGroup(sb, "Keyboard", keyboards);
@@ -198,6 +150,8 @@ namespace TrackpadCameraControl.Rewrite
             {
                 sb.AppendLine("(none detected)");
             }
+
+            return true;
         }
 
         private static void AppendDeviceGroup(StringBuilder sb, string label, List<string> devices)

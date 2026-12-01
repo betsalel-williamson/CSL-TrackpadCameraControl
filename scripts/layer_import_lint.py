@@ -56,9 +56,9 @@ PLATFORM_SOURCE = re.compile(r"\bnew\s+(AppleGestureSource|WindowsGestureSource)
 
 PLATFORM_CHECK = re.compile(r"\b(PlatformID|OSVersion)\b")
 
-# Core files allowed to ask which system this is: the helper itself, and the Mac hardware
-# report, which checks for IOKit before it calls into it.
-PLATFORM_CHECK_ALLOWED = {"HostPlatform.cs", "MacQaSystemInfo.cs"}
+# Core files allowed to name the system: the helper itself, the Mac hardware report, which
+# checks for IOKit before it calls into it, and the QA report, which prints the OS version.
+PLATFORM_CHECK_ALLOWED = {"HostPlatform.cs", "MacQaSystemInfo.cs", "QaSystemInfo.cs"}
 
 PURE_DIR_APPKIT = re.compile(r"\b(DllImport|libobjc|/System/Library/Frameworks/AppKit)\b")
 

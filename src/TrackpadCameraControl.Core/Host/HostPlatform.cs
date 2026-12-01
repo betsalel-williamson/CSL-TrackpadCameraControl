@@ -10,6 +10,13 @@ namespace TrackpadCameraControl.Rewrite
     /// </summary>
     public static class HostPlatform
     {
+        /// <summary>
+        /// The systems the mod has trackpad capture for, as players read it. Add a system here
+        /// when its capture ships; the mod's description and the unsupported-system dialog
+        /// both use it.
+        /// </summary>
+        public const string SupportedSystems = "macOS and Windows";
+
         /// <summary>Windows: touchpad gestures come from Direct Manipulation.</summary>
         public static bool IsWindows
         {

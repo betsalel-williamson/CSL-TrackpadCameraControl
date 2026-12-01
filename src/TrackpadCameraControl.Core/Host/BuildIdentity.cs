@@ -22,7 +22,9 @@ namespace TrackpadCameraControl.Rewrite
 
         /// <summary>The line under the mod's name in Content Manager.</summary>
         public const string Description =
-            "Trackpad camera — pan, pinch zoom, orbit. No middle mouse. macOS and Windows; Linux not supported yet.";
+            "Trackpad camera — pan, pinch zoom, orbit. No middle mouse. "
+            + HostPlatform.SupportedSystems
+            + "; Linux not supported yet.";
 
         /// <summary>
         /// The mod's name in Content Manager and on its Options page. A dev build

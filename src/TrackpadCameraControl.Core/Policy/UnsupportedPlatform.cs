@@ -31,7 +31,9 @@ namespace TrackpadCameraControl.Rewrite
         /// </summary>
         public static string Message()
         {
-            return "Trackpad Camera Control works on macOS and Windows only, so here it does nothing.\n\n"
+            return "Trackpad Camera Control works on "
+                + HostPlatform.SupportedSystems
+                + " only, so here it does nothing.\n\n"
                 + "Can you help add Linux touchpad support? Please get in touch on the mod's GitHub or Workshop page.\n\n"
                 + "Yes: switch the mod off\n"
                 + "No: leave it on";

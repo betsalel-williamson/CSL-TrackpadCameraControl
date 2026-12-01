@@ -37,7 +37,7 @@ namespace TrackpadCameraControl.Rewrite
 
             if (includeSystemInfo)
             {
-                MacQaSystemInfo.AppendSection(sb);
+                QaSystemInfo.AppendSection(sb);
                 // Skip this mod — already on the first line.
                 QaAssemblyVersions.AppendSection(sb, includeThisMod: false);
             }
