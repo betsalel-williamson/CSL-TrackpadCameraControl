@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-#if HAS_CITIES
 using ColossalFramework.UI;
 using ICities;
 using UnityEngine;
-#endif
 
 namespace TrackpadCameraControl.Rewrite
 {
@@ -14,128 +12,6 @@ namespace TrackpadCameraControl.Rewrite
     /// </summary>
     public static class FeelHostBinder
     {
-        public static IList<FeelPanelEntry> BuildPanelModel(FeelEditor editor)
-        {
-            return BuildPanelModel(editor, FeelHostKind.Debug);
-        }
-
-        public static IList<FeelPanelEntry> BuildPanelModel(FeelEditor editor, FeelHostKind host)
-        {
-            var list = new List<FeelPanelEntry>();
-            if (editor == null || editor.Settings == null)
-            {
-                return list;
-            }
-
-            ModSettings settings = editor.Settings;
-            ModSettings factory = ModSettings.CreateFactoryDefaults();
-            foreach (FeelControlDescriptor d in OptionsHost.BuildDescriptors(host))
-            {
-                FeelControlKind toolkit = FeelHostMapping.MapKind(d.Kind);
-                var entry = new FeelPanelEntry
-                {
-                    Section = d.Section,
-                    Id = d.Id,
-                    Label = d.Label,
-                    CatalogKind = d.Kind,
-                    ToolkitKind = toolkit,
-                };
-
-                switch (d.Id)
-                {
-                    case "feelPreset":
-                        entry.ValueKind = "dropdown";
-                        entry.TextValue = settings.ActiveFeelPresetName;
-                        break;
-                    case "saveAs":
-                    case "deletePreset":
-                    case "reset":
-                        entry.ValueKind = "button";
-                        break;
-                    case "showDebugPanel":
-                        entry.ValueKind = "toggle";
-                        entry.BoolValue = settings.AssistUiEnabled;
-                        break;
-                    case "zoomSensitivity":
-                        entry.ValueKind = toolkit == FeelControlKind.Numeric ? "numeric" : "slider";
-                        entry.NumericValue =
-                            toolkit == FeelControlKind.Numeric
-                                ? settings.ZoomGain
-                                : FeelMath.GainToSensitivityUi(settings.ZoomGain, factory.ZoomGain);
-                        break;
-                    case "panSensitivityX":
-                        entry.ValueKind = toolkit == FeelControlKind.Numeric ? "numeric" : "slider";
-                        entry.NumericValue =
-                            toolkit == FeelControlKind.Numeric
-                                ? settings.PanGainX
-                                : FeelMath.GainToSensitivityUi(settings.PanGainX, factory.PanGainX);
-                        break;
-                    case "panSensitivityY":
-                        entry.ValueKind = toolkit == FeelControlKind.Numeric ? "numeric" : "slider";
-                        entry.NumericValue =
-                            toolkit == FeelControlKind.Numeric
-                                ? settings.PanGainY
-                                : FeelMath.GainToSensitivityUi(settings.PanGainY, factory.PanGainY);
-                        break;
-                    case "rotateSensitivity":
-                        entry.ValueKind = toolkit == FeelControlKind.Numeric ? "numeric" : "slider";
-                        entry.NumericValue =
-                            toolkit == FeelControlKind.Numeric
-                                ? settings.RotateGain
-                                : FeelMath.GainToSensitivityUi(
-                                    settings.RotateGain,
-                                    factory.RotateGain
-                                );
-                        break;
-                    case "orbitYawSensitivity":
-                        entry.ValueKind = toolkit == FeelControlKind.Numeric ? "numeric" : "slider";
-                        entry.NumericValue =
-                            toolkit == FeelControlKind.Numeric
-                                ? settings.OrbitYawGain
-                                : FeelMath.GainToSensitivityUi(
-                                    settings.OrbitYawGain,
-                                    factory.OrbitYawGain
-                                );
-                        break;
-                    case "orbitPitchSensitivity":
-                        entry.ValueKind = toolkit == FeelControlKind.Numeric ? "numeric" : "slider";
-                        entry.NumericValue =
-                            toolkit == FeelControlKind.Numeric
-                                ? settings.OrbitPitchGain
-                                : FeelMath.GainToSensitivityUi(
-                                    settings.OrbitPitchGain,
-                                    factory.OrbitPitchGain
-                                );
-                        break;
-                    case "zoomDeadband":
-                        entry.ValueKind = "numeric";
-                        entry.NumericValue = settings.PinchDeadband;
-                        break;
-                    case "panDeadband":
-                    case "orbitDeadband":
-                        entry.ValueKind = "numeric";
-                        entry.NumericValue = settings.MotionDeadband;
-                        break;
-                    case "rotateDeadband":
-                        entry.ValueKind = "numeric";
-                        entry.NumericValue = settings.RotateDeadband;
-                        break;
-                    default:
-                        entry.ValueKind =
-                            toolkit == FeelControlKind.Button ? "button"
-                            : toolkit == FeelControlKind.Dropdown ? "dropdown"
-                            : toolkit == FeelControlKind.Checkbox ? "toggle"
-                            : "numeric";
-                        break;
-                }
-
-                list.Add(entry);
-            }
-
-            return list;
-        }
-
-#if HAS_CITIES
         private static readonly List<Action> SensitivitySliderRefreshes = new List<Action>(8);
         private static FeelEditor _boundEditor;
         private static UIComponent _optionsRoot;
@@ -758,6 +634,5 @@ namespace TrackpadCameraControl.Rewrite
             p.x = ui * Mathf.Max(0f, track - thumbW);
             thumb.relativePosition = p;
         }
-#endif
     }
 }

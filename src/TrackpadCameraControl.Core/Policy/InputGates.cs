@@ -7,7 +7,7 @@ namespace TrackpadCameraControl.Rewrite
 
         public static IGameUiContext Context
         {
-            get { return _context ?? GameUiContext.Default; }
+            get { return _context ?? GameServices.UiContextOrNone; }
             set { _context = value; }
         }
 

@@ -1,4 +1,3 @@
-#if HAS_CITIES
 using ICities;
 
 namespace TrackpadCameraControl.Rewrite
@@ -32,7 +31,7 @@ namespace TrackpadCameraControl.Rewrite
 
             try
             {
-                DebugHost.ProcessPanelFocusVisual();
+                DebugPanel.ProcessPanelFocusVisual();
             }
             catch (System.Exception ex)
             {
@@ -41,4 +40,3 @@ namespace TrackpadCameraControl.Rewrite
         }
     }
 }
-#endif

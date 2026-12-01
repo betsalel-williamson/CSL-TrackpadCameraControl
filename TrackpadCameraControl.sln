@@ -29,6 +29,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{CC10B597
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrackpadCameraControl.Tests", "bootstrap\tests\TrackpadCameraControl.Tests\TrackpadCameraControl.Tests.csproj", "{C818D7FB-6ECF-4751-AD89-E776C91F3507}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TrackpadCameraControl.Core", "src\TrackpadCameraControl.Core\TrackpadCameraControl.Core.csproj", "{61FA7A26-797F-4305-B0DB-3E9451B422F1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -70,6 +72,10 @@ Global
 		{C818D7FB-6ECF-4751-AD89-E776C91F3507}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C818D7FB-6ECF-4751-AD89-E776C91F3507}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C818D7FB-6ECF-4751-AD89-E776C91F3507}.Release|Any CPU.Build.0 = Release|Any CPU
+		{61FA7A26-797F-4305-B0DB-3E9451B422F1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{61FA7A26-797F-4305-B0DB-3E9451B422F1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{61FA7A26-797F-4305-B0DB-3E9451B422F1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{61FA7A26-797F-4305-B0DB-3E9451B422F1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{492474FD-6A00-466A-BBDF-01F4DC952873} = {53CE5475-23ED-4BF0-A074-BFE76486A249}
@@ -81,5 +87,6 @@ Global
 		{38BF96F9-2C35-454C-9211-521A8C62CA20} = {6F6CE673-A3F4-425E-AD4B-A4862D6C3294}
 		{CC10B597-4D39-427C-8648-537B45A90CCF} = {6029886B-5733-4AF9-B9F4-3050ECAC1F73}
 		{C818D7FB-6ECF-4751-AD89-E776C91F3507} = {CC10B597-4D39-427C-8648-537B45A90CCF}
+		{61FA7A26-797F-4305-B0DB-3E9451B422F1} = {53CE5475-23ED-4BF0-A074-BFE76486A249}
 	EndGlobalSection
 EndGlobal

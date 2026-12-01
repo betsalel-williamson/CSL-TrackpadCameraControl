@@ -1,10 +1,9 @@
-#if HAS_CITIES
 using ColossalFramework.UI;
 using UnityEngine;
 
 namespace TrackpadCameraControl.Rewrite
 {
-    public static partial class DebugHost
+    public static partial class DebugPanel
     {
         private const byte TitleBarRgb = 0;
         private const byte PanelBodyRgb = 255;
@@ -118,4 +117,3 @@ namespace TrackpadCameraControl.Rewrite
         }
     }
 }
-#endif

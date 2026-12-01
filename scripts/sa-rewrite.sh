@@ -31,12 +31,12 @@ run_semgrep() {
   # ERROR severity fails the gate; WARNING (Ensure* heuristic) is reported only.
   if semgrep scan --config "${SEMGREP_CONFIG}" --error --severity ERROR \
     --metrics off \
-    mod; then
+    mod src/TrackpadCameraControl.Core; then
     echo "semgrep: PASS (ERROR rules)"
     # Still surface warnings without failing.
     semgrep scan --config "${SEMGREP_CONFIG}" --severity WARNING \
       --metrics off \
-      mod || true
+      mod src/TrackpadCameraControl.Core || true
     return 0
   else
     echo "semgrep: FAIL" >&2

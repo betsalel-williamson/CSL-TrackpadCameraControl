@@ -30,7 +30,7 @@
     "docs": "npm run docs:compile && npm run docs:check",
     "validate": "bash scripts/ci-validate.sh",
     "validate:full": "FORCE_FULL=1 bash scripts/ci-validate.sh",
-    "test": "dotnet test TrackpadCameraControl.sln --nologo --verbosity minimal",
+    "test": "dotnet test tests/TrackpadCameraControl.Rewrite.Tests --nologo --verbosity minimal && dotnet test bootstrap/tests/TrackpadCameraControl.Tests --nologo --verbosity minimal",
     "test:game": "bash scripts/game-ui-test.sh",
     "test:coverage": "bash scripts/test-coverage.sh",
     "hooks:pre-commit": "bash scripts/hooks-pre-commit.sh",

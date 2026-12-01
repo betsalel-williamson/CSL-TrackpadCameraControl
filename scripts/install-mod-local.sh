@@ -87,7 +87,13 @@ if [[ "${MODE}" == "primary" ]]; then
     echo "Missing ${GESTURES} — Cities cannot load the IUserMod without the gesture library." >&2
     exit 1
   fi
+  CORE="${DEST}/TrackpadCameraControl.Core.dll"
+  if [[ ! -f "${CORE}" ]]; then
+    echo "Missing ${CORE} — Cities cannot load the IUserMod without the core library." >&2
+    exit 1
+  fi
   echo "Gestures → ${GESTURES}"
+  echo "Core     → ${CORE}"
   echo "Capture: in-process AppKit → style-table Policy → Apply (Mods/TrackpadCameraControl)."
   if [[ "${DEV_IDENTITY}" == "1" ]]; then
     echo "Dev identity: Debug title shows assembly build/revision; Built footer on."

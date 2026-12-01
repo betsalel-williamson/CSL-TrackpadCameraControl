@@ -1,11 +1,10 @@
-#if HAS_CITIES
 using System;
 using ColossalFramework.UI;
 using UnityEngine;
 
 namespace TrackpadCameraControl.Rewrite
 {
-    public static partial class DebugHost
+    public static partial class DebugPanel
     {
         private const float PanelWidth = 560f;
         private const float TitleBarHeight = 32f;
@@ -34,7 +33,7 @@ namespace TrackpadCameraControl.Rewrite
         private static float _nextY;
         private static bool _handlingSettingsChanged;
 
-        private static void EnsurePanelBuilt()
+        internal static void EnsurePanelBuilt()
         {
             if (_root != null)
             {
@@ -42,12 +41,12 @@ namespace TrackpadCameraControl.Rewrite
             }
 
             UIView view = UIView.GetAView();
-            if (view == null || _editor == null)
+            if (view == null || DebugHost.Editor == null)
             {
                 return;
             }
 
-            ModSettings settings = _editor.Settings;
+            ModSettings settings = DebugHost.Editor.Settings;
             if (settings == null)
             {
                 return;
@@ -109,7 +108,7 @@ namespace TrackpadCameraControl.Rewrite
             drag.eventMouseUp += (c, e) => SavePanelPosition();
 
             _titleLabel = _root.AddUIComponent<UILabel>();
-            _titleLabel.text = Title;
+            _titleLabel.text = DebugHost.Title;
             _titleLabel.textScale = 1.0f;
             _titleLabel.autoSize = false;
             _titleLabel.width = PanelWidth - (HeaderButtonSize * 2f) - 8f;
@@ -151,7 +150,7 @@ namespace TrackpadCameraControl.Rewrite
 
         private static void AddFeelPresetRow(ModSettings s)
         {
-            _feelDropdownItems = FeelHostBinder.BuildFeelPresetItems(_editor);
+            _feelDropdownItems = FeelHostBinder.BuildFeelPresetItems(DebugHost.Editor);
             _feelDropdown = _root.AddUIComponent<UIDropDown>();
             _feelDropdown.tabIndex = -1;
             _feelDropdown.width = 200f;
@@ -201,7 +200,7 @@ namespace TrackpadCameraControl.Rewrite
 
             UIButton reset = MakeMenuButton("Reset", Col0 + 208f, _nextY, 64f);
             reset.tabIndex = -1;
-            reset.eventClick += (c, e) => _editor.ResetToFactory();
+            reset.eventClick += (c, e) => DebugHost.Editor.ResetToFactory();
 
             _feelSaveAsButton = MakeMenuButton("Save as…", Col0 + 280f, _nextY, 88f);
             _feelSaveAsButton.tabIndex = -1;
@@ -209,7 +208,7 @@ namespace TrackpadCameraControl.Rewrite
             _feelSaveAsButton.eventClick += (c, e) =>
             {
                 e.Use();
-                FeelSaveAsDialog.Show(_editor, RefreshFeelPresetButtons);
+                FeelSaveAsDialog.Show(DebugHost.Editor, RefreshFeelPresetButtons);
             };
 
             _feelDeleteButton = MakeMenuButton("Delete", Col0 + 376f, _nextY, 64f);
@@ -218,9 +217,11 @@ namespace TrackpadCameraControl.Rewrite
             _feelDeleteButton.eventClick += (c, e) =>
             {
                 e.Use();
-                if (OptionsHost.IsNamedUserFeelPreset(_editor.Settings))
+                if (OptionsHost.IsNamedUserFeelPreset(DebugHost.Editor.Settings))
                 {
-                    _editor.DeleteNamedPreset(_editor.Settings.ActiveFeelPresetName);
+                    DebugHost.Editor.DeleteNamedPreset(
+                        DebugHost.Editor.Settings.ActiveFeelPresetName
+                    );
                 }
             };
             _nextY += 32f;
@@ -231,21 +232,21 @@ namespace TrackpadCameraControl.Rewrite
             if (_feelSaveAsButton != null)
             {
                 _feelSaveAsButton.isEnabled = OptionsHost.IsFeelDirtyNewPreset(
-                    _editor != null ? _editor.Settings : null
+                    DebugHost.Editor != null ? DebugHost.Editor.Settings : null
                 );
             }
 
             if (_feelDeleteButton != null)
             {
                 _feelDeleteButton.isEnabled = OptionsHost.IsNamedUserFeelPreset(
-                    _editor != null ? _editor.Settings : null
+                    DebugHost.Editor != null ? DebugHost.Editor.Settings : null
                 );
             }
         }
 
         private static void OnFeelDropdownSelected(UIComponent component, int index)
         {
-            if (_handlingSettingsChanged || _feelDropdownItems == null || _editor == null)
+            if (_handlingSettingsChanged || _feelDropdownItems == null || DebugHost.Editor == null)
             {
                 return;
             }
@@ -255,7 +256,7 @@ namespace TrackpadCameraControl.Rewrite
                 return;
             }
 
-            _editor.LoadPreset(_feelDropdownItems[index]);
+            DebugHost.Editor.LoadPreset(_feelDropdownItems[index]);
         }
 
         private static void BuildZoomSection(ModSettings s)
@@ -264,7 +265,7 @@ namespace TrackpadCameraControl.Rewrite
             AddFloatPair(
                 "Sensitivity",
                 () => s.ZoomGain,
-                v => _editor.ApplyGain((x, g) => x.ZoomGain = g, v),
+                v => DebugHost.Editor.ApplyGain((x, g) => x.ZoomGain = g, v),
                 null,
                 null,
                 null
@@ -272,7 +273,7 @@ namespace TrackpadCameraControl.Rewrite
             AddFloatPair(
                 "Deadband",
                 () => s.PinchDeadband,
-                v => _editor.ApplyGain((x, g) => x.PinchDeadband = g, v),
+                v => DebugHost.Editor.ApplyGain((x, g) => x.PinchDeadband = g, v),
                 null,
                 null,
                 null
@@ -285,15 +286,15 @@ namespace TrackpadCameraControl.Rewrite
             AddFloatPair(
                 "Sensitivity X",
                 () => s.PanGainX,
-                v => _editor.ApplyGain((x, g) => x.PanGainX = g, v),
+                v => DebugHost.Editor.ApplyGain((x, g) => x.PanGainX = g, v),
                 "Sensitivity Y",
                 () => s.PanGainY,
-                v => _editor.ApplyGain((x, g) => x.PanGainY = g, v)
+                v => DebugHost.Editor.ApplyGain((x, g) => x.PanGainY = g, v)
             );
             AddFloatPair(
                 "Deadband",
                 () => s.MotionDeadband,
-                v => _editor.ApplyGain((x, g) => x.MotionDeadband = g, v),
+                v => DebugHost.Editor.ApplyGain((x, g) => x.MotionDeadband = g, v),
                 null,
                 null,
                 null
@@ -306,7 +307,7 @@ namespace TrackpadCameraControl.Rewrite
             AddFloatPair(
                 "Sensitivity",
                 () => s.RotateGain,
-                v => _editor.ApplyGain((x, g) => x.RotateGain = g, v),
+                v => DebugHost.Editor.ApplyGain((x, g) => x.RotateGain = g, v),
                 null,
                 null,
                 null
@@ -314,7 +315,7 @@ namespace TrackpadCameraControl.Rewrite
             AddFloatPair(
                 "Deadband",
                 () => s.RotateDeadband,
-                v => _editor.ApplyGain((x, g) => x.RotateDeadband = g, v),
+                v => DebugHost.Editor.ApplyGain((x, g) => x.RotateDeadband = g, v),
                 null,
                 null,
                 null
@@ -327,15 +328,15 @@ namespace TrackpadCameraControl.Rewrite
             AddFloatPair(
                 "Sensitivity yaw",
                 () => s.OrbitYawGain,
-                v => _editor.ApplyGain((x, g) => x.OrbitYawGain = g, v),
+                v => DebugHost.Editor.ApplyGain((x, g) => x.OrbitYawGain = g, v),
                 "Sensitivity pitch",
                 () => s.OrbitPitchGain,
-                v => _editor.ApplyGain((x, g) => x.OrbitPitchGain = g, v)
+                v => DebugHost.Editor.ApplyGain((x, g) => x.OrbitPitchGain = g, v)
             );
             AddFloatPair(
                 "Deadband",
                 () => s.MotionDeadband,
-                v => _editor.ApplyGain((x, g) => x.MotionDeadband = g, v),
+                v => DebugHost.Editor.ApplyGain((x, g) => x.MotionDeadband = g, v),
                 null,
                 null,
                 null
@@ -345,7 +346,7 @@ namespace TrackpadCameraControl.Rewrite
         private static void AddBuildInfoFooter()
         {
             // Built stamp + assembly identity are dev-only (DevBuildIdentity=true).
-            string builtLine = Mod.GetBuildInfoPanelDisplay();
+            string builtLine = BuildIdentity.GetBuildInfoPanelDisplay();
             bool showBuilt = !string.IsNullOrEmpty(builtLine);
 
             _nextY += 8f;
@@ -373,16 +374,20 @@ namespace TrackpadCameraControl.Rewrite
             includeLabel.relativePosition = new Vector3(22f, 2f);
             includeBox.label = includeLabel;
             includeBox.tooltip = includeLabel.tooltip;
-            ModSettings settings = _editor != null ? _editor.Settings : null;
+            ModSettings settings = DebugHost.Editor != null ? DebugHost.Editor.Settings : null;
             includeBox.isChecked = settings == null || settings.IncludeSystemInfoInCopy;
             includeBox.eventCheckChanged += (c, v) =>
             {
-                if (_handlingSettingsChanged || _editor == null || _editor.Settings == null)
+                if (
+                    _handlingSettingsChanged
+                    || DebugHost.Editor == null
+                    || DebugHost.Editor.Settings == null
+                )
                 {
                     return;
                 }
 
-                _editor.Settings.IncludeSystemInfoInCopy = v;
+                DebugHost.Editor.Settings.IncludeSystemInfoInCopy = v;
                 FeelEditor.FlushStore(false);
                 FeelEditor.NotifyChanged();
             };
@@ -392,7 +397,8 @@ namespace TrackpadCameraControl.Rewrite
                 includeBox,
                 () =>
                 {
-                    ModSettings copySettings = _editor != null ? _editor.Settings : null;
+                    ModSettings copySettings =
+                        DebugHost.Editor != null ? DebugHost.Editor.Settings : null;
                     return copySettings == null || copySettings.IncludeSystemInfoInCopy;
                 }
             );
@@ -403,7 +409,8 @@ namespace TrackpadCameraControl.Rewrite
             copy.tooltip = "Copy build info (UTC) and optional system info";
             copy.eventClick += (c, e) =>
             {
-                ModSettings copySettings = _editor != null ? _editor.Settings : null;
+                ModSettings copySettings =
+                    DebugHost.Editor != null ? DebugHost.Editor.Settings : null;
                 bool includeSystem = copySettings == null || copySettings.IncludeSystemInfoInCopy;
                 GUIUtility.systemCopyBuffer = QaClipboardReport.Format(includeSystem);
             };
@@ -568,13 +575,13 @@ namespace TrackpadCameraControl.Rewrite
             _root.relativePosition = p;
         }
 
-        private static void ApplyPanelVisibility()
+        internal static void ApplyPanelVisibility()
         {
-            ModSettings settings = _editor != null ? _editor.Settings : null;
+            ModSettings settings = DebugHost.Editor != null ? DebugHost.Editor.Settings : null;
             bool assistEnabled = settings != null && settings.AssistUiEnabled;
             bool dismissed = settings != null && settings.DebugPanelDismissed;
-            bool showRoot = ShouldShowRoot(assistEnabled, dismissed);
-            bool showReopen = ShouldShowReopen(assistEnabled, dismissed);
+            bool showRoot = DebugHost.ShouldShowRoot(assistEnabled, dismissed);
+            bool showReopen = DebugHost.ShouldShowReopen(assistEnabled, dismissed);
 
             if (_root != null)
             {
@@ -592,7 +599,7 @@ namespace TrackpadCameraControl.Rewrite
             }
         }
 
-        private static void DestroyPanel()
+        internal static void DestroyPanel()
         {
             FeelSaveAsDialog.Close();
             if (_root != null)
@@ -621,9 +628,9 @@ namespace TrackpadCameraControl.Rewrite
 
         private static void DismissPanel()
         {
-            if (_editor != null)
+            if (DebugHost.Editor != null)
             {
-                _editor.DismissDebugPanel();
+                DebugHost.Editor.DismissDebugPanel();
             }
 
             ApplyPanelVisibility();
@@ -631,9 +638,9 @@ namespace TrackpadCameraControl.Rewrite
 
         private static void ReopenPanel()
         {
-            if (_editor != null)
+            if (DebugHost.Editor != null)
             {
-                _editor.SetShowDebugPanel(true);
+                DebugHost.Editor.SetShowDebugPanel(true);
             }
 
             if (_root == null)
@@ -646,7 +653,7 @@ namespace TrackpadCameraControl.Rewrite
 
         private static void SavePanelPosition()
         {
-            if (_root == null || _editor == null || _editor.Settings == null)
+            if (_root == null || DebugHost.Editor == null || DebugHost.Editor.Settings == null)
             {
                 return;
             }
@@ -654,10 +661,10 @@ namespace TrackpadCameraControl.Rewrite
             _root.MakePixelPerfect();
             ClampPanelIntoView();
             Vector3 p = _root.relativePosition;
-            _editor.SaveDebugPanelPosition(p.x, p.y);
+            DebugHost.Editor.SaveDebugPanelPosition(p.x, p.y);
         }
 
-        private static void OnPanelSettingsChanged()
+        internal static void OnPanelSettingsChanged()
         {
             if (_handlingSettingsChanged)
             {
@@ -695,4 +702,3 @@ namespace TrackpadCameraControl.Rewrite
         }
     }
 }
-#endif

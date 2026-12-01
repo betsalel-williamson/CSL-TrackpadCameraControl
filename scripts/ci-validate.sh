@@ -105,6 +105,7 @@ select_scopes() {
       "bootstrap/tests/*" \
       ".csharpierignore" \
       ".config/dotnet-tools.json" \
+      "build/*" \
       "TrackpadCameraControl.sln" \
       "scripts/lint-staged-csharpier.sh" \
       "scripts/sa-rewrite.sh" \

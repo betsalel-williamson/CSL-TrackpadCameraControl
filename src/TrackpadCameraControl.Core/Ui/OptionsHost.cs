@@ -1,9 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-#if HAS_CITIES
-using ICities;
-#endif
 
 namespace TrackpadCameraControl.Rewrite
 {
@@ -155,26 +152,5 @@ namespace TrackpadCameraControl.Rewrite
 
             return prefix + (max + 1).ToString(CultureInfo.InvariantCulture);
         }
-
-#if HAS_CITIES
-        public static void Build(UIHelperBase helper, FeelEditor editor)
-        {
-            FeelHostBinder.BindOptionsCatalog(helper, editor);
-        }
-#else
-        public static void Build(object helper, FeelEditor editor)
-        {
-            _ = helper;
-            _ = editor;
-            _ = BuildDescriptors();
-        }
-
-        public static void Build(object helper, ModSettings settings)
-        {
-            _ = helper;
-            _ = settings;
-            _ = BuildDescriptors();
-        }
-#endif
     }
 }

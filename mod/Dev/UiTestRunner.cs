@@ -1,4 +1,3 @@
-#if HAS_CITIES
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -754,4 +753,3 @@ namespace TrackpadCameraControl.Rewrite
         }
     }
 }
-#endif

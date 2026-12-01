@@ -7,7 +7,7 @@ namespace TrackpadCameraControl.Rewrite
     /// Builds op-section body copy: gesture bindings (style table) + live Cities keymapping labels.
     /// Options uses <see cref="OpDescriptionZoom"/> etc.; Debug may use OpHeading* (title + body).
     /// </summary>
-    internal static partial class VanillaCameraKeyLabels
+    internal static class VanillaCameraKeyLabels
     {
         internal static string JoinBindingLabels(IEnumerable<string> labels)
         {
@@ -76,7 +76,7 @@ namespace TrackpadCameraControl.Rewrite
         {
             try
             {
-                return Mod.Settings ?? ModSettings.CreateFactoryDefaults();
+                return ModState.Settings ?? ModSettings.CreateFactoryDefaults();
             }
             catch (Exception ex)
             {
@@ -88,7 +88,7 @@ namespace TrackpadCameraControl.Rewrite
         public static string OpDescriptionZoom =>
             BuildDescription(
                 FormatGestureLineForOp(LabelSettings(), CameraOp.Zoom),
-                ResolveZoomVanillaBindings()
+                GameServices.Text(GameServices.ZoomKeys)
             );
 
         public static string OpHeadingZoom => "Zoom\n" + OpDescriptionZoom;
@@ -96,7 +96,7 @@ namespace TrackpadCameraControl.Rewrite
         public static string OpDescriptionPan =>
             BuildDescription(
                 FormatGestureLineForOp(LabelSettings(), CameraOp.Pan),
-                ResolvePanVanillaBindings()
+                GameServices.Text(GameServices.PanKeys)
             );
 
         public static string OpHeadingPan => "Pan\n" + OpDescriptionPan;
@@ -104,7 +104,7 @@ namespace TrackpadCameraControl.Rewrite
         public static string OpDescriptionRotate =>
             BuildDescription(
                 FormatGestureLineForOp(LabelSettings(), CameraOp.Rotate),
-                ResolveRotateVanillaBindings()
+                GameServices.Text(GameServices.RotateKeys)
             );
 
         public static string OpHeadingRotate => "Rotate\n" + OpDescriptionRotate;
@@ -112,31 +112,9 @@ namespace TrackpadCameraControl.Rewrite
         public static string OpDescriptionOrbit =>
             BuildDescription(
                 FormatGestureLineForOp(LabelSettings(), CameraOp.Orbit),
-                ResolveOrbitVanillaBindings()
+                GameServices.Text(GameServices.OrbitKeys)
             );
 
         public static string OpHeadingOrbit => "Orbit\n" + OpDescriptionOrbit;
-
-#if !HAS_CITIES
-        private static string ResolveZoomVanillaBindings()
-        {
-            return null;
-        }
-
-        private static string ResolvePanVanillaBindings()
-        {
-            return null;
-        }
-
-        private static string ResolveRotateVanillaBindings()
-        {
-            return null;
-        }
-
-        private static string ResolveOrbitVanillaBindings()
-        {
-            return null;
-        }
-#endif
     }
 }

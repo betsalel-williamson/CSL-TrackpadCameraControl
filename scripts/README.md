@@ -58,7 +58,7 @@ semgrep scan --config scripts/semgrep/rewrite.yml --error --severity ERROR mod
 python3 scripts/settings_field_graph.py
 ```
 
-Parses public auto-properties on `mod/Feel/ModSettings.cs`. Fails when a field is never **read** (`.Name` not followed by `=`) outside the Feel / UI persist layer.
+Parses public auto-properties on `src/TrackpadCameraControl.Core/Feel/ModSettings.cs`. Fails when a field is never **read** (`.Name` not followed by `=`) outside the Feel / UI persist layer.
 
 ### Exclusions / allowlists
 
@@ -68,7 +68,7 @@ Parses public auto-properties on `mod/Feel/ModSettings.cs`. Fails when a field i
 | **seed_identity**    | `GesturePreset`                                                                                                                   | Skipped — Maps+ only on v1; tick path reads `StyleTable`                                             |
 | **schema_non_field** | `BridgeEnabled`                                                                                                                   | **Fail** if present without an outside reader. Escape hatch: `--allow-schema-non-field` (warn only). |
 
-Persist/UI layers excluded from the consumer search: `mod/Feel/**`, `mod/Ui/**`.
+Persist/UI layers excluded from the consumer search: `Feel/**` and `Ui/**` in both `mod/` and the core library.
 
 ## 3. Native leak pairing
 
@@ -85,7 +85,7 @@ Same pairing model as the historical bootstrap analyzer:
 | `.DeviceStart(`                                | `.DeviceStop(`                                          |
 | `addLocalMonitorForEventsMatchingMask`         | `removeMonitor:`                                        |
 
-**Scan roots:** `mod/`, `src/TrackpadCameraControl.Gestures`, and (if present) `bootstrap/src/{TrackpadCapture,TrackpadBridge,AppleGestureProbe}`.
+**Scan roots:** `mod/`, `src/TrackpadCameraControl.Core`, `src/TrackpadCameraControl.Gestures`, and (if present) `bootstrap/src/{TrackpadCapture,TrackpadBridge,AppleGestureProbe}`.
 
 **Allowlist marker:** put `native-leak-ok:` plus a reason on the acquire line for process-lifetime or ownership-transfer cases.
 

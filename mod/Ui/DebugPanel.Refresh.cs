@@ -1,11 +1,10 @@
-#if HAS_CITIES
 using System;
 using System.Collections.Generic;
 using ColossalFramework.UI;
 
 namespace TrackpadCameraControl.Rewrite
 {
-    public static partial class DebugHost
+    public static partial class DebugPanel
     {
         private sealed class FloatFieldBinding
         {
@@ -67,12 +66,12 @@ namespace TrackpadCameraControl.Rewrite
         /// </summary>
         private static bool TryRefreshInPlace()
         {
-            if (_root == null || _editor == null || _editor.Settings == null)
+            if (_root == null || DebugHost.Editor == null || DebugHost.Editor.Settings == null)
             {
                 return false;
             }
 
-            ModSettings s = _editor.Settings;
+            ModSettings s = DebugHost.Editor.Settings;
             _handlingSettingsChanged = true;
             try
             {
@@ -95,7 +94,7 @@ namespace TrackpadCameraControl.Rewrite
                 return;
             }
 
-            string[] items = FeelHostBinder.BuildFeelPresetItems(_editor);
+            string[] items = FeelHostBinder.BuildFeelPresetItems(DebugHost.Editor);
             if (!StringArraysEqual(_feelDropdownItems, items))
             {
                 _feelDropdownItems = items;
@@ -216,4 +215,3 @@ namespace TrackpadCameraControl.Rewrite
         }
     }
 }
-#endif

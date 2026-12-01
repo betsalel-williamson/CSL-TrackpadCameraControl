@@ -31,7 +31,7 @@ case "${1:-}" in
   *) usage >&2; exit 2 ;;
 esac
 
-for f in TrackpadCameraControl.dll TrackpadCameraControl.Gestures.dll PreviewImage.png; do
+for f in TrackpadCameraControl.dll TrackpadCameraControl.Core.dll TrackpadCameraControl.Gestures.dll PreviewImage.png; do
   [[ -f "$LIVE/$f" ]] || {
     echo "Missing $LIVE/$f — run with --install (then move the Mods folder aside before Update)." >&2
     exit 1
@@ -81,6 +81,7 @@ done
 cp -f "$LIVE/PreviewImage.png" "$STAGING/PreviewImage.png"
 rm -f "$CONTENT/PreviewImage.png" "$STAGING/.DS_Store" "$CONTENT/.DS_Store"
 cp -f "$LIVE/TrackpadCameraControl.dll" "$CONTENT/"
+cp -f "$LIVE/TrackpadCameraControl.Core.dll" "$CONTENT/"
 cp -f "$LIVE/TrackpadCameraControl.Gestures.dll" "$CONTENT/"
 [[ -f "$LIVE/CitiesHarmony.API.dll" ]] && cp -f "$LIVE/CitiesHarmony.API.dll" "$CONTENT/"
 

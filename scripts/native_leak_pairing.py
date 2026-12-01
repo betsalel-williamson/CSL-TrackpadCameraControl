@@ -26,6 +26,7 @@ from pathlib import Path
 
 SCAN_ROOTS = (
     "mod",
+    "src/TrackpadCameraControl.Core",
     "src/TrackpadCameraControl.Gestures",
     "bootstrap/src/TrackpadCapture",
     "bootstrap/src/TrackpadBridge",

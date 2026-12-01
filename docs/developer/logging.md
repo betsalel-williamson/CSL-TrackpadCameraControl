@@ -4,12 +4,14 @@
 
 ## Default path
 
-The mod logs through **`ModLog`** (`mod/Host/ModLog.cs`):
+The mod logs through **`ModLog`** (`src/TrackpadCameraControl.Core/Host/ModLog.cs`):
 
-| Build                  | Behavior                                                                                |
-| ---------------------- | --------------------------------------------------------------------------------------- |
-| In-game (`HAS_CITIES`) | `UnityEngine.Debug.Log` with prefix `[TrackpadCameraControl]` — visible in `Player.log` |
-| Headless tests         | No-op unless tests set `ModLog.TestSink`                                                |
+| Build          | Behavior                                                                                |
+| -------------- | --------------------------------------------------------------------------------------- |
+| In-game        | `UnityEngine.Debug.Log` with prefix `[TrackpadCameraControl]` — visible in `Player.log` |
+| Headless tests | No-op unless tests set `ModLog.TestSink`                                                |
+
+`ModLog` has no game reference. The mod points `ModLog.GameInfo` and `ModLog.GameWarn` at Unity's log when it loads (`GameWiring.Install`).
 
 Lifecycle messages (mod enable, gestures armed, AppKit monitor start/fail, focus activation, Options navigation errors) always use `ModLog.Info`.
 

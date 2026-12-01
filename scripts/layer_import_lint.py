@@ -4,7 +4,9 @@
 Fails when:
   - src/TrackpadCameraControl.Gestures references ICities, Colossal, HarmonyLib, or CSL Feel/Maps+ product types
   - mod/ contains AppKit / Multitouch P/Invoke (DllImport of AppKit paths)
-  - a pure Policy / Apply / Feel file gains UnityEngine / ICities / Harmony / AppKit usings
+  - src/TrackpadCameraControl.Core references a game namespace (UnityEngine, ICities,
+    ColossalFramework, Harmony) or AppKit P/Invoke — it must build and test without the game
+  - a mod/Policy, mod/Apply or mod/Feel file that is not a named game adapter does the same
 """
 
 from __future__ import annotations
@@ -27,6 +29,12 @@ MOD_APPKIT = re.compile(
 
 PURE_DIR_FORBIDDEN_USING = re.compile(
     r"^\s*using\s+(UnityEngine|ICities|HarmonyLib|CitiesHarmony|ColossalFramework)\b",
+    re.MULTILINE,
+)
+
+CORE_FORBIDDEN = re.compile(
+    r"^\s*using\s+(UnityEngine|ICities|HarmonyLib|CitiesHarmony|ColossalFramework)\b"
+    r"|\b(UnityEngine|ColossalFramework|HarmonyLib)\.",
     re.MULTILINE,
 )
 
@@ -69,6 +77,18 @@ def main() -> int:
         for m in LIBRARY_FORBIDDEN.finditer(text):
             failures.append(f"{path.relative_to(repo)}: library must not reference {m.group(1)}")
 
+    core_root = repo / "src" / "TrackpadCameraControl.Core"
+    for path in iter_cs(core_root):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        rel = path.relative_to(repo)
+        m = CORE_FORBIDDEN.search(text)
+        if m:
+            failures.append(
+                f"{rel}: core library must not reference the game ({m.group(0).strip()})"
+            )
+        if MOD_APPKIT.search(text):
+            failures.append(f"{rel}: core library must not contain AppKit/Multitouch P/Invoke")
+
     mod_root = repo / "mod"
     for path in iter_cs(mod_root):
         text = path.read_text(encoding="utf-8", errors="replace")
@@ -86,7 +106,6 @@ def main() -> int:
             if top == "Apply" and is_adapter:
                 continue
             if PURE_DIR_FORBIDDEN_USING.search(text) or PURE_DIR_APPKIT.search(text):
-                # Allow HAS_CITIES blocks in Game* / Cities* already skipped; flag pure files
                 if "using UnityEngine" in text or "using ICities" in text or "using HarmonyLib" in text:
                     failures.append(
                         f"{rel}: pure {top} file must not import Unity/ICities/Harmony/AppKit"
@@ -95,7 +114,7 @@ def main() -> int:
                     failures.append(f"{rel}: pure {top} file must not use AppKit P/Invoke")
 
     if not args.quiet:
-        print(f"layer-import-lint: scanned {lib_root.relative_to(repo)} and {mod_root.relative_to(repo)}")
+        print(f"layer-import-lint: scanned {lib_root.relative_to(repo)}, {core_root.relative_to(repo)} and {mod_root.relative_to(repo)}")
 
     if failures:
         print(f"layer-import-lint: FAIL ({len(failures)})", file=sys.stderr)

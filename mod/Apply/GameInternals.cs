@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-#if HAS_CITIES
 using ColossalFramework;
 using HarmonyLib;
-#endif
 
 namespace TrackpadCameraControl.Rewrite
 {
@@ -38,9 +36,7 @@ namespace TrackpadCameraControl.Rewrite
                 Camera.Touch();
                 BuildingPlacement.Touch();
                 KeymappingPanel.Touch();
-#if HAS_CITIES
                 Input.Touch();
-#endif
                 string[] missing;
                 lock (MissingMembers)
                 {
@@ -64,7 +60,6 @@ namespace TrackpadCameraControl.Rewrite
         /// <summary>CameraController: where the camera is heading, and its key bindings.</summary>
         public static class Camera
         {
-#if HAS_CITIES
             public static readonly FieldInfo TargetSize = Field(
                 typeof(CameraController),
                 "m_targetSize"
@@ -155,15 +150,6 @@ namespace TrackpadCameraControl.Rewrite
 
                 return keyField.GetValue(camera) as SavedInputKey;
             }
-#else
-            public static readonly FieldInfo TargetSize;
-            public static readonly FieldInfo CurrentSize;
-            public static readonly FieldInfo TargetPosition;
-            public static readonly FieldInfo CurrentPosition;
-            public static readonly FieldInfo TargetAngle;
-            public static readonly FieldInfo CurrentAngle;
-            public static readonly FieldInfo AngleVelocity;
-#endif
 
             /// <summary>Forces the lookups above to run now.</summary>
             internal static bool Touch()
@@ -172,7 +158,6 @@ namespace TrackpadCameraControl.Rewrite
             }
         }
 
-#if HAS_CITIES
         /// <summary>The game methods the mod patches to share input with the game's camera.</summary>
         public static class Input
         {
@@ -226,12 +211,10 @@ namespace TrackpadCameraControl.Rewrite
                 return CameraScrollWheel != null;
             }
         }
-#endif
 
         /// <summary>BuildingTool: the angles its placement ghost is drawn with.</summary>
         public static class BuildingPlacement
         {
-#if HAS_CITIES
             private static readonly FieldInfo MouseAngle = Field(
                 typeof(BuildingTool),
                 "m_mouseAngle"
@@ -269,23 +252,17 @@ namespace TrackpadCameraControl.Rewrite
                     field.SetValue(target, value + delta);
                 }
             }
-#endif
 
             /// <summary>Forces the lookups above to run now.</summary>
             internal static bool Touch()
             {
-#if HAS_CITIES
                 return MouseAngle != null;
-#else
-                return false;
-#endif
             }
         }
 
         /// <summary>The Options pages' methods that run when key bindings change.</summary>
         public static class KeymappingPanel
         {
-#if HAS_CITIES
             // Refreshing is the key mapping page's own; resetting and clearing every binding are
             // buttons on the Misc page.
             public static readonly MethodInfo Refresh = PanelMethod(
@@ -321,47 +298,14 @@ namespace TrackpadCameraControl.Rewrite
 
                 return method;
             }
-#endif
 
             /// <summary>Forces the lookups above to run now. Needs Harmony to be loaded.</summary>
             internal static bool Touch()
             {
-#if HAS_CITIES
                 return Refresh != null;
-#else
-                return false;
-#endif
             }
         }
 
-        /// <summary>OptionsMainPanel: jumping to one mod's page.</summary>
-        public static class OptionsPanel
-        {
-            /// <summary>
-            /// Calls the panel's <c>SelectMod(string)</c>. The panel is looked up by its own type so
-            /// a stand-in panel works in tests. Throws what the panel throws.
-            /// </summary>
-            public static bool SelectMod(object panel, string modName)
-            {
-                if (panel == null)
-                {
-                    return false;
-                }
-
-                MethodInfo method = panel
-                    .GetType()
-                    .GetMethod("SelectMod", AnyInstance, null, new Type[] { typeof(string) }, null);
-                if (method == null)
-                {
-                    return false;
-                }
-
-                method.Invoke(panel, new object[] { modName });
-                return true;
-            }
-        }
-
-#if HAS_CITIES
         /// <summary>
         /// UIComponent: the game's own delivery of the mouse wheel to the control under the
         /// pointer. Used by the dev game tests to send a wheel event the way the game does.
@@ -422,58 +366,7 @@ namespace TrackpadCameraControl.Rewrite
                 return true;
             }
         }
-#endif
 
-        /// <summary>
-        /// x, y and z of a vector held as an object, so the camera adapter also builds without the
-        /// game's assemblies.
-        /// </summary>
-        public static class Vectors
-        {
-            public static float Get(object vector, int index)
-            {
-                if (vector == null)
-                {
-                    return float.NaN;
-                }
-
-                FieldInfo f = vector.GetType().GetField(ComponentName(index));
-                if (f == null)
-                {
-                    return float.NaN;
-                }
-
-                return (float)f.GetValue(vector);
-            }
-
-            /// <summary>Returns the vector with one component replaced (a boxed copy).</summary>
-            public static object With(object vector, Type vectorType, int index, float value)
-            {
-                if (vector == null)
-                {
-                    vector = Activator.CreateInstance(vectorType);
-                }
-
-                FieldInfo f = vectorType.GetField(ComponentName(index));
-                if (f == null)
-                {
-                    return vector;
-                }
-
-                object boxed = vector;
-                f.SetValue(boxed, value);
-                return boxed;
-            }
-
-            private static string ComponentName(int index)
-            {
-                return index == 0 ? "x"
-                    : index == 1 ? "y"
-                    : "z";
-            }
-        }
-
-#if HAS_CITIES
         private static MethodInfo Method(Type type, string name)
         {
             MethodInfo method = null;
@@ -493,7 +386,6 @@ namespace TrackpadCameraControl.Rewrite
 
             return method;
         }
-#endif
 
         private static FieldInfo Field(Type type, string name)
         {

@@ -7,7 +7,6 @@ namespace TrackpadCameraControl.Rewrite
 
         public bool IsMenuOrOptionsOpen()
         {
-#if HAS_CITIES
             try
             {
                 if (ColossalFramework.UI.UIView.HasModalInput())
@@ -28,13 +27,11 @@ namespace TrackpadCameraControl.Rewrite
             {
                 ModLog.WarnOnce("GameUiContext.IsMenuOrOptionsOpen", ex);
             }
-#endif
             return false;
         }
 
         public bool IsPointerOverSelectedUi()
         {
-#if HAS_CITIES
             try
             {
                 return GameUiSelection.IsPointerOverSelectedWindow();
@@ -43,13 +40,11 @@ namespace TrackpadCameraControl.Rewrite
             {
                 ModLog.WarnOnce("GameUiContext.IsPointerOverSelectedUi", ex);
             }
-#endif
             return false;
         }
 
         public bool IsGameFocused()
         {
-#if HAS_CITIES
             try
             {
                 return UnityEngine.Application.isFocused;
@@ -59,9 +54,6 @@ namespace TrackpadCameraControl.Rewrite
                 ModLog.WarnOnce("GameUiContext.IsGameFocused", ex);
                 return true;
             }
-#else
-            return true;
-#endif
         }
     }
 }
