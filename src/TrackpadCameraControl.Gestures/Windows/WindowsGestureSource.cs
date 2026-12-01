@@ -10,7 +10,11 @@ namespace TrackpadCameraControl.Gestures
     /// mapper and queues what comes out. Fail soft when a piece is missing. Optional capture
     /// gate and precise-scroll callback keep game policy out of this type.
     /// </summary>
-    public sealed class WindowsGestureSource : IGestureSource, IFramePumpedSource, IDisposable
+    public sealed class WindowsGestureSource
+        : IGestureSource,
+            IFramePumpedSource,
+            IDiagnosticSource,
+            IDisposable
     {
         // The share of the movement still owed that each rendered frame passes to the camera.
         // Windows hands a gesture over in steps a frame apart or more; without this the camera
@@ -237,6 +241,17 @@ namespace TrackpadCameraControl.Gestures
 
             _viewport = viewport;
             Say("Direct Manipulation ready");
+            if (_trace.Enabled)
+            {
+                System.Threading.Thread thread = System.Threading.Thread.CurrentThread;
+                Say(
+                    "threads: window messages on thread "
+                        + thread.ManagedThreadId
+                        + " ("
+                        + (thread.Name ?? "unnamed")
+                        + ")"
+                );
+            }
             StartTwist();
         }
 

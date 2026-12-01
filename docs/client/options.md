@@ -39,6 +39,11 @@ Tick **Show debug panel** to get a small floating window while a city is loaded.
 
 If a slider in Options looks out of date after you changed it in the debug panel, close Options and open it again.
 
+At the bottom of the debug panel:
+
+- **Copy** puts the mod's version on the clipboard, to paste into a bug report. Tick **Include system info** to add your system and the mod versions.
+- **Diagnostic log** is off unless you tick it, and is best left off for normal play. Ticked, the mod writes a line for every gesture to the game's log file, which helps work out why a gesture misbehaves on a particular trackpad. Untick it when you have what you need.
+
 ## When a menu or window is open
 
 - While Options or another full-screen menu is open, the camera does not move. Two-finger scrolling belongs to the menu.

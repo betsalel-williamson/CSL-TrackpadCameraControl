@@ -14,6 +14,7 @@ namespace TrackpadCameraControl.Rewrite
         private IGestureSource _source;
         private int _reconnectCooldown;
         private bool _loggedUnsupportedCapture;
+        private bool _diagnosticsSynced;
 
         public GesturePipeline(ModSettings settings, IGestureSource source)
             : this(settings, source, GameServices.CreateCamera(), GameServices.SelectionOrNone) { }
@@ -54,6 +55,7 @@ namespace TrackpadCameraControl.Rewrite
 
         public void SetSource(IGestureSource source)
         {
+            _diagnosticsSynced = false;
             if (_source != null)
             {
                 _source.Disconnect();
@@ -68,6 +70,8 @@ namespace TrackpadCameraControl.Rewrite
             {
                 return;
             }
+
+            SyncDiagnostics();
 
             if (_source is InjectGestureSource inject)
             {
@@ -174,6 +178,25 @@ namespace TrackpadCameraControl.Rewrite
             return false;
         }
 
+        // Detailed logging follows the player's switch (always on in a dev build). Checked each
+        // tick so the switch takes effect at once; it costs one comparison when nothing changed.
+        private void SyncDiagnostics()
+        {
+            bool want = BuildIdentity.IsDevBuild || _settings.DiagnosticLogging;
+            if (want == ModLog.Diagnostics && _diagnosticsSynced)
+            {
+                return;
+            }
+
+            ModLog.Diagnostics = want;
+            _diagnosticsSynced = true;
+            IDiagnosticSource diagnostic = _source as IDiagnosticSource;
+            if (diagnostic != null)
+            {
+                diagnostic.Verbose = want;
+            }
+        }
+
         /// <summary>
         /// Once per rendered frame, on the game's main thread: lets a source that collects its
         /// gestures on demand do so. Does not touch the camera.
@@ -278,7 +301,6 @@ namespace TrackpadCameraControl.Rewrite
                 VanillaCameraSuppress.PreciseTrackpadScroll = precise;
             };
             windows.Log = line => ModLog.Info("capture: " + line);
-            windows.Verbose = BuildIdentity.IsDevBuild;
             return windows;
         }
 

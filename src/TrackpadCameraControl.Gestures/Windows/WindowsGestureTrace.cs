@@ -32,12 +32,22 @@ namespace TrackpadCameraControl.Gestures
 
         public void Coasting()
         {
+            if (!Enabled)
+            {
+                return;
+            }
+
             _coasting = true;
         }
 
         /// <summary>A frame was passed on to the camera.</summary>
         public void Passed(GestureFrame frame)
         {
+            if (!Enabled)
+            {
+                return;
+            }
+
             _frames++;
             _panX += frame.centroidDeltaX;
             _panY += frame.centroidDeltaY;

@@ -353,54 +353,24 @@ namespace TrackpadCameraControl.Rewrite
             float actionsY = _nextY;
 
             const float includeBoxW = 180f;
-            UICheckBox includeBox = _root.AddUIComponent<UICheckBox>();
-            includeBox.width = includeBoxW;
-            includeBox.height = 20f;
-            includeBox.relativePosition = new Vector3(
+            float checkY = actionsY + (FooterCopyButtonHeight - 20f) * 0.5f;
+            AddFooterCheck(
                 Col0,
-                actionsY + (FooterCopyButtonHeight - 20f) * 0.5f
+                checkY,
+                includeBoxW,
+                "Include system info",
+                "Include OS, devices, and assembly versions when copying",
+                x => x == null || x.IncludeSystemInfoInCopy,
+                (x, v) => x.IncludeSystemInfoInCopy = v
             );
-            UISprite uncheckedSprite = includeBox.AddUIComponent<UISprite>();
-            uncheckedSprite.spriteName = "check-unchecked";
-            uncheckedSprite.size = new Vector2(16f, 16f);
-            uncheckedSprite.relativePosition = Vector3.zero;
-            includeBox.checkedBoxObject = includeBox.AddUIComponent<UISprite>();
-            ((UISprite)includeBox.checkedBoxObject).spriteName = "check-checked";
-            includeBox.checkedBoxObject.size = new Vector2(16f, 16f);
-            includeBox.checkedBoxObject.relativePosition = Vector3.zero;
-            UILabel includeLabel = includeBox.AddUIComponent<UILabel>();
-            includeLabel.text = "Include system info";
-            includeLabel.tooltip = "Include OS, devices, and assembly versions when copying";
-            includeLabel.relativePosition = new Vector3(22f, 2f);
-            includeBox.label = includeLabel;
-            includeBox.tooltip = includeLabel.tooltip;
-            ModSettings settings = DebugHost.Editor != null ? DebugHost.Editor.Settings : null;
-            includeBox.isChecked = settings == null || settings.IncludeSystemInfoInCopy;
-            includeBox.eventCheckChanged += (c, v) =>
-            {
-                if (
-                    _handlingSettingsChanged
-                    || DebugHost.Editor == null
-                    || DebugHost.Editor.Settings == null
-                )
-                {
-                    return;
-                }
-
-                DebugHost.Editor.Settings.IncludeSystemInfoInCopy = v;
-                FeelEditor.FlushStore(false);
-                FeelEditor.NotifyChanged();
-            };
-            AssignTabOrder(includeBox);
-            NumericTextFieldUi.WireTabStop(includeBox, tabScope: _root);
-            RegisterCheck(
-                includeBox,
-                () =>
-                {
-                    ModSettings copySettings =
-                        DebugHost.Editor != null ? DebugHost.Editor.Settings : null;
-                    return copySettings == null || copySettings.IncludeSystemInfoInCopy;
-                }
+            AddFooterCheck(
+                Col1,
+                checkY,
+                FieldColumnW,
+                "Diagnostic log",
+                "Log every gesture to the game's log, to work out a problem. Leave off for normal play.",
+                x => x != null && x.DiagnosticLogging,
+                (x, v) => x.DiagnosticLogging = v
             );
 
             float copyX = Col0 + includeBoxW + 8f;
@@ -428,6 +398,59 @@ namespace TrackpadCameraControl.Rewrite
                 label.PerformLayout();
                 _nextY += Mathf.Max(18f, label.height + 4f);
             }
+        }
+
+        // A check box in the footer row, bound to one setting.
+        private static void AddFooterCheck(
+            float x,
+            float y,
+            float width,
+            string text,
+            string tooltip,
+            Func<ModSettings, bool> get,
+            Action<ModSettings, bool> set
+        )
+        {
+            UICheckBox box = _root.AddUIComponent<UICheckBox>();
+            box.width = width;
+            box.height = 20f;
+            box.relativePosition = new Vector3(x, y);
+            UISprite uncheckedSprite = box.AddUIComponent<UISprite>();
+            uncheckedSprite.spriteName = "check-unchecked";
+            uncheckedSprite.size = new Vector2(16f, 16f);
+            uncheckedSprite.relativePosition = Vector3.zero;
+            box.checkedBoxObject = box.AddUIComponent<UISprite>();
+            ((UISprite)box.checkedBoxObject).spriteName = "check-checked";
+            box.checkedBoxObject.size = new Vector2(16f, 16f);
+            box.checkedBoxObject.relativePosition = Vector3.zero;
+            UILabel label = box.AddUIComponent<UILabel>();
+            label.text = text;
+            label.tooltip = tooltip;
+            label.relativePosition = new Vector3(22f, 2f);
+            box.label = label;
+            box.tooltip = tooltip;
+            box.isChecked = get(DebugHost.Editor != null ? DebugHost.Editor.Settings : null);
+            box.eventCheckChanged += (c, v) =>
+            {
+                if (
+                    _handlingSettingsChanged
+                    || DebugHost.Editor == null
+                    || DebugHost.Editor.Settings == null
+                )
+                {
+                    return;
+                }
+
+                set(DebugHost.Editor.Settings, v);
+                FeelEditor.FlushStore(false);
+                FeelEditor.NotifyChanged();
+            };
+            AssignTabOrder(box);
+            NumericTextFieldUi.WireTabStop(box, tabScope: _root);
+            RegisterCheck(
+                box,
+                () => get(DebugHost.Editor != null ? DebugHost.Editor.Settings : null)
+            );
         }
 
         private static void AddSection(string title)

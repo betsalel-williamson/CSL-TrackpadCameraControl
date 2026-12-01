@@ -2,11 +2,13 @@
 # Build the mod on the Mac and install it into Cities: Skylines inside a Parallels
 # Windows VM. Nothing is compiled in Windows: the net35 DLLs built here load there as-is.
 #
-# Usage: scripts/install-mod-vm.sh [--launch] [--log] [--no-build]
+# Usage: scripts/install-mod-vm.sh [--launch] [--log] [--no-build] [--release]
 #   --launch    start the game afterwards (directly, skipping the Paradox launcher,
 #               which does not open a window on Windows-on-ARM)
 #   --log       print the tail of the mod's dev log from the VM and exit
 #   --no-build  install what is already in mod/bin
+#   --release   build as it ships: no dev tools, no dev log, product version in the title
+#               (the in-game scenarios need a dev build, the default)
 # Env: TCC_VM (default "Windows 11"), CitiesManaged (Mac game's Managed folder).
 #
 # First run adds one read-only Parallels shared folder ("tcc-stage") pointing at
@@ -24,13 +26,15 @@ STEAM_APP_ID=255710
 LAUNCH=0
 LOG_ONLY=0
 BUILD=1
+DEV_IDENTITY=true
 for arg in "$@"; do
   case "$arg" in
     --launch) LAUNCH=1 ;;
     --log) LOG_ONLY=1 ;;
     --no-build) BUILD=0 ;;
+    --release) DEV_IDENTITY=false ;;
     -h | --help)
-      sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -75,7 +79,7 @@ if [[ "$BUILD" == "1" ]]; then
   fi
   # SkipModDeploy: do not also overwrite the Mac game's copy of the mod.
   dotnet build "${ROOT}/mod/TrackpadCameraControl.Rewrite.csproj" -c Release \
-    "-p:CitiesManaged=${MANAGED}" -p:SkipModDeploy=true -p:DevBuildIdentity=true
+    "-p:CitiesManaged=${MANAGED}" -p:SkipModDeploy=true "-p:DevBuildIdentity=${DEV_IDENTITY}"
 fi
 
 OUT="${ROOT}/mod/bin/Release/net35"
