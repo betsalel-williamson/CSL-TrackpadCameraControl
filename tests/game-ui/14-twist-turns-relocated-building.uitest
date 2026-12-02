@@ -8,3 +8,4 @@ gesture twist 8
 expect-ghost-turned
 expect-camera-still
 tool-default
+expect-info-panel-opens

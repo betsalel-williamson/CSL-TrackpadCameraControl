@@ -611,6 +611,87 @@ namespace TrackpadCameraControl.Rewrite
                 case "dump-pointer":
                     ModLog.Info("uitest: dump pointer " + GameUiSelection.DescribeForTests());
                     break;
+                case "expect-info-panel-opens":
+                {
+                    // Opens a purchased building's info panel the way a click on it does, and
+                    // checks it stays open with the default tool still in hand.
+                    Building[] all = BuildingManager.instance.m_buildings.m_buffer;
+                    ushort id = 0;
+                    for (ushort i = 1; i < all.Length && id == 0; i++)
+                    {
+                        if (
+                            (all[i].m_flags & Building.Flags.Created) != 0
+                            && all[i].Info != null
+                            && all[i].Info.m_buildingAI is PlayerBuildingAI
+                        )
+                        {
+                            id = i;
+                        }
+                    }
+
+                    if (a != null)
+                    {
+                        id = (ushort)Number(a);
+                    }
+
+                    if (id == 0)
+                    {
+                        error[0] = "no purchased building in this city";
+                        break;
+                    }
+
+                    InstanceID target = default(InstanceID);
+                    target.Building = id;
+                    DefaultTool.OpenWorldInfoPanel(target, all[id].m_position);
+                    yield return new WaitForSeconds(1f);
+                    ToolBase now = ToolsModifierControl.toolController.CurrentTool;
+                    bool open = WorldInfoPanel.AnyWorldInfoPanelOpen();
+                    BuildingTool placing = ToolsModifierControl.GetTool<BuildingTool>();
+                    ModLog.Info(
+                        "uitest: info panel for building "
+                            + id
+                            + " ("
+                            + all[id].Info.name
+                            + ") open="
+                            + open
+                            + " tool="
+                            + now.GetType().Name
+                            + " relocate="
+                            + (placing != null ? placing.m_relocate : 0)
+                    );
+                    if (!open || !(now is DefaultTool))
+                    {
+                        error[0] =
+                            "the info panel did not stay open (open="
+                            + open
+                            + ", tool="
+                            + now.GetType().Name
+                            + ")";
+                    }
+
+                    if (b != "stay")
+                    {
+                        WorldInfoPanel.HideAllWorldInfoPanels();
+                    }
+
+                    break;
+                }
+                case "relocate-via-panel":
+                {
+                    // Starts a relocation the way a player does: the info panel's own Relocate.
+                    CityServiceWorldInfoPanel panel = UIView.library.Get<CityServiceWorldInfoPanel>(
+                        typeof(CityServiceWorldInfoPanel).Name
+                    );
+                    if (panel == null || !panel.component.isVisible)
+                    {
+                        error[0] = "the city service info panel is not open";
+                        break;
+                    }
+
+                    panel.OnRelocateBuilding();
+                    yield return new WaitForSeconds(1f);
+                    break;
+                }
                 case "dump-tool":
                 {
                     // What a click on the city would go to, and whether the game thinks the
