@@ -75,23 +75,24 @@ WorkshopStagingArea/<guid>/
 ### Steps
 
 1. Quit Cities. Build the release package (`scripts/package-release.sh`) if `dist/` does not hold this version's zip.
-2. Keep `Addons/Mods/TrackpadCameraControl` **absent** so only the Workshop row appears: move it aside if it is there. Do **not** click **Share** on a local row.
-3. Stay subscribed to your own Workshop item. If **Update** is missing, add Steam launch option `--refreshWorkshop` (exact spelling).
-4. Start Cities → Content Manager → Mods → Workshop row → **Update** → folder icon. This creates the staging folder for the existing item, which is what keeps the upload on the same Workshop ID.
-5. `./scripts/stage-workshop-update.sh`. With no local Mods copy it fills the staging folder from the release zip, and backs up what was there under `_backups/`.
-6. Back in the Update dialog: paste the title, description and change note from the zip's `Steam/` text files, then click **Update** and wait for **Committing changes**.
-7. Confirm the new change note on the Workshop page; remove `--refreshWorkshop`.
+2. Keep `Addons/Mods/TrackpadCameraControl` **absent** so only the Workshop row appears: move it aside if it is there. A local row offers **Share**, and Share creates a second Workshop item.
+3. Start Cities with the Steam launch option `--refreshWorkshop` and open Content Manager → Mods. **Update** is the same button as Share, beside Options on the Workshop row. The game shows it only once Steam's details for the item have arrived and the signed-in Steam account is the item's author, so it can be missing for a while after the list opens; reopen Content Manager if it does not appear.
+4. Click **Update**. The game creates a staging folder under `WorkshopStagingArea/` with a name of its own choosing and copies the current Workshop files into it.
+5. `./scripts/stage-workshop-update.sh`. It finds the newest staging folder, backs up what the game put there under `_backups/`, and fills it with the release: from the release zip when there is no local Mods copy.
+6. Fill the dialog **before** pressing Update: it sends whatever its three boxes hold, and they can open holding the item's ID. Title from `Steam/title.txt`, description from `Steam/update-dialog-description.txt` (one line; the box keeps no line breaks), change note from `Steam/change-note.txt`.
+7. Click **Update** and wait for **Committing changes**.
+8. On the item's Steam page: paste `Steam/workshop-page-description.txt` (already in Steam's markup) as the description, and set the tags from `Steam/tags.txt`.
 
 ## Release package
 
 `scripts/package-release.sh` builds the release (non-dev) mod and writes `dist/TrackpadCameraControl-<version>.zip`:
 
-| In the zip               | What it is                                                                                   |
-| ------------------------ | -------------------------------------------------------------------------------------------- |
-| `TrackpadCameraControl/` | The mod: the three DLLs, `CitiesHarmony.API.dll` and the preview image (Workshop `Content/`) |
-| `Steam/`                 | Title, short and long description, change note and tags as text files, and the preview image |
-| `Guide/`                 | The player guide as Markdown with its pictures                                               |
-| `RELEASE-NOTES.md`       | What's new in this version and the known issues, as players read it                          |
+| In the zip               | What it is                                                                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `TrackpadCameraControl/` | The mod: the three DLLs, `CitiesHarmony.API.dll` and the preview image (Workshop `Content/`)                                               |
+| `Steam/`                 | Title, the one-line description for the Update dialog, the page description in Steam's markup, change note and tags, and the preview image |
+| `Guide/`                 | The player guide as Markdown with its pictures                                                                                             |
+| `RELEASE-NOTES.md`       | What's new in this version and the known issues, as players read it                                                                        |
 
 `scripts/release-texts.mjs` writes the text files from [Workshop storefront](./workshop-storefront.md) and the player guide's What's new page (`docs/client/whats-new.md`). It fails when any of them is not for the version in `package.json`, so a stale description cannot ship.
 

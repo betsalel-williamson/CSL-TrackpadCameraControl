@@ -43,7 +43,7 @@ Trackpad camera — pan, pinch zoom, orbit. Middle-mouse orbit still works. macO
 
 ## Workshop long description
 
-Paste into the Workshop description field (adjust version notes as needed):
+The description for the item's page on Steam. It is kept here as plain text; `scripts/release-texts.mjs` turns it into Steam's markup (headings and lists) for the release zip, because plain text pasted on Steam loses its shape. Do not paste it into the game's Update dialog: that box keeps no line breaks, and takes the short description instead.
 
 ```text
 Version 1.1.0 — Windows support. Precision Touchpad pan, pinch zoom, twist and Alt-orbit. The title no longer says "(macOS)".
@@ -71,7 +71,7 @@ Getting started
 4. Two-finger drag to pan, pinch to zoom, twist to rotate, Option (⌥) or Alt + two-finger drag to orbit
 5. Options → Trackpad Camera Control to change Sensitivity or Slow / Default / Fast
 
-If gestures do nothing: keep the game focused. On a Mac, turn off Mission Control / three-finger swipes stealing the trackpad. On Windows, check the touchpad is a Precision Touchpad (player guide on GitHub).
+If gestures do nothing: keep the game focused. On a Mac, turn off Mission Control / three-finger swipes stealing the trackpad. On Windows, check the touchpad is a Precision Touchpad. The player guide has more.
 
 Compatibility (tested platforms)
 • We only claim what we (or you) have playtested.
@@ -90,7 +90,7 @@ Scope
 • Trackpad gesture input only — not a full camera suite (saved views, zoom-limit overhaul, free-cam).
 
 Conflicts
-• macOS Mission Control / system gestures can steal multitouch — see the player guide on GitHub if gestures do nothing
+• macOS Mission Control / system gestures can steal multitouch — see the player guide if gestures do nothing
 
 Known issues
 • Windows is new and tested on one setup. If a gesture misbehaves on your touchpad, tick Diagnostic log in the debug panel, repeat it, and send the Copy report.
@@ -100,11 +100,18 @@ Known issues (not caused by this mod)
 • On Mac, Cities/Steam/Unity sometimes show the macOS arrow instead of (or on top of) the in-game cursor after launch, or after Shift-Tab to the Steam overlay and back. This is a Steam/launcher/Unity quirk on the Mac that the mod does not control.
 • Workaround: Shift-Tab out of the Steam overlay back into the game (or Cmd-Tab once) so the in-game cursor returns. Gestures still work when the game window is focused.
 
-Source / issues
-https://github.com/betsalel-williamson/CSL-TrackpadCameraControl
+Player guide: https://betsalel-williamson.github.io/CSL-TrackpadCameraControl/
+Support on Discord, as best I can: https://discord.gg/HTav7ARPs2
+Source and issues: https://github.com/betsalel-williamson/CSL-TrackpadCameraControl
+
+Enjoying the mod? Please rate it, add it to your favorites and leave a comment: it helps other players find it.
+
+Tags: trackpad · touchpad · mac · macos · macbook · windows · precision touchpad · camera · pinch · orbit · pan · zoom · gesture · laptop · multitouch
 ```
 
 ## Tags and SEO keywords
+
+The Workshop page carries these as a `Tags:` line at the end of its description, because the game's Update dialog resets the item's Steam tags to `Mod` on every upload. That line and the Discord support link are part of the long description above: keep them there, or the next release drops them from the page.
 
 Primary (Workshop tags + description body + README):
 
