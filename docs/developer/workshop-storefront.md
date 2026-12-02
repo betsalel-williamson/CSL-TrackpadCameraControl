@@ -100,6 +100,8 @@ Known issues (not caused by this mod)
 • On Mac, Cities/Steam/Unity sometimes show the macOS arrow instead of (or on top of) the in-game cursor after launch, or after Shift-Tab to the Steam overlay and back. This is a Steam/launcher/Unity quirk on the Mac that the mod does not control.
 • Workaround: Shift-Tab out of the Steam overlay back into the game (or Cmd-Tab once) so the in-game cursor returns. Gestures still work when the game window is focused.
 
+A lot of work went into testing, but if you find a bug, please report it on GitHub (link below) with your mod list and the debug panel's Copy report (tick Include system info first). For a gesture that misbehaves, tick Diagnostic log in the debug panel, repeat the gesture, and attach the game's log file: Player.log in ~/Library/Logs/Unity on a Mac, output_log.txt in the game's Cities_Data folder on Windows.
+
 Player guide: https://betsalel-williamson.github.io/CSL-TrackpadCameraControl/
 Support on Discord, as best I can: https://discord.gg/HTav7ARPs2
 Source and issues: https://github.com/betsalel-williamson/CSL-TrackpadCameraControl
