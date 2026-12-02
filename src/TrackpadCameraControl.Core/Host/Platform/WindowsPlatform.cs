@@ -25,8 +25,13 @@ namespace TrackpadCameraControl.Rewrite
 
         public override void AppendInputDevices(StringBuilder sb)
         {
-            // Windows recognises the gestures; the mod never sees the devices themselves.
+            // Windows recognises the gestures; the list says which devices it has to do it with.
             sb.AppendLine("Trackpad capture: Windows touchpad gestures (pan, pinch, twist)");
+            WindowsInputDevices.Failed = ModLog.WarnOnce;
+            if (!WindowsInputDevices.AppendInputDevices(sb))
+            {
+                base.AppendInputDevices(sb);
+            }
         }
     }
 }

@@ -68,10 +68,26 @@ namespace TrackpadCameraControl.Rewrite.Tests
             Assert.Equal("", sb.ToString());
             new OtherPlatform().AppendInputDevices(sb);
             Assert.Contains("cannot be listed", sb.ToString());
+        }
 
-            sb.Length = 0;
-            new WindowsPlatform().AppendInputDevices(sb);
-            Assert.Contains("Windows touchpad gestures", sb.ToString());
+        [Fact]
+        public void WindowsDeviceLine_ShowsNameAndIds()
+        {
+            Assert.Equal(
+                "05AC:0324",
+                WindowsInputDevices.IdsFromPath(
+                    @"\\?\HID#VID_05AC&PID_0324&MI_01#7&1a2b&0&0000#{guid}"
+                )
+            );
+            Assert.Equal("046D:C24E", WindowsInputDevices.IdsFromPath("hid#vid_046d&pid_c24e#x"));
+            Assert.Null(WindowsInputDevices.IdsFromPath(@"\\?\ACPI#PNP0303#4&1"));
+            Assert.Null(WindowsInputDevices.IdsFromPath(null));
+            Assert.Equal(
+                "Magic Trackpad (05AC:0324)",
+                WindowsInputDevices.FormatDevice("Magic Trackpad", "05AC:0324")
+            );
+            Assert.Equal("05AC:0324", WindowsInputDevices.FormatDevice(null, "05AC:0324"));
+            Assert.Equal("(unnamed)", WindowsInputDevices.FormatDevice(null, null));
         }
     }
 }

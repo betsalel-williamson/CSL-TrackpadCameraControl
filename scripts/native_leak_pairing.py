@@ -86,6 +86,7 @@ def analyze_source(path: str, source: str) -> list[str]:
     com_acquire = com_release = 0
     timer_set = timer_kill = 0
     context_create = context_destroy = 0
+    file_open = file_close = 0
     gchandle_field = False
     idisposable = False
 
@@ -132,6 +133,10 @@ def analyze_source(path: str, source: str) -> list[str]:
             context_create += 1
         if "DestroyInteractionContext(" in line:
             context_destroy += 1
+        if "CreateFileW(" in line and not leak_ok:
+            file_open += 1
+        if "CloseHandle(" in line:
+            file_close += 1
 
     if gch_alloc > gch_free:
         findings.append(
@@ -167,6 +172,8 @@ def analyze_source(path: str, source: str) -> list[str]:
             f"{path}: CreateInteractionContext ({context_create}) exceeds "
             f"DestroyInteractionContext ({context_destroy})"
         )
+    if file_open > file_close:
+        findings.append(f"{path}: CreateFileW ({file_open}) exceeds CloseHandle ({file_close})")
     return findings
 
 
