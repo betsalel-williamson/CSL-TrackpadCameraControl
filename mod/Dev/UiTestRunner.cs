@@ -423,8 +423,20 @@ namespace TrackpadCameraControl.Rewrite
 
                     break;
                 case "tool-default":
+                {
+                    // Ends a relocation the way cancelling it does: the building tool keeps
+                    // m_relocate after it is put away, and the game reads that as a relocation
+                    // still under way.
+                    BuildingTool placing = ToolsModifierControl.GetTool<BuildingTool>();
+                    if (placing != null)
+                    {
+                        ModLog.Info("uitest: tool-default relocate was " + placing.m_relocate);
+                        placing.m_relocate = 0;
+                    }
+
                     ToolsModifierControl.SetTool<DefaultTool>();
                     break;
+                }
                 case "ghost-dump":
                 case "ghost-remember":
                 case "expect-ghost-turned":
@@ -599,6 +611,32 @@ namespace TrackpadCameraControl.Rewrite
                 case "dump-pointer":
                     ModLog.Info("uitest: dump pointer " + GameUiSelection.DescribeForTests());
                     break;
+                case "dump-tool":
+                {
+                    // What a click on the city would go to, and whether the game thinks the
+                    // pointer is over its UI.
+                    ToolBase tool =
+                        ToolsModifierControl.toolController != null
+                            ? ToolsModifierControl.toolController.CurrentTool
+                            : null;
+                    BuildingTool placing = tool as BuildingTool;
+                    UIComponent modal = UIView.GetModalComponent();
+                    ModLog.Info(
+                        "uitest: dump tool "
+                            + (tool == null ? "none" : tool.GetType().Name)
+                            + (placing == null ? "" : " relocate=" + placing.m_relocate)
+                            + " insideUI="
+                            + (
+                                ToolsModifierControl.toolController != null
+                                && ToolsModifierControl.toolController.IsInsideUI
+                            )
+                            + " modal="
+                            + (modal == null ? "none" : modal.name)
+                            + " infoMode="
+                            + InfoManager.instance.CurrentMode
+                    );
+                    break;
+                }
                 default:
                     error[0] = "unknown step";
                     break;

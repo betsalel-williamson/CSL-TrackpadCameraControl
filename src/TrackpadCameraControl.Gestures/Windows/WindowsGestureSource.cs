@@ -192,6 +192,11 @@ namespace TrackpadCameraControl.Gestures
                 Start();
             }
 
+            if (_trace.Enabled && msg >= 0x0200 && msg <= 0x0205)
+            {
+                TraceMouse(msg);
+            }
+
             if (msg == WindowHook.WmInput && _contacts != null)
             {
                 if (_contacts.OnRawInput(lParam, Capturing()))
@@ -207,6 +212,34 @@ namespace TrackpadCameraControl.Gestures
             }
 
             return false;
+        }
+
+        private int _dragMoves;
+        private int _dragContacts;
+
+        // Dev trace: whether a button press reaches the window, how far the pointer moved while
+        // it was down, and how many touchpad contacts this source took meanwhile.
+        private void TraceMouse(uint msg)
+        {
+            if (msg == 0x0200)
+            {
+                _dragMoves++;
+            }
+            else if (msg == 0x0201 || msg == 0x0204)
+            {
+                _dragMoves = 0;
+                _dragContacts = 0;
+                Say("mouse: button down");
+            }
+            else if (msg == 0x0202 || msg == 0x0205)
+            {
+                Say(
+                    "mouse: button up after "
+                        + _dragMoves
+                        + " moves, contacts taken "
+                        + _dragContacts
+                );
+            }
         }
 
         private void OnTimer()
@@ -316,6 +349,7 @@ namespace TrackpadCameraControl.Gestures
                 return;
             }
 
+            _dragContacts++;
             _contactActive = true;
             _idleTicks = 0;
             _hook.StartTimer(TimerMs);
