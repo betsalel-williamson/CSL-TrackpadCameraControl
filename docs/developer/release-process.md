@@ -82,15 +82,42 @@ WorkshopStagingArea/<guid>/
 6. `./scripts/stage-workshop-update.sh` (fills that staging package; backs up under `_backups/`).
 7. Click **Update**, wait for **Committing changes** / Workshop page. Confirm a new change note on Steam; remove `--refreshWorkshop`.
 
+## Release package
+
+`scripts/package-release.sh` builds the release (non-dev) mod and writes `dist/TrackpadCameraControl-<version>.zip`:
+
+| In the zip               | What it is                                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------------- |
+| `TrackpadCameraControl/` | The mod: the three DLLs, `CitiesHarmony.API.dll` and the preview image (Workshop `Content/`) |
+| `Steam/`                 | Title, short and long description, change note and tags as text files, and the preview image |
+| `Guide/`                 | The player guide as Markdown with its pictures                                               |
+| `RELEASE-NOTES.md`       | This version's `CHANGELOG.md` section, then the known issues                                 |
+
+`scripts/release-texts.mjs` writes the text files from [Workshop storefront](./workshop-storefront.md), `CHANGELOG.md` and the known issues on the player guide's What's new page (`docs/client/whats-new.md`). It fails when any of them is not for the version in `package.json`, so a stale description cannot ship.
+
+CI cannot build the mod, so the zip is built on a maintainer's Mac and attached to the release the workflow made:
+
+```bash
+scripts/package-release.sh
+```
+
+```bash
+gh release upload v1.1.0 dist/TrackpadCameraControl-1.1.0.zip
+```
+
+`scripts/install-release.sh` puts a release into the game's Mods folder for the Workshop Update, moving whatever was there to `TrackpadCameraControl-backups` beside the Mods folder. With no argument it downloads the latest release; give it a tag, or the path of a zip built locally.
+
 ## Pre-ship checklist
 
 1. Land user-facing work on `main` with a `.changeset/*.md` when the product version should bump.
-2. Release workflow opens **`chore: version packages`** — merge it to bump `package.json` / `CHANGELOG.md`.
+2. Release workflow opens **`chore: version packages`** — merge it to bump `package.json` / `CHANGELOG.md`. The bump may instead be made in the release's own pull request with `npm run version-packages`; the workflow then finds no pending changesets on `main` and goes straight to the tag.
 3. Same workflow then tags (`vX.Y.Z`) and creates the GitHub Release (no separate skipped job).
 4. `dotnet test TrackpadCameraControl.sln` green (PR **Validate** check).
 5. `npm run docs` PASS.
 6. Default install (no `--dev`) — Options/Debug show product semver only.
 7. [In-game parity checklist](./in-game-parity-checklist.md) tier C signed off.
+8. Known issues on the player guide's What's new page are current; they go into the release notes.
+9. Build the release package, attach it to the GitHub Release, and install it for the Workshop Update.
 
 ## Related
 

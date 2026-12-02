@@ -92,6 +92,10 @@ Scope
 Conflicts
 • macOS Mission Control / system gestures can steal multitouch — see the player guide on GitHub if gestures do nothing
 
+Known issues
+• Windows is new and tested on one setup. If a gesture misbehaves on your touchpad, tick Diagnostic log in the debug panel, repeat it, and send the Copy report.
+• Windows: a two-finger drag pans; it is not a right-button drag. Mods that rotate on one (Move It) need your touchpad's own right-button press, or a mouse.
+
 Known issues (not caused by this mod)
 • On Mac, Cities/Steam/Unity sometimes show the macOS arrow instead of (or on top of) the in-game cursor after launch, or after Shift-Tab to the Steam overlay and back. This is a Steam/launcher/Unity quirk on the Mac that the mod does not control.
 • Workaround: Shift-Tab out of the Steam overlay back into the game (or Cmd-Tab once) so the in-game cursor returns. Gestures still work when the game window is focused.
@@ -139,6 +143,16 @@ Invite players (Workshop comments or GitHub issues) to report:
 
 Fold solid reports into the QA known-good table and refresh the Workshop description when the claim changes.
 
+## Change notes
+
+One per release, pasted into the Update dialog's change note. `scripts/release-texts.mjs` reads the block under the version being packaged.
+
+### 1.1.0
+
+```text
+1.1.0 — Windows support: Precision Touchpad pan, pinch zoom, twist and Alt-orbit. Title no longer says (macOS). Asks which copy to keep when two are switched on. Gestures over a window you have not pressed on move the camera. Diagnostic log switch for troubleshooting.
+```
+
 ## Updating the Workshop item for 1.1
 
 Done once, with the Update that carries 1.1, on the same Workshop item:
@@ -146,7 +160,9 @@ Done once, with the Update that carries 1.1, on the same Workshop item:
 1. Retitle the item to `Trackpad Camera Control` (drop `(macOS)`); the in-game title already has no tag.
 2. Replace the short and long descriptions with the text in this shard.
 3. Add the `windows` tag.
-4. Change note: `1.1.0 — Windows support (Precision Touchpad). Title no longer says (macOS).`
+4. Paste the 1.1.0 change note.
+
+The release zip carries all of these as text files under `Steam/` ([Release process](./release-process.md)).
 
 ## Player guide site
 

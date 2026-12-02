@@ -21,6 +21,14 @@ Trackpad Camera Control now works on Windows as well as on the Mac. Your setting
 
 The full list is in the [changelog](https://github.com/betsalel-williamson/CSL-TrackpadCameraControl/blob/main/CHANGELOG.md).
 
+## Known issues
+
+- **Windows in a virtual machine on a Mac:** the Mac's own trackpad reaches Windows as a mouse, so the gestures do not work there. Play the Mac version, or hand a separate trackpad to the virtual machine. [Install and first run](./install-and-first-run.md) has the details.
+- **Windows is new:** it has been tested on one setup, Windows 11 with an Apple Magic Trackpad. If a gesture misbehaves on your touchpad, tick Diagnostic log in the debug panel, repeat the gesture, and send the Copy report with your comment.
+- **Windows, right-button drags:** a two-finger drag pans the camera; it does not act as a right-button drag. Mods that rotate on one, such as Move It, need your touchpad's own right-button press, or a mouse.
+- **Linux:** not supported yet. The mod says so and offers to switch itself off.
+- **Mac pointer:** after launch, or after the Steam overlay, the macOS arrow can show instead of the game's pointer. This comes from the game and Steam, not the mod. Shift-Tab into the overlay and back brings the game's pointer back.
+
 ## Enjoying the mod?
 
 Please rate it, add it to your favorites and leave a comment on the [Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3796575080): it helps other players find it.

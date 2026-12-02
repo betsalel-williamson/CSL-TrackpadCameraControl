@@ -8,7 +8,7 @@ From the repository root:
 
 `./scripts/install-mod-local.sh`
 
-Overwrites **`Mods/TrackpadCameraControl`**. Content Manager shows one row: **Trackpad Camera Control**. Options and Debug titles show **product semver** (`1.0.0`) by default.
+Overwrites **`Mods/TrackpadCameraControl`**. Content Manager shows one row: **Trackpad Camera Control**. Options and Debug titles show **product semver** (`1.1.0`) by default.
 
 The folder must contain **`TrackpadCameraControl.dll`, `TrackpadCameraControl.Core.dll` and `TrackpadCameraControl.Gestures.dll`**. Missing either library is a Content Manager load failure.
 
