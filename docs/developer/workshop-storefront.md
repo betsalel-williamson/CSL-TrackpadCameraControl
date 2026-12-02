@@ -43,14 +43,19 @@ Trackpad camera — pan, pinch zoom, orbit. Middle-mouse orbit still works. macO
 
 ## Workshop long description
 
-The description for the item's page on Steam. It is kept here as plain text; `scripts/release-texts.mjs` turns it into Steam's markup (headings and lists) for the release zip, because plain text pasted on Steam loses its shape. Do not paste it into the game's Update dialog: that box keeps no line breaks, and takes the short description instead.
+The description on the item's Steam page, **word for word as it is live**. The page is the source of truth: when it is edited on Steam, paste the new text here in the same change, so the next release does not put an older wording back. It is plain text with `•` bullets, which is how the page is kept. Do not paste it into the game's Update dialog: that box keeps no line breaks, and takes the short description instead.
 
 ```text
-Version 1.1.0 — Windows support. Precision Touchpad pan, pinch zoom, twist and Alt-orbit. The title no longer says "(macOS)".
+Trackpad camera for Cities: Skylines I on macOS and Windows. Use your trackpad to pan, pinch zoom, rotate and orbit the camera. Mod doesn't interfere with a mouse, so play with both!
 
-Trackpad camera for Cities: Skylines I on macOS and Windows. Pan, pinch zoom, rotate and orbit from a laptop trackpad. A real mouse still works alongside (wheel zoom, middle-mouse orbit).
+Version 1.1.0 — Now with Windows Precision Touchpad support!! pan, pinch zoom, twist and Alt-orbit. The title no longer says "(macOS)".
 
-What you get
+• Windows is new and tested on one setup. If a gesture misbehaves on your touchpad, tick Diagnostic log in the debug panel, repeat it, and send the Copy report.
+
+Not supported
+• Linux — the mod says so when the game starts and offers to switch itself off. If you can help add Linux touchpad gesture support, please get in touch on GitHub.
+
+What this mod does:
 • Two-finger drag to pan, pinch to zoom, two-finger twist to rotate
 • Orbit: Option (⌥) + two-finger drag on a Mac, Alt + two-finger drag on Windows
 • While placing or relocating a building, twist turns the building instead of the camera
@@ -58,9 +63,7 @@ What you get
 • The game's own scroll-zoom is held back for trackpad scrolling while the mod is on (mouse wheel still zooms)
 
 Requires
-• Cities: Skylines I
 • Cities Harmony
-  https://steamcommunity.com/sharedfiles/filedetails/?id=2040656402
 • macOS: any Mac trackpad
 • Windows: Windows 10 or later and a Precision Touchpad (Settings → Bluetooth & devices → Touchpad shows the gesture options when you have one)
 
@@ -71,49 +74,41 @@ Getting started
 4. Two-finger drag to pan, pinch to zoom, twist to rotate, Option (⌥) or Alt + two-finger drag to orbit
 5. Options → Trackpad Camera Control to change Sensitivity or Slow / Default / Fast
 
-If gestures do nothing: keep the game focused. On a Mac, turn off Mission Control / three-finger swipes stealing the trackpad. On Windows, check the touchpad is a Precision Touchpad. The player guide has more.
-
 Compatibility (tested platforms)
 • We only claim what we (or you) have playtested.
 • macOS: macOS 26.5.2 / Mac14,2 (M2 Air); macOS 26.6.2 / Mac17,6.
 • Windows: Windows 11 on ARM with an Apple Magic Trackpad on a Precision Touchpad driver. Laptop touchpads are not yet tested by us — reports welcome.
 • Windows inside Parallels on a Mac: the Mac's built-in trackpad reaches Windows as a mouse, so gestures do not work there. Play the Mac version, or use an external trackpad passed through to Windows.
 
-Share your setup
-• Leave a Workshop comment or open a GitHub issue with: OS version, computer model, which trackpad, and which gestures work (pan / pinch / orbit / rotate).
-• That helps us expand the known-good list for everyone.
-
-Not supported
-• Linux — the mod says so when the game starts and offers to switch itself off. If you can help add Linux touchpad gesture support, please get in touch on GitHub.
-
-Scope
-• Trackpad gesture input only — not a full camera suite (saved views, zoom-limit overhaul, free-cam).
-
-Conflicts
-• macOS Mission Control / system gestures can steal multitouch — see the player guide if gestures do nothing
-
 Known issues
-• Windows is new and tested on one setup. If a gesture misbehaves on your touchpad, tick Diagnostic log in the debug panel, repeat it, and send the Copy report.
-• Windows: a two-finger drag pans; it is not a right-button drag. Mods that rotate on one (Move It) need your touchpad's own right-button press, or a mouse.
+• Windows: when trying to rotate a building while moving, a two-finger drag pans the camera instead of rotating the building; it is not a right-button drag. Mods that rotate on one (Move It) need your touchpad's own right-button press, or a mouse.
 
 Known issues (not caused by this mod)
 • On Mac, Cities/Steam/Unity sometimes show the macOS arrow instead of (or on top of) the in-game cursor after launch, or after Shift-Tab to the Steam overlay and back. This is a Steam/launcher/Unity quirk on the Mac that the mod does not control.
 • Workaround: Shift-Tab out of the Steam overlay back into the game (or Cmd-Tab once) so the in-game cursor returns. Gestures still work when the game window is focused.
 
-A lot of work went into testing, but if you find a bug, please report it on GitHub (link below) with your mod list and the debug panel's Copy report (tick Include system info first). For a gesture that misbehaves, tick Diagnostic log in the debug panel, repeat the gesture, and attach the game's log file: Player.log in ~/Library/Logs/Unity on a Mac, output_log.txt in the game's Cities_Data folder on Windows.
+--- Links ---
 
 Player guide: https://betsalel-williamson.github.io/CSL-TrackpadCameraControl/
-Support on Discord, as best I can: https://discord.gg/HTav7ARPs2
+
+Community discussion (Discord): https://discord.com/channels/1024242828114673724/1546919547892932638
+
 Source and issues: https://github.com/betsalel-williamson/CSL-TrackpadCameraControl
 
-Enjoying the mod? Please rate it, add it to your favorites and leave a comment: it helps other players find it.
+Enjoying Trackpad Camera Control? Please rate it, add it to your favorites and leave a comment: it helps other players find it, and every comment is read.
+
+--- Support ---
+
+A lot of work went into testing, but if you find a bug, please report it on GitHub (link below) with your mod list and the debug panel's Copy report (tick Include system info first). For a gesture that misbehaves, tick Diagnostic log in the debug panel, repeat the gesture, and attach the game's log file: Player.log in ~/Library/Logs/Unity on a Mac, output_log.txt in the game's Cities_Data folder on Windows.
+
+If gestures do nothing: keep the game focused. On a Mac, turn off Mission Control / three-finger swipes stealing the trackpad. On Windows, check the touchpad is a Precision Touchpad (player guide on GitHub).
 
 Tags: trackpad · touchpad · mac · macos · macbook · windows · precision touchpad · camera · pinch · orbit · pan · zoom · gesture · laptop · multitouch
 ```
 
 ## Tags and SEO keywords
 
-The Workshop page carries these as a `Tags:` line at the end of its description, because the game's Update dialog resets the item's Steam tags to `Mod` on every upload. That line and the Discord support link are part of the long description above: keep them there, or the next release drops them from the page.
+The Workshop page carries these as a `Tags:` line at the end of its description, because the game's Update dialog resets the item's Steam tags to `Mod` on every upload. That line and the Discord link are part of the long description above: keep them there, or the next release drops them from the page.
 
 Primary (Workshop tags + description body + README):
 

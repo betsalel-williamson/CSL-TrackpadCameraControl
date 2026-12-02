@@ -81,18 +81,18 @@ WorkshopStagingArea/<guid>/
 5. `./scripts/stage-workshop-update.sh`. It finds the newest staging folder, backs up what the game put there under `_backups/`, and fills it with the release: from the release zip when there is no local Mods copy.
 6. Fill the dialog **before** pressing Update: it sends whatever its three boxes hold, and they can open holding the item's ID. Title from `Steam/title.txt`, description from `Steam/update-dialog-description.txt` (one line; the box keeps no line breaks), change note from `Steam/change-note.txt`.
 7. Click **Update** and wait for **Committing changes**.
-8. On the item's Steam page: paste `Steam/workshop-page-description.txt` (already in Steam's markup) as the description, and set the tags from `Steam/tags.txt`.
+8. On the item's Steam page: paste `Steam/workshop-page-description.txt` as the description (plain text; the page's edit box keeps its line breaks), and set the tags from `Steam/tags.txt`.
 
 ## Release package
 
 `scripts/package-release.sh` builds the release (non-dev) mod and writes `dist/TrackpadCameraControl-<version>.zip`:
 
-| In the zip               | What it is                                                                                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `TrackpadCameraControl/` | The mod: the three DLLs, `CitiesHarmony.API.dll` and the preview image (Workshop `Content/`)                                               |
-| `Steam/`                 | Title, the one-line description for the Update dialog, the page description in Steam's markup, change note and tags, and the preview image |
-| `Guide/`                 | The player guide as Markdown with its pictures                                                                                             |
-| `RELEASE-NOTES.md`       | What's new in this version and the known issues, as players read it                                                                        |
+| In the zip               | What it is                                                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `TrackpadCameraControl/` | The mod: the three DLLs, `CitiesHarmony.API.dll` and the preview image (Workshop `Content/`)                             |
+| `Steam/`                 | Title, the one-line description for the Update dialog, the page description, change note and tags, and the preview image |
+| `Guide/`                 | The player guide as Markdown with its pictures                                                                           |
+| `RELEASE-NOTES.md`       | What's new in this version and the known issues, as players read it                                                      |
 
 `scripts/release-texts.mjs` writes the text files from [Workshop storefront](./workshop-storefront.md) and the player guide's What's new page (`docs/client/whats-new.md`). It fails when any of them is not for the version in `package.json`, so a stale description cannot ship.
 
