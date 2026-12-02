@@ -16,6 +16,7 @@ Trackpad Camera Control now works on Windows as well as on the Mac. Your setting
 
 ## Fixed
 
+- The debug panel no longer opens in the main menu when the mod is switched on; it belongs to a loaded city.
 - Key labels in Options refresh after "Reset key mapping" and after clearing a binding.
 - Problems the mod recovers from are written to the game's log once each, so a report can show what went wrong.
 
