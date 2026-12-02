@@ -11,7 +11,7 @@
 | `FileVersion` / `InformationalVersion` | Same semver                                        | Release and dev                        |
 | `AssemblyVersion`                      | `Major.Minor.*` (wildcard build/revision)          | Always — Cities auto-reload during dev |
 
-Product semver bumps ride the monorepo Changesets flow on `main`.
+Product semver bumps ride the Changesets flow on `main`. CI only opens the version PR; the tag, the GitHub Release and its zip are made on a maintainer's Mac, because the mod needs the game to build ([Release package](#release-package)).
 
 ## Dev vs release build identity
 
@@ -74,13 +74,13 @@ WorkshopStagingArea/<guid>/
 
 ### Steps
 
-1. Quit Cities. If **Update** is missing, add Steam launch option `--refreshWorkshop` (exact spelling), then relaunch.
-2. Keep `Addons/Mods/TrackpadCameraControl` **absent** so only the Workshop row appears. Do **not** click **Share** on a local row.
-3. Stay subscribed to your own Workshop item.
-4. `./scripts/install-mod-local.sh`, then **move that Mods folder aside** again.
-5. Cities → Content Manager → Mods → Workshop row → **Update** → folder icon.
-6. `./scripts/stage-workshop-update.sh` (fills that staging package; backs up under `_backups/`).
-7. Click **Update**, wait for **Committing changes** / Workshop page. Confirm a new change note on Steam; remove `--refreshWorkshop`.
+1. Quit Cities. Build the release package (`scripts/package-release.sh`) if `dist/` does not hold this version's zip.
+2. Keep `Addons/Mods/TrackpadCameraControl` **absent** so only the Workshop row appears: move it aside if it is there. Do **not** click **Share** on a local row.
+3. Stay subscribed to your own Workshop item. If **Update** is missing, add Steam launch option `--refreshWorkshop` (exact spelling).
+4. Start Cities → Content Manager → Mods → Workshop row → **Update** → folder icon. This creates the staging folder for the existing item, which is what keeps the upload on the same Workshop ID.
+5. `./scripts/stage-workshop-update.sh`. With no local Mods copy it fills the staging folder from the release zip, and backs up what was there under `_backups/`.
+6. Back in the Update dialog: paste the title, description and change note from the zip's `Steam/` text files, then click **Update** and wait for **Committing changes**.
+7. Confirm the new change note on the Workshop page; remove `--refreshWorkshop`.
 
 ## Release package
 
@@ -91,33 +91,35 @@ WorkshopStagingArea/<guid>/
 | `TrackpadCameraControl/` | The mod: the three DLLs, `CitiesHarmony.API.dll` and the preview image (Workshop `Content/`) |
 | `Steam/`                 | Title, short and long description, change note and tags as text files, and the preview image |
 | `Guide/`                 | The player guide as Markdown with its pictures                                               |
-| `RELEASE-NOTES.md`       | This version's `CHANGELOG.md` section, then the known issues                                 |
+| `RELEASE-NOTES.md`       | What's new in this version and the known issues, as players read it                          |
 
-`scripts/release-texts.mjs` writes the text files from [Workshop storefront](./workshop-storefront.md), `CHANGELOG.md` and the known issues on the player guide's What's new page (`docs/client/whats-new.md`). It fails when any of them is not for the version in `package.json`, so a stale description cannot ship.
+`scripts/release-texts.mjs` writes the text files from [Workshop storefront](./workshop-storefront.md) and the player guide's What's new page (`docs/client/whats-new.md`). It fails when any of them is not for the version in `package.json`, so a stale description cannot ship.
 
-CI cannot build the mod, so the zip is built on a maintainer's Mac and attached to the release the workflow made:
+The release is published from a maintainer's Mac, on the released commit of `main`. CI publishes nothing.
 
 ```bash
 scripts/package-release.sh
 ```
 
 ```bash
-gh release upload v1.1.0 dist/TrackpadCameraControl-1.1.0.zip
+scripts/publish-release.sh
 ```
+
+`scripts/publish-release.sh` creates the tag and the GitHub Release with the zip attached, the mod's name as the title and `RELEASE-NOTES.md` as the notes, so the release page reads as the player guide's What's new page does. It refuses to run with uncommitted changes, with changesets still pending, from a checkout that differs from `main`, or with a zip older than `package.json`. Run again for a version already released, it replaces that release's zip, title and notes.
 
 `scripts/install-release.sh` puts a release into the game's Mods folder for the Workshop Update, moving whatever was there to `TrackpadCameraControl-backups` beside the Mods folder. With no argument it downloads the latest release; give it a tag, or the path of a zip built locally.
 
 ## Pre-ship checklist
 
 1. Land user-facing work on `main` with a `.changeset/*.md` when the product version should bump.
-2. Release workflow opens **`chore: version packages`** — merge it to bump `package.json` / `CHANGELOG.md`. The bump may instead be made in the release's own pull request with `npm run version-packages`; the workflow then finds no pending changesets on `main` and goes straight to the tag.
-3. Same workflow then tags (`vX.Y.Z`) and creates the GitHub Release (no separate skipped job).
+2. Bump the version: merge the **`chore: version packages`** PR the workflow opens, or run `npm run version-packages` in the release's own pull request.
+3. On `main` at that commit: `scripts/package-release.sh`, then `scripts/publish-release.sh` (tag, GitHub Release, zip).
 4. `dotnet test TrackpadCameraControl.sln` green (PR **Validate** check).
 5. `npm run docs` PASS.
 6. Default install (no `--dev`) — Options/Debug show product semver only.
 7. [In-game parity checklist](./in-game-parity-checklist.md) tier C signed off.
 8. Known issues on the player guide's What's new page are current; they go into the release notes.
-9. Build the release package, attach it to the GitHub Release, and install it for the Workshop Update.
+9. Update the Workshop item from the release zip ([Steam Workshop Update](#steam-workshop-update-same-item)).
 
 ## Related
 

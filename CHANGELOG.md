@@ -9,6 +9,7 @@
 
 ### Patch Changes
 
+- The debug panel no longer opens in the main menu when the mod is switched on.
 - 5feb2c7: Errors the mod recovers from are now written to the game's log once each, so a problem report can show what went wrong.
 - a1d2200: Trackpad gestures over a window you have not pressed on now move the camera instead of being given to that window. Press on a window to select it and two-finger scrolls it as before; press on the city to let go.
 

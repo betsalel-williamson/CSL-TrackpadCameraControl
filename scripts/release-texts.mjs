@@ -1,6 +1,6 @@
 // Writes the release's text files for the zip: the Steam Workshop text (from
-// docs/developer/workshop-storefront.md) and the release notes (this version's CHANGELOG.md
-// section, then the known issues from the player guide's "What's new" page).
+// docs/developer/workshop-storefront.md) and the release notes (the player guide's "What's new" page
+// for this version, known issues included).
 // Usage: node scripts/release-texts.mjs VERSION OUT_DIR
 // OUT_DIR gets RELEASE-NOTES.md and Steam/*.txt; fails if any text is missing for VERSION.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -60,14 +60,24 @@ if (!whatsNew.startsWith(`# What's new in ${version}`))
     throw new Error(`docs/client/whats-new.md is not for ${version}`);
 for (const [name, body] of Object.entries(files)) writeFileSync(join(steam, name), body);
 
-const notes = section(changelog, `## ${version}`).trim();
-if (!notes) throw new Error(`CHANGELOG.md has no ${version} section`);
-// Links between guide pages mean nothing outside the guide: keep their text only.
-const known = section(whatsNew, "## Known issues")
-    .trim()
-    .replace(/\[([^\]]+)\]\(\.\/[^)]+\)/g, "$1");
-if (!known) throw new Error("docs/client/whats-new.md has no known issues");
+if (!section(changelog, `## ${version}`).trim())
+    throw new Error(`CHANGELOG.md has no ${version} section`);
+
+// The release notes are the player guide's What's new page: its opening paragraph, then New,
+// Changed, Fixed and Known issues. Links between guide pages point at the published guide.
+const guide = "https://betsalel-williamson.github.io/CSL-TrackpadCameraControl/";
+const toSite = (text) =>
+    text.replace(
+        /\]\(\.\/([a-z0-9-]+)\.md(#[^)]*)?\)/g,
+        (_, slug, hash = "") => `](${guide}${slug}/${hash})`,
+    );
+const intro = whatsNew.split("\n").slice(1).join("\n").split(/^## /m)[0].trim();
+const parts = ["New", "Changed", "Fixed", "Known issues"].map((name) => {
+    const body = section(whatsNew, `## ${name}`).trim();
+    if (!body) throw new Error(`docs/client/whats-new.md has no "${name}" section`);
+    return `## ${name}\n\n${body}`;
+});
 writeFileSync(
     join(out, "RELEASE-NOTES.md"),
-    `# Trackpad Camera Control ${version}\n\n${notes}\n\n## Known issues\n\n${known}\n`,
+    toSite(`${intro}\n\nPlayer guide: ${guide}\n\n${parts.join("\n\n")}\n`),
 );
