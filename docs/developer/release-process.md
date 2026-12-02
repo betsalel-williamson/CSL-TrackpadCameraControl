@@ -91,19 +91,21 @@ WorkshopStagingArea/<guid>/
 | `TrackpadCameraControl/` | The mod: the three DLLs, `CitiesHarmony.API.dll` and the preview image (Workshop `Content/`) |
 | `Steam/`                 | Title, short and long description, change note and tags as text files, and the preview image |
 | `Guide/`                 | The player guide as Markdown with its pictures                                               |
-| `RELEASE-NOTES.md`       | This version's `CHANGELOG.md` section, then the known issues                                 |
+| `RELEASE-NOTES.md`       | What's new in this version and the known issues, as players read it                          |
 
-`scripts/release-texts.mjs` writes the text files from [Workshop storefront](./workshop-storefront.md), `CHANGELOG.md` and the known issues on the player guide's What's new page (`docs/client/whats-new.md`). It fails when any of them is not for the version in `package.json`, so a stale description cannot ship.
+`scripts/release-texts.mjs` writes the text files from [Workshop storefront](./workshop-storefront.md) and the player guide's What's new page (`docs/client/whats-new.md`). It fails when any of them is not for the version in `package.json`, so a stale description cannot ship.
 
-CI cannot build the mod, so the zip is built on a maintainer's Mac and attached to the release the workflow made:
+CI cannot build the mod, so the zip is built on a maintainer's Mac, on the released commit, and attached to the release the workflow made:
 
 ```bash
 scripts/package-release.sh
 ```
 
 ```bash
-gh release upload v1.1.0 dist/TrackpadCameraControl-1.1.0.zip
+scripts/publish-release.sh
 ```
+
+`scripts/publish-release.sh` uploads the zip and gives the release the mod's name as its title and `RELEASE-NOTES.md` as its notes, so the release page reads as the player guide's What's new page does, not as a list of commit ids.
 
 `scripts/install-release.sh` puts a release into the game's Mods folder for the Workshop Update, moving whatever was there to `TrackpadCameraControl-backups` beside the Mods folder. With no argument it downloads the latest release; give it a tag, or the path of a zip built locally.
 

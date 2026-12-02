@@ -5,10 +5,10 @@
 #   Steam/                   preview image and the paste-ready text (title, descriptions,
 #                            change note, tags)
 #   Guide/                   the player guide (docs/client) as Markdown, with its pictures
-#   RELEASE-NOTES.md         this version's CHANGELOG.md section and the known issues
+#   RELEASE-NOTES.md         what's new in this version and the known issues, as players read it
 # Usage: scripts/package-release.sh     -> dist/TrackpadCameraControl-<package.json version>.zip
-# Then:  gh release upload v<version> dist/TrackpadCameraControl-<version>.zip
-#        (the Release workflow has already made the tag and the release)
+# Then, once the Release workflow has made the tag and the release:
+#        scripts/publish-release.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="$(node -p "require('$ROOT/package.json').version")"
