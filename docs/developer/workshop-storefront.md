@@ -4,13 +4,13 @@ Paste-ready **Steam Workshop** and **Content Manager** title, description, and s
 
 ## Naming policy
 
-| Layer                                   | Value                                                                             |
-| --------------------------------------- | --------------------------------------------------------------------------------- |
-| **Core display name** (durable)         | Trackpad Camera Control                                                           |
-| **v1 Workshop / Content Manager title** | Trackpad Camera Control (macOS)                                                   |
-| **Folder / assembly / repo**            | `TrackpadCameraControl` / `CSL-TrackpadCameraControl` — never rename for platform |
+| Layer                                | Value                                                                             |
+| ------------------------------------ | --------------------------------------------------------------------------------- |
+| **Core display name** (durable)      | Trackpad Camera Control                                                           |
+| **Workshop / Content Manager title** | Trackpad Camera Control                                                           |
+| **Folder / assembly / repo**         | `TrackpadCameraControl` / `CSL-TrackpadCameraControl` — never rename for platform |
 
-`(macOS)` is a **temporary discoverability tag**, not product identity. When another OS backend ships, **update the same Workshop item**, drop the tag from the title, and keep the Workshop ID. Do not publish a second item.
+The title carried a `(macOS)` discoverability tag while macOS was the only platform with capture. Windows capture shipped, so the tag is gone: **update the same Workshop item**, retitle it, and keep the Workshop ID. Do not publish a second item. Copies installed from before still show the tag; the duplicate-copy alert recognises both.
 
 ## Workshop item
 
@@ -24,13 +24,13 @@ Keep this ID for every Update. Never create a second Workshop item for another O
 ## Title
 
 ```text
-Trackpad Camera Control (macOS)
+Trackpad Camera Control
 ```
 
-In-game `IUserMod.Name` / Options title uses the same core + tag, then the assembly version:
+In-game `IUserMod.Name` / Options title is the same name, then the version:
 
 ```text
-Trackpad Camera Control (macOS) 1.0.1
+Trackpad Camera Control 1.1.0
 ```
 
 ## Short description
@@ -38,7 +38,7 @@ Trackpad Camera Control (macOS) 1.0.1
 Use for `IUserMod.Description` and as the Workshop subtitle / first skim line:
 
 ```text
-macOS trackpad camera — pan, pinch zoom, orbit. Middle-mouse orbit still works. Windows/Linux not supported.
+Trackpad camera — pan, pinch zoom, orbit. Middle-mouse orbit still works. macOS and Windows; Linux not supported yet.
 ```
 
 ## Workshop long description
@@ -46,50 +46,58 @@ macOS trackpad camera — pan, pinch zoom, orbit. Middle-mouse orbit still works
 Paste into the Workshop description field (adjust version notes as needed):
 
 ```text
-Version 1.0.1 — fix Options/Content Manager showing 0.0.0 after rewrite cutover; product semver only on default builds.
+Version 1.1.0 — Windows support. Precision Touchpad pan, pinch zoom, twist and Alt-orbit. The title no longer says "(macOS)".
 
-macOS-only multitouch camera for Cities: Skylines I. Pan, pinch zoom, rotate, and Option-orbit from a laptop trackpad. A real mouse still works alongside (wheel zoom, middle-mouse orbit).
+Trackpad camera for Cities: Skylines I on macOS and Windows. Pan, pinch zoom, rotate and orbit from a laptop trackpad. A real mouse still works alongside (wheel zoom, middle-mouse orbit).
 
 What you get
-• Maps+ gestures: two-finger pan, pinch zoom, Option (⌥) + two-finger orbit, two-finger rotate for yaw / selection
+• Two-finger drag to pan, pinch to zoom, two-finger twist to rotate
+• Orbit: Option (⌥) + two-finger drag on a Mac, Alt + two-finger drag on Windows
+• While placing or relocating a building, twist turns the building instead of the camera
 • Sensitivities and feel presets hot-editable in Options
-• Vanilla scroll-zoom suppressed on the precise trackpad path while enabled (mouse wheel still zooms)
+• The game's own scroll-zoom is held back for trackpad scrolling while the mod is on (mouse wheel still zooms)
 
 Requires
 • Cities: Skylines I
-• Cities Harmony (required for vanilla camera suppress)
+• Cities Harmony
   https://steamcommunity.com/sharedfiles/filedetails/?id=2040656402
-• macOS trackpad (AppKit capture)
+• macOS: any Mac trackpad
+• Windows: Windows 10 or later and a Precision Touchpad (Settings → Bluetooth & devices → Touchpad shows the gesture options when you have one)
 
 Getting started
 1. Subscribe to Cities Harmony and enable it in Content Manager
 2. Subscribe to this mod and enable it
 3. Load a city, click the game window so it is focused
-4. Two-finger drag to pan, pinch to zoom, Option (⌥)+two-finger to orbit
+4. Two-finger drag to pan, pinch to zoom, twist to rotate, Option (⌥) or Alt + two-finger drag to orbit
 5. Options → Trackpad Camera Control to change Sensitivity or Slow / Default / Fast
 
-If gestures do nothing: keep the game focused; turn off Mission Control / three-finger swipes stealing the trackpad (player guide on GitHub).
+If gestures do nothing: keep the game focused. On a Mac, turn off Mission Control / three-finger swipes stealing the trackpad. On Windows, check the touchpad is a Precision Touchpad (player guide on GitHub).
 
 Compatibility (tested platforms)
-• AppKit gesture APIs are old; we only claim what we (or you) have playtested.
-• Maintainer Pass: macOS 26.5.2 / Mac14,2 (M2 Air); macOS 26.6.2 / Mac17,6 — see GitHub QA checklist.
-• Not yet a full OS matrix — older macOS that still runs CS1 may work but is unproven until reported.
+• We only claim what we (or you) have playtested.
+• macOS: macOS 26.5.2 / Mac14,2 (M2 Air); macOS 26.6.2 / Mac17,6.
+• Windows: Windows 11 on ARM with an Apple Magic Trackpad on a Precision Touchpad driver. Laptop touchpads are not yet tested by us — reports welcome.
+• Windows inside Parallels on a Mac: the Mac's built-in trackpad reaches Windows as a mouse, so gestures do not work there. Play the Mac version, or use an external trackpad passed through to Windows.
 
 Share your setup
-• Leave a Workshop comment or open a GitHub issue with: macOS version, Mac model (or chip), built-in vs Magic Trackpad, and which gestures work (pan / pinch / orbit / rotate).
+• Leave a Workshop comment or open a GitHub issue with: OS version, computer model, which trackpad, and which gestures work (pan / pinch / orbit / rotate).
 • That helps us expand the known-good list for everyone.
 
 Not supported
-• Windows and Linux in this release — the mod may appear in Content Manager, but trackpad gestures will not work. No “coming soon” promise here.
+• Linux — the mod says so when the game starts and offers to switch itself off. If you can help add Linux touchpad gesture support, please get in touch on GitHub.
 
 Scope
 • Trackpad gesture input only — not a full camera suite (saved views, zoom-limit overhaul, free-cam).
 
 Conflicts
-• macOS Mission Control / system gestures can steal multitouch — see the player guide OS conflict notes on GitHub if gestures do nothing
+• macOS Mission Control / system gestures can steal multitouch — see the player guide on GitHub if gestures do nothing
+
+Known issues
+• Windows is new and tested on one setup. If a gesture misbehaves on your touchpad, tick Diagnostic log in the debug panel, repeat it, and send the Copy report.
+• Windows: a two-finger drag pans; it is not a right-button drag. Mods that rotate on one (Move It) need your touchpad's own right-button press, or a mouse.
 
 Known issues (not caused by this mod)
-• On Mac, Cities/Steam/Unity sometimes show the macOS arrow instead of (or on top of) the in-game cursor after launch, or after Shift-Tab to the Steam overlay and back. That handoff is a pre-existing Steam/Paradox launcher/Unity Mac quirk — this mod does not own or fix it in v1.
+• On Mac, Cities/Steam/Unity sometimes show the macOS arrow instead of (or on top of) the in-game cursor after launch, or after Shift-Tab to the Steam overlay and back. This is a Steam/launcher/Unity quirk on the Mac that the mod does not control.
 • Workaround: Shift-Tab out of the Steam overlay back into the game (or Cmd-Tab once) so the in-game cursor returns. Gestures still work when the game window is focused.
 
 Source / issues
@@ -100,19 +108,19 @@ https://github.com/betsalel-williamson/CSL-TrackpadCameraControl
 
 Primary (Workshop tags + description body + README):
 
-`trackpad` · `touchpad` · `mac` · `macos` · `macbook` · `camera` · `pinch` · `orbit` · `pan` · `zoom` · `gesture` · `laptop` · `multitouch`
+`trackpad` · `touchpad` · `mac` · `macos` · `macbook` · `windows` · `precision touchpad` · `camera` · `pinch` · `orbit` · `pan` · `zoom` · `gesture` · `laptop` · `multitouch`
 
 Secondary (description / README; Workshop tag limits may not fit all):
 
 `middle mouse` · `mmb` · `Cities Skylines` · `CSL`
 
-Do **not** add `windows` or `linux` as capability tags until those backends ship.
+Do **not** add `linux` as a capability tag until that backend ships.
 
 ## Share dialog (not description body)
 
 Set these in Content Manager **Share** / **Update** ([Release process](./release-process.md)):
 
-| Field          | v1                                                                                                                                                                  |
+| Field          | Value                                                                                                                                                               |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Required items | [Cities Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2040656402) only                                                                            |
 | Preview        | Staging root `PreviewImage.png` beside `Content/` (512×512; ≤644×644). The title is drawn on by `scripts/preview-image.py` from `scripts/assets/preview-source.png` |
@@ -124,26 +132,37 @@ Do not mark [Skyve](https://steamcommunity.com/sharedfiles/filedetails/?id=28810
 
 ## Tested platforms (public claim)
 
-Keep the Workshop **Compatibility** blurb honest: claim only rows that appear in [QA checklist — Known good platforms](./qa-checklist.md). Two maintainer Macs are **Pass** for v1; refresh Workshop copy when the claim changes.
+Keep the Workshop **Compatibility** blurb honest: claim only setups a maintainer or a player report has confirmed. Two maintainer Macs and one Windows 11 on ARM setup (Magic Trackpad on a Precision Touchpad driver) are **Pass** for 1.1; refresh Workshop copy when the claim changes.
 
 Invite players (Workshop comments or GitHub issues) to report:
 
-- macOS version (name + number)
-- Mac model or chip (Apple silicon / Intel)
-- Built-in trackpad vs Magic Trackpad
-- Which of pan / pinch / Option-orbit / two-finger rotate worked
+- OS version (name + number)
+- Computer model or chip
+- Which trackpad (built-in, Magic Trackpad, other)
+- Which of pan / pinch / orbit / two-finger rotate worked
 
 Fold solid reports into the QA known-good table and refresh the Workshop description when the claim changes.
 
-## Rename later (same Workshop item)
+## Change notes
 
-When a second OS ships:
+One per release, pasted into the Update dialog's change note. `scripts/release-texts.mjs` reads the block under the version being packaged.
 
-1. Retitle Workshop / Content Manager to `Trackpad Camera Control` (drop `(macOS)`).
-2. Rewrite the short description first line for the new platforms.
-3. Update this shard and `IUserMod` strings in the same release.
-4. Change note example: `Title no longer macOS-only — <platform> trackpad now supported.`
-5. Keep the existing Workshop ID; never create a duplicate item.
+### 1.1.0
+
+```text
+1.1.0 — Windows support: Precision Touchpad pan, pinch zoom, twist and Alt-orbit. Title no longer says (macOS). Asks which copy to keep when two are switched on. Gestures over a window you have not pressed on move the camera. Diagnostic log switch for troubleshooting.
+```
+
+## Updating the Workshop item for 1.1
+
+Done once, with the Update that carries 1.1, on the same Workshop item:
+
+1. Retitle the item to `Trackpad Camera Control` (drop `(macOS)`); the in-game title already has no tag.
+2. Replace the short and long descriptions with the text in this shard.
+3. Add the `windows` tag.
+4. Paste the 1.1.0 change note.
+
+The release zip carries all of these as text files under `Steam/` ([Release process](./release-process.md)).
 
 ## Player guide site
 

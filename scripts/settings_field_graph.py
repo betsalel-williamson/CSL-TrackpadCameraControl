@@ -33,6 +33,7 @@ CHROME = frozenset(
         "AssistUiEnabled",
         "ActiveFeelPresetName",
         "IncludeSystemInfoInCopy",
+        "DiagnosticLogging",
         "DebugPanelDismissed",
         "DebugPanelPosX",
         "DebugPanelPosY",

@@ -62,11 +62,11 @@ Parses public auto-properties on `src/TrackpadCameraControl.Core/Feel/ModSetting
 
 ### Exclusions / allowlists
 
-| Kind                 | Fields / rule                                                                                                                     | Effect                                                                                               |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| **chrome**           | `AssistUiEnabled`, `ActiveFeelPresetName`, `IncludeSystemInfoInCopy`, `DebugPanelDismissed`, `DebugPanelPosX`/`Y`, `DebugOverlay` | Skipped (Options/Debug chrome)                                                                       |
-| **seed_identity**    | `GesturePreset`                                                                                                                   | Skipped — Maps+ only on v1; tick path reads `StyleTable`                                             |
-| **schema_non_field** | `BridgeEnabled`                                                                                                                   | **Fail** if present without an outside reader. Escape hatch: `--allow-schema-non-field` (warn only). |
+| Kind                 | Fields / rule                                                                                                                                          | Effect                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| **chrome**           | `AssistUiEnabled`, `ActiveFeelPresetName`, `IncludeSystemInfoInCopy`, `DiagnosticLogging`, `DebugPanelDismissed`, `DebugPanelPosX`/`Y`, `DebugOverlay` | Skipped (Options/Debug chrome)                                                                       |
+| **seed_identity**    | `GesturePreset`                                                                                                                                        | Skipped — Maps+ only on v1; tick path reads `StyleTable`                                             |
+| **schema_non_field** | `BridgeEnabled`                                                                                                                                        | **Fail** if present without an outside reader. Escape hatch: `--allow-schema-non-field` (warn only). |
 
 Persist/UI layers excluded from the consumer search: `Feel/**` and `Ui/**` in both `mod/` and the core library.
 
@@ -84,6 +84,10 @@ Same pairing model as the historical bootstrap analyzer:
 | `CFStringCreateWithCString` / `CreateCfString` | `CFRelease`                                             |
 | `.DeviceStart(`                                | `.DeviceStop(`                                          |
 | `addLocalMonitorForEventsMatchingMask`         | `removeMonitor:`                                        |
+| `Marshal.AllocHGlobal`                         | `Marshal.FreeHGlobal`                                   |
+| `CoCreateInstance`, COM interface getters      | `Marshal.Release`                                       |
+| `SetTimer`                                     | `KillTimer`                                             |
+| `CreateInteractionContext`                     | `DestroyInteractionContext`                             |
 
 **Scan roots:** `mod/`, `src/TrackpadCameraControl.Core`, `src/TrackpadCameraControl.Gestures`, and (if present) `bootstrap/src/{TrackpadCapture,TrackpadBridge,AppleGestureProbe}`.
 

@@ -13,9 +13,18 @@ namespace TrackpadCameraControl.Rewrite
         /// </summary>
         public static Assembly ModAssembly;
 
+        /// <summary>
+        /// The mod's name with no version. It carried a "(macOS)" tag while macOS was the only
+        /// platform with capture; copies from then are still recognised by
+        /// <see cref="DuplicateCopies"/>.
+        /// </summary>
+        public const string ProductName = "Trackpad Camera Control";
+
         /// <summary>The line under the mod's name in Content Manager.</summary>
         public const string Description =
-            "macOS trackpad camera — pan, pinch zoom, orbit. No middle mouse. Windows/Linux not supported yet.";
+            "Trackpad camera — pan, pinch zoom, orbit. No middle mouse. "
+            + HostPlatform.SupportedSystems
+            + "; Linux not supported yet.";
 
         /// <summary>
         /// The mod's name in Content Manager and on its Options page. A dev build
@@ -37,10 +46,10 @@ namespace TrackpadCameraControl.Rewrite
                     : GetProductVersionDisplay();
                 if (string.IsNullOrEmpty(version))
                 {
-                    return "Trackpad Camera Control (macOS)";
+                    return ProductName;
                 }
 
-                return "Trackpad Camera Control (macOS) " + version;
+                return ProductName + " " + version;
             }
         }
 

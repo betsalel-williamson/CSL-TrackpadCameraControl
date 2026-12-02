@@ -119,9 +119,25 @@ namespace TrackpadCameraControl.Rewrite
             }
         }
 
+        /// <summary>
+        /// Whether detail beyond start, stop and failures is logged: every gesture, and capture
+        /// traces. Off in a released build unless the player switches it on; always on in a dev
+        /// build. Code on a per-gesture path asks this before building a message.
+        /// </summary>
+        public static bool Diagnostics { get; set; }
+
+        /// <summary>A line that is only wanted while <see cref="Diagnostics"/> is on.</summary>
+        public static void Detail(string message)
+        {
+            if (Diagnostics)
+            {
+                Info(message);
+            }
+        }
+
         public static void CaptureTrace(string message)
         {
-            if (!IsCaptureTraceEnabled() || message == null)
+            if (!(Diagnostics || IsCaptureTraceEnabled()) || message == null)
             {
                 return;
             }

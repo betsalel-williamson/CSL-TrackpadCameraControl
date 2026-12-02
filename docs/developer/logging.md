@@ -13,7 +13,20 @@ The mod logs through **`ModLog`** (`src/TrackpadCameraControl.Core/Host/ModLog.c
 
 `ModLog` has no game reference. The mod points `ModLog.GameInfo` and `ModLog.GameWarn` at Unity's log when it loads (`GameWiring.Install`).
 
-Lifecycle messages (mod enable, gestures armed, AppKit monitor start/fail, focus activation, Options navigation errors) always use `ModLog.Info`.
+## What a released build logs
+
+A released build must cost nothing while nobody is debugging it:
+
+| Kind                                                       | Call                                                         | Released build                                                          |
+| ---------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Start, stop, capture ready, patches applied                | `ModLog.Info`                                                | Always. A handful of lines per session, never per frame or per gesture. |
+| Something went wrong                                       | `ModLog.Warn`, `ModLog.WarnOnce`                             | Always, once per site.                                                  |
+| A line per gesture, capture traces                         | `ModLog.Detail`, `ModLog.CaptureTrace`, a source's `Verbose` | Only while `ModLog.Diagnostics` is on.                                  |
+| Dev tools (game test runner, camera monitor, dev log file) | `DevTools.Attach`                                            | Never attached.                                                         |
+
+`ModLog.Diagnostics` follows the **Diagnostic log** tick box in the debug panel (setting `DiagnosticLogging`, off by default), so a player can capture a problem on their own device without a special build. A dev build has it on always. `GesturePipeline` applies the switch on each tick and passes it to a source that implements `IDiagnosticSource`.
+
+Code on a per-gesture or per-frame path must not build a log message unless diagnostics are on: check `ModLog.Diagnostics` (or the source's `Verbose`) before formatting, not after.
 
 ## Dev log file
 
@@ -32,7 +45,7 @@ The mod fails soft: an exception in its own code must not break the game, so mos
 
 ## Maintainer capture trace
 
-Per-frame capture dumps are **off by default**. Enable only when debugging capture fill:
+Per-frame capture dumps are **off by default**. They follow `ModLog.Diagnostics`, and can also be forced on from outside the game:
 
 ```bash
 export TRACKPAD_CAPTURE_TRACE=1

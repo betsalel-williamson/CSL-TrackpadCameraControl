@@ -239,7 +239,7 @@ namespace TrackpadCameraControl.Rewrite
         /// Content Manager reads a row's On / Off box only when it fills the row in, so a copy
         /// switched off here would still show On. Sets each copy's box to whether it is on.
         /// </summary>
-        private static void SyncContentManagerRows()
+        internal static void SyncContentManagerRows()
         {
             try
             {

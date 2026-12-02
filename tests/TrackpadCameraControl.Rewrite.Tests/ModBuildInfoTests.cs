@@ -81,7 +81,8 @@ namespace TrackpadCameraControl.Rewrite.Tests
         public void OptionsTitle_MatchesShippingProductName()
         {
             string title = BuildIdentity.OptionsTitle;
-            Assert.StartsWith("Trackpad Camera Control (macOS)", title);
+            Assert.StartsWith("Trackpad Camera Control", title);
+            Assert.DoesNotContain("(macOS)", title);
             Assert.DoesNotContain("Rewrite", title);
         }
 
@@ -95,7 +96,8 @@ namespace TrackpadCameraControl.Rewrite.Tests
         public void DebugPanelTitle_UsesProductSemverByDefault()
         {
             string title = BuildIdentity.DebugPanelTitle;
-            Assert.StartsWith("Trackpad Camera Control (macOS) ", title);
+            Assert.StartsWith("Trackpad Camera Control ", title);
+            Assert.DoesNotContain("(macOS)", title);
             Assert.DoesNotContain("Rewrite", title);
             string token = BuildInfo.ShowDevBuildIdentity
                 ? BuildIdentity.GetAssemblyIdentityDisplay()

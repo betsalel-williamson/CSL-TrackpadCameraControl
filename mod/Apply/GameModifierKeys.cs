@@ -5,8 +5,9 @@ namespace TrackpadCameraControl.Rewrite
 {
     /// <summary>
     /// Merge Unity keyboard modifier state into capture frames (Cities adapter under Apply/).
-    /// In-process AppKit already supplies NSEvent modifierFlags; this OR-merge covers
-    /// held-key edge cases when event flags lag game focus.
+    /// The capture source already supplies the modifiers held when the gesture arrived; this
+    /// OR-merge covers held-key edge cases when those lag game focus. The key between Control
+    /// and Alt is Command on a Mac keyboard and the Windows key on a Windows one.
     /// </summary>
     public static class GameModifierKeys
     {
@@ -25,7 +26,12 @@ namespace TrackpadCameraControl.Rewrite
                     mods |= (uint)GestureModifiers.Shift;
                 }
 
-                if (Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.RightCommand))
+                if (
+                    Input.GetKey(KeyCode.LeftCommand)
+                    || Input.GetKey(KeyCode.RightCommand)
+                    || Input.GetKey(KeyCode.LeftWindows)
+                    || Input.GetKey(KeyCode.RightWindows)
+                )
                 {
                     mods |= (uint)GestureModifiers.Command;
                 }

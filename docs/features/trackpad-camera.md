@@ -66,7 +66,7 @@ Two-finger **rotation** writes heading (or ghost angles) directly and clears bot
 ## Non-goals (v1)
 
 - Optical roll (CS1 camera is yaw/pitch only).
-- Full Windows / Linux multitouch backends (stubs only; see [platform backends](./platform-backends.md)).
+- A Linux backend (stub only); see [platform backends](./platform-backends.md).
 - Synthetic middle-mouse injection as the primary path (vanilla middle-mouse orbit remains available alongside trackpad).
 - Shipping **CAD** three-finger orbit, **Contacts** capture, or Assist / Debug chrome pads to players — those stay compile-gated and omitted when off.
 - Re-enabling Enable-per-op or Reverse on the product UI this pass.

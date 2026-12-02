@@ -1,0 +1,11 @@
+name a two-finger twist turns a building picked up for relocation
+hover city
+press
+relocate-any
+ghost-remember
+camera-remember
+gesture twist 8
+expect-ghost-turned
+expect-camera-still
+tool-default
+expect-info-panel-opens

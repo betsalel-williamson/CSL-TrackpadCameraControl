@@ -55,7 +55,10 @@ jobs:
       - name: Fetch PR base for path scoping
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: git fetch --no-tags --depth=1 origin "$BASE_REF"
+        # No --depth: the checkout above is a full clone, and a depth-1 fetch would turn it
+        # shallow at the base tip. When main has moved since GitHub built the PR merge ref,
+        # the base tip then shares no history with HEAD and the merge-base lookup fails.
+        run: git fetch --no-tags origin "$BASE_REF"
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:

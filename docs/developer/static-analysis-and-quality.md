@@ -41,8 +41,24 @@ In-process capture pins unmanaged resources. Pair acquires with releases in the 
 | CoreFoundation string / object create | CFRelease (or documented transfer)                        |
 | Multitouch device start               | Device stop                                               |
 | AppKit local event monitor add        | Monitor remove                                            |
+| Unmanaged memory alloc (Windows)      | Free                                                      |
+| COM interface handed to us (Windows)  | Release                                                   |
+| Window timer set (Windows)            | Timer kill                                                |
+| Interaction Context create (Windows)  | Destroy                                                   |
 
 An explicit `native-leak-ok:` marker with a reason may skip process-lifetime or ownership-transfer cases. Do not use it to silence a real leak. Pairing analysis is not a runtime leak detector — early-return paths still need review.
+
+## Runtime leak soak (Windows)
+
+The mod is managed code inside the game, so a tool such as Valgrind cannot be pointed at it. The nearest equivalent is to exercise setup and teardown many times and watch the game process:
+
+`./scripts/leak-soak-vm.sh 200`
+
+It re-arms capture 200 times through the game-test `rearm` step, which takes the Windows source down and up again: the window hook, the timer, Direct Manipulation, the raw-input registration, the recogniser and every buffer are released and acquired afresh each cycle. After each batch it prints the game's handle count, USER and GDI object counts, private memory and thread count. A leaked hook, timer or handle shows as a count that climbs with the cycles.
+
+`./scripts/leak-soak-vm.sh --control 200` runs the same waits with no re-arming. The game's own memory wanders by several megabytes a minute, so memory is only evidence of a leak when it climbs clearly faster than the control.
+
+What it cannot see: a leak per gesture (gestures need fingers on a touchpad), and anything smaller than the game's own noise. Keep per-gesture paths free of allocation instead: the source reuses its buffers and looks its native functions up once.
 
 ## Dead-alias ban
 

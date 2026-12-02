@@ -2,7 +2,7 @@
 
 ![Trackpad Camera Control](./img/trackpad-camera-control.png)
 
-Trackpad Camera Control moves the Cities: Skylines camera with trackpad gestures, the way a maps app works. It needs a Mac: on Windows and Linux the mod loads but the gestures do nothing.
+Trackpad Camera Control moves the Cities: Skylines camera with trackpad gestures, the way a maps app works. It is built for the Mac. On Windows with a Precision Touchpad the same gestures work, and the modifier key is Alt. On Linux the gestures do nothing yet, and the mod offers to switch itself off.
 
 | Gesture                        | Camera                          |
 | ------------------------------ | ------------------------------- |
@@ -15,6 +15,7 @@ Trackpad Camera Control moves the Cities: Skylines camera with trackpad gestures
 A window you have not pressed on does not take your gestures: the camera still moves under it. Press on the city to let a window go.
 
 - [Trackpad Camera Control player guide](#table-of-contents)
+  - [What's new in 1.1.0](./whats-new.md)
   - [Install and first run](./install-and-first-run.md)
   - [Camera controls](./camera-controls.md)
   - [Options](./options.md)

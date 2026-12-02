@@ -1,5 +1,17 @@
 # csl-trackpad-camera-control
 
+## 1.1.0
+
+### Minor Changes
+
+- efbb144: When two copies of the mod are switched on (the Workshop copy and a local one, say), the game now asks which to keep, so gestures are no longer counted twice. Fixed: Options key labels now refresh after "Reset key mapping" and after clearing a binding.
+- 37b36e9: Windows support: on Windows 10 or later with a Precision Touchpad, two-finger drag pans, pinch zooms, two-finger twist rotates, and Alt + two-finger drag orbits. The gestures are the system's own, so they follow your Windows touchpad settings. The mod's name in Content Manager is now "Trackpad Camera Control", without "(macOS)". On Linux, where the mod cannot work yet, it now says so and offers to switch itself off. The debug panel has a Diagnostic log tick box, off by default, that logs every gesture for troubleshooting. The debug panel's Copy report now lists input devices on Windows too, and names Windows 11 and the real processor.
+
+### Patch Changes
+
+- 5feb2c7: Errors the mod recovers from are now written to the game's log once each, so a problem report can show what went wrong.
+- a1d2200: Trackpad gestures over a window you have not pressed on now move the camera instead of being given to that window. Press on a window to select it and two-finger scrolls it as before; press on the city to let go.
+
 ## 1.0.2
 
 ### Patch Changes

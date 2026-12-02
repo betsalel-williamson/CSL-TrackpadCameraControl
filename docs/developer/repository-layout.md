@@ -19,7 +19,7 @@ There is no separate `rewrite/` tree â€” that work was promoted to the paths abo
 
 | Project                              | Holds                                                                     | Needs the game |
 | ------------------------------------ | ------------------------------------------------------------------------- | -------------- |
-| `src/TrackpadCameraControl.Gestures` | Frame contract, AppKit capture, inject seam                               | No             |
+| `src/TrackpadCameraControl.Gestures` | Frame contract; AppKit and Windows capture; conditioning; inject seam     | No             |
 | `src/TrackpadCameraControl.Core`     | Policy, feel and settings, camera math, logging, the Options/Debug models | No             |
 | `mod/`                               | Camera and UI adapters, Options and Debug windows, Harmony patches        | Yes            |
 
@@ -42,7 +42,7 @@ No other file under `mod/` uses `BindingFlags` or Harmony's `AccessTools`. Add a
 | Surface                       | Name                                                                                                                                            |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Content Manager / Mods folder | `TrackpadCameraControl`                                                                                                                         |
-| Content Manager title         | **Trackpad Camera Control (macOS)**                                                                                                             |
+| Content Manager title         | **Trackpad Camera Control**                                                                                                                     |
 | Assembly / project            | `TrackpadCameraControl.Rewrite` (mod, shipped as `TrackpadCameraControl.dll`) + `TrackpadCameraControl.Core` + `TrackpadCameraControl.Gestures` |
 | Local install                 | `./scripts/install-mod-local.sh` (see [Local MVP install](./local-mvp-install.md))                                                              |
 
@@ -68,10 +68,10 @@ Session design specs, plans, and SDD scratch live **outside** the MDCP guides â€
 
 ## Naming
 
-| Surface         | Name                            |
-| --------------- | ------------------------------- |
-| Product display | Trackpad Camera Control (macOS) |
-| Mods folder     | TrackpadCameraControl           |
-| GitHub repo     | CSL-TrackpadCameraControl       |
+| Surface         | Name                      |
+| --------------- | ------------------------- |
+| Product display | Trackpad Camera Control   |
+| Mods folder     | TrackpadCameraControl     |
+| GitHub repo     | CSL-TrackpadCameraControl |
 
 Folder and assembly names stay PascalCase `TrackpadCameraControl*` forever. North-star lessons: greenfield redesign lessons; stack story: features _Under the hood_.

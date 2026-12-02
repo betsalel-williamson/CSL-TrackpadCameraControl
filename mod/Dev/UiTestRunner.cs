@@ -357,6 +357,14 @@ namespace TrackpadCameraControl.Rewrite
                     }
 
                     break;
+                case "rearm":
+                    // Takes the capture source down and brings it up again: every native
+                    // resource it holds is released and acquired afresh (leak soak).
+                    Mod.Runtime?.Pipeline?.ArmCapture();
+                    break;
+                case "rehearse-unsupported-platform":
+                    UnsupportedPlatformAlert.Rehearse();
+                    break;
                 case "expect-enabled-copies":
                 {
                     int copies = DuplicateCopyAlert.EnabledCopies();
@@ -376,6 +384,87 @@ namespace TrackpadCameraControl.Rewrite
                     );
                     yield return new WaitForSeconds(0.5f);
                     break;
+                case "relocate-any":
+                {
+                    // Picks up the first building in the city for relocation, as the
+                    // Relocate button does.
+                    Building[] all = BuildingManager.instance.m_buildings.m_buffer;
+                    ushort id = 0;
+                    for (ushort i = 1; i < all.Length && id == 0; i++)
+                    {
+                        if (
+                            (all[i].m_flags & Building.Flags.Created) != 0
+                            && all[i].Info != null
+                            && all[i].Info.m_placementMode == BuildingInfo.PlacementMode.OnGround
+                        )
+                        {
+                            id = i;
+                        }
+                    }
+
+                    BuildingTool tool = ToolsModifierControl.SetTool<BuildingTool>();
+                    if (id == 0 || tool == null)
+                    {
+                        error[0] = "no building to relocate";
+                        break;
+                    }
+
+                    tool.m_prefab = null;
+                    tool.m_relocate = id;
+                    yield return new WaitForSeconds(1f);
+                    break;
+                }
+                case "qa-report":
+                    // The system part of the QA report, as the Copy button would give it.
+                    foreach (string reportLine in QaClipboardReport.Format(true).Split('\n'))
+                    {
+                        ModLog.Info("qa: " + reportLine.TrimEnd());
+                    }
+
+                    break;
+                case "tool-default":
+                {
+                    // Ends a relocation the way cancelling it does: the building tool keeps
+                    // m_relocate after it is put away, and the game reads that as a relocation
+                    // still under way.
+                    BuildingTool placing = ToolsModifierControl.GetTool<BuildingTool>();
+                    if (placing != null)
+                    {
+                        ModLog.Info("uitest: tool-default relocate was " + placing.m_relocate);
+                        placing.m_relocate = 0;
+                    }
+
+                    ToolsModifierControl.SetTool<DefaultTool>();
+                    break;
+                }
+                case "ghost-dump":
+                case "ghost-remember":
+                case "expect-ghost-turned":
+                {
+                    BuildingTool tool = ToolsModifierControl.GetCurrentTool<BuildingTool>();
+                    if (tool == null)
+                    {
+                        error[0] = "the building tool is not active";
+                        break;
+                    }
+
+                    if (w[0] == "expect-ghost-turned")
+                    {
+                        yield return new WaitForSeconds(1f);
+                        float now = GameInternals.BuildingPlacement.DrawnAngle(tool);
+                        if (!(Mathf.Abs(now - _ghostAngle) > 0.01f))
+                        {
+                            error[0] = "the ghost did not turn: " + _ghostAngle + " -> " + now;
+                        }
+                    }
+                    else
+                    {
+                        _ghostAngle = GameInternals.BuildingPlacement.DrawnAngle(tool);
+                    }
+
+                    ModLog.Info("ghost: " + GameInternals.BuildingPlacement.Describe(tool));
+                    break;
+                }
                 case "camera-remember":
                     _remembered = ReadCamera();
                     if (float.IsNaN(_remembered.Size))
@@ -522,6 +611,113 @@ namespace TrackpadCameraControl.Rewrite
                 case "dump-pointer":
                     ModLog.Info("uitest: dump pointer " + GameUiSelection.DescribeForTests());
                     break;
+                case "expect-info-panel-opens":
+                {
+                    // Opens a purchased building's info panel the way a click on it does, and
+                    // checks it stays open with the default tool still in hand.
+                    Building[] all = BuildingManager.instance.m_buildings.m_buffer;
+                    ushort id = 0;
+                    for (ushort i = 1; i < all.Length && id == 0; i++)
+                    {
+                        if (
+                            (all[i].m_flags & Building.Flags.Created) != 0
+                            && all[i].Info != null
+                            && all[i].Info.m_buildingAI is PlayerBuildingAI
+                        )
+                        {
+                            id = i;
+                        }
+                    }
+
+                    if (a != null)
+                    {
+                        id = (ushort)Number(a);
+                    }
+
+                    if (id == 0)
+                    {
+                        error[0] = "no purchased building in this city";
+                        break;
+                    }
+
+                    InstanceID target = default(InstanceID);
+                    target.Building = id;
+                    DefaultTool.OpenWorldInfoPanel(target, all[id].m_position);
+                    yield return new WaitForSeconds(1f);
+                    ToolBase now = ToolsModifierControl.toolController.CurrentTool;
+                    bool open = WorldInfoPanel.AnyWorldInfoPanelOpen();
+                    BuildingTool placing = ToolsModifierControl.GetTool<BuildingTool>();
+                    ModLog.Info(
+                        "uitest: info panel for building "
+                            + id
+                            + " ("
+                            + all[id].Info.name
+                            + ") open="
+                            + open
+                            + " tool="
+                            + now.GetType().Name
+                            + " relocate="
+                            + (placing != null ? placing.m_relocate : 0)
+                    );
+                    if (!open || !(now is DefaultTool))
+                    {
+                        error[0] =
+                            "the info panel did not stay open (open="
+                            + open
+                            + ", tool="
+                            + now.GetType().Name
+                            + ")";
+                    }
+
+                    if (b != "stay")
+                    {
+                        WorldInfoPanel.HideAllWorldInfoPanels();
+                    }
+
+                    break;
+                }
+                case "relocate-via-panel":
+                {
+                    // Starts a relocation the way a player does: the info panel's own Relocate.
+                    CityServiceWorldInfoPanel panel = UIView.library.Get<CityServiceWorldInfoPanel>(
+                        typeof(CityServiceWorldInfoPanel).Name
+                    );
+                    if (panel == null || !panel.component.isVisible)
+                    {
+                        error[0] = "the city service info panel is not open";
+                        break;
+                    }
+
+                    panel.OnRelocateBuilding();
+                    yield return new WaitForSeconds(1f);
+                    break;
+                }
+                case "dump-tool":
+                {
+                    // What a click on the city would go to, and whether the game thinks the
+                    // pointer is over its UI.
+                    ToolBase tool =
+                        ToolsModifierControl.toolController != null
+                            ? ToolsModifierControl.toolController.CurrentTool
+                            : null;
+                    BuildingTool placing = tool as BuildingTool;
+                    UIComponent modal = UIView.GetModalComponent();
+                    ModLog.Info(
+                        "uitest: dump tool "
+                            + (tool == null ? "none" : tool.GetType().Name)
+                            + (placing == null ? "" : " relocate=" + placing.m_relocate)
+                            + " insideUI="
+                            + (
+                                ToolsModifierControl.toolController != null
+                                && ToolsModifierControl.toolController.IsInsideUI
+                            )
+                            + " modal="
+                            + (modal == null ? "none" : modal.name)
+                            + " infoMode="
+                            + InfoManager.instance.CurrentMode
+                    );
+                    break;
+                }
                 default:
                     error[0] = "unknown step";
                     break;
@@ -581,6 +777,8 @@ namespace TrackpadCameraControl.Rewrite
             inject.Enqueue(ended);
             return true;
         }
+
+        private float _ghostAngle;
 
         private bool Moved(string what)
         {

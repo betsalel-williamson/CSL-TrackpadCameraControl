@@ -60,7 +60,7 @@ Canonical Workshop / Content Manager title, short description, long description,
 
 - **Headline gap:** Trackpad camera control for Cities: Skylines I — pan, orbit, and pinch zoom without a three-button mouse.
 - **Why now:** True multitouch camera input, not only remapped middle-click.
-- **v1 platform:** macOS trackpad only — say so in the title tag `(macOS)` and the first description line.
+- **Platforms:** macOS trackpad, and Windows Precision Touchpad. Say so in the first description line; the title carries no platform tag.
 - **Presets:** Maps+ (map-app defaults); sensitivities hot-editable in Options.
 - **Requires:** Cities: Skylines I, Cities Harmony (for vanilla camera suppress), macOS trackpad backend.
 

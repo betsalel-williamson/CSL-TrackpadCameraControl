@@ -3,6 +3,13 @@
   No ICities / Colossal / Harmony / Feel types. net35 for CSL Mono link.
 -->
 <Project Sdk="Microsoft.NET.Sdk">
+    <!--
+      A new assembly version every build, shared with the mod and the core library. The game
+      keeps every assembly it has ever loaded and resolves the mod's reference to this library
+      by name and version: with a fixed version a reloaded mod (or one loaded after the
+      Workshop copy) binds to an older copy of the library and fails on any type added since.
+    -->
+    <Import Project="..\..\build\ModVersion.props" />
     <PropertyGroup>
         <TargetFramework>net35</TargetFramework>
         <LangVersion>9.0</LangVersion>
@@ -10,8 +17,6 @@
         <ImplicitUsings>disable</ImplicitUsings>
         <RootNamespace>TrackpadCameraControl.Gestures</RootNamespace>
         <AssemblyName>TrackpadCameraControl.Gestures</AssemblyName>
-        <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-        <Deterministic>true</Deterministic>
     </PropertyGroup>
 
     <ItemGroup>

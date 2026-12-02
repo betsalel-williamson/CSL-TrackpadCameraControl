@@ -3,7 +3,7 @@ using TrackpadCameraControl.Gestures;
 namespace TrackpadCameraControl.Rewrite
 {
     /// <summary>
-    /// Always-disconnected source for unsupported platforms (non-macOS / missing AppKit).
+    /// Always-disconnected source for platforms with no capture (neither AppKit nor Windows).
     /// Lives in the mod assembly so Cities auto-reload does not depend on Gestures.dll version.
     /// </summary>
     public sealed class NoopGestureSource : IGestureSource

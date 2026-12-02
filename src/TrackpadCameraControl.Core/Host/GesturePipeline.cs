@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using TrackpadCameraControl.Gestures;
 
 namespace TrackpadCameraControl.Rewrite
@@ -14,6 +13,7 @@ namespace TrackpadCameraControl.Rewrite
         private IGestureSource _source;
         private int _reconnectCooldown;
         private bool _loggedUnsupportedCapture;
+        private bool _diagnosticsSynced;
 
         public GesturePipeline(ModSettings settings, IGestureSource source)
             : this(settings, source, GameServices.CreateCamera(), GameServices.SelectionOrNone) { }
@@ -54,6 +54,7 @@ namespace TrackpadCameraControl.Rewrite
 
         public void SetSource(IGestureSource source)
         {
+            _diagnosticsSynced = false;
             if (_source != null)
             {
                 _source.Disconnect();
@@ -68,6 +69,8 @@ namespace TrackpadCameraControl.Rewrite
             {
                 return;
             }
+
+            SyncDiagnostics();
 
             if (_source is InjectGestureSource inject)
             {
@@ -174,6 +177,38 @@ namespace TrackpadCameraControl.Rewrite
             return false;
         }
 
+        // Detailed logging follows the player's switch (always on in a dev build). Checked each
+        // tick so the switch takes effect at once; it costs one comparison when nothing changed.
+        private void SyncDiagnostics()
+        {
+            bool want = BuildIdentity.IsDevBuild || _settings.DiagnosticLogging;
+            if (want == ModLog.Diagnostics && _diagnosticsSynced)
+            {
+                return;
+            }
+
+            ModLog.Diagnostics = want;
+            _diagnosticsSynced = true;
+            IDiagnosticSource diagnostic = _source as IDiagnosticSource;
+            if (diagnostic != null)
+            {
+                diagnostic.Verbose = want;
+            }
+        }
+
+        /// <summary>
+        /// Once per rendered frame, on the game's main thread: lets a source that collects its
+        /// gestures on demand do so. Does not touch the camera.
+        /// </summary>
+        public void OnFrame()
+        {
+            IFramePumpedSource pumped = _source as IFramePumpedSource;
+            if (pumped != null)
+            {
+                pumped.OnFrame();
+            }
+        }
+
         public void Shutdown()
         {
             if (_source != null)
@@ -211,53 +246,21 @@ namespace TrackpadCameraControl.Rewrite
             ModLog.Info("gestures armed");
         }
 
-        /// <summary>
-        /// True when this process can attempt AppKit capture.
-        /// Do not use <c>File.Exists</c> on the AppKit binary — on modern macOS it lives in the
-        /// dyld shared cache and the path is a broken symlink (probe returns false on Mac).
-        /// </summary>
-        public static bool IsAppKitAvailable()
+        /// <summary>Whether this platform has a capture source at all.</summary>
+        public static bool IsCaptureSupported()
         {
-            try
-            {
-                PlatformID platform = Environment.OSVersion.Platform;
-                if (platform == PlatformID.MacOSX)
-                {
-                    return true;
-                }
+            return HostPlatform.Current.HasCapture;
+        }
 
-                // Mono on macOS reports Unix; framework directory exists even when the binary
-                // path does not resolve on disk.
-                if (
-                    platform == PlatformID.Unix
-                    && Directory.Exists("/System/Library/Frameworks/AppKit.framework")
-                )
-                {
-                    return true;
-                }
-            }
-            catch (Exception ex)
-            {
-                ModLog.WarnOnce("GesturePipeline.IsAppKitAvailable", ex);
-            }
-
-            return false;
+        /// <summary>The capture source's name for the log.</summary>
+        internal static string CaptureName()
+        {
+            return HostPlatform.Current.CaptureName;
         }
 
         internal static IGestureSource CreateDefaultCaptureSource()
         {
-            if (!IsAppKitAvailable())
-            {
-                return new NoopGestureSource();
-            }
-
-            var apple = new AppleGestureSource();
-            apple.ShouldCapture = InputGates.ShouldCaptureGestures;
-            apple.PreciseScrollChanged = precise =>
-            {
-                VanillaCameraSuppress.PreciseTrackpadScroll = precise;
-            };
-            return apple;
+            return HostPlatform.Current.CreateCaptureSource();
         }
 
         internal static IGestureSource CreateFailSoftCaptureSource()
@@ -273,7 +276,9 @@ namespace TrackpadCameraControl.Rewrite
             }
 
             _loggedUnsupportedCapture = true;
-            ModLog.Info("capture unsupported — gestures no-op (AppKit unavailable)");
+            ModLog.Info(
+                "capture unsupported — gestures no-op (no trackpad capture on this platform)"
+            );
         }
     }
 }

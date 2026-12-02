@@ -5,6 +5,7 @@ Product and architecture contracts for the primary ship tree.
 - [Feature guide](#table-of-contents)
   - [About this guide](./about-this-guide.md)
   - [Under the hood](./under-the-hood.md)
+  - [How gestures reach the camera](./how-gestures-reach-the-camera.md)
   - [Feel catalog](./feel-catalog.md)
   - [Greenfield redesign lessons](./greenfield-redesign-lessons.md)
   - [Parity with shipping](./parity-with-shipping.md)

@@ -68,6 +68,12 @@ namespace TrackpadCameraControl.Rewrite
         public bool DebugOverlay { get; set; }
 
         public bool IncludeSystemInfoInCopy { get; set; } = true;
+
+        /// <summary>
+        /// Off by default: the mod logs only when it starts, stops, or something goes wrong.
+        /// On, it also logs every gesture, for working out a problem on a particular device.
+        /// </summary>
+        public bool DiagnosticLogging { get; set; }
         public bool DebugPanelDismissed { get; set; }
         public float DebugPanelPosX { get; set; } = 40f;
         public float DebugPanelPosY { get; set; } = 60f;
@@ -127,6 +133,7 @@ namespace TrackpadCameraControl.Rewrite
             DebugOverlay = other.DebugOverlay;
             ActiveFeelPresetName = other.ActiveFeelPresetName;
             IncludeSystemInfoInCopy = other.IncludeSystemInfoInCopy;
+            DiagnosticLogging = other.DiagnosticLogging;
             DebugPanelDismissed = other.DebugPanelDismissed;
             DebugPanelPosX = other.DebugPanelPosX;
             DebugPanelPosY = other.DebugPanelPosY;

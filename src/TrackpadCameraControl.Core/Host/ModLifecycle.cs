@@ -26,14 +26,14 @@ namespace TrackpadCameraControl.Rewrite
                     ModLog.Info("mod enabled capture=inject");
                     source = new InjectGestureSource();
                 }
-                else if (!GesturePipeline.IsAppKitAvailable())
+                else if (!GesturePipeline.IsCaptureSupported())
                 {
-                    ModLog.Info("mod enabled capture=noop (AppKit unavailable)");
+                    ModLog.Info("mod enabled capture=noop (no trackpad capture on this platform)");
                     source = GesturePipeline.CreateFailSoftCaptureSource();
                 }
                 else
                 {
-                    ModLog.Info("mod enabled capture=AppKit");
+                    ModLog.Info("mod enabled capture=" + GesturePipeline.CaptureName());
                     source = GesturePipeline.CreateDefaultCaptureSource();
                 }
 
@@ -46,7 +46,7 @@ namespace TrackpadCameraControl.Rewrite
             catch (Exception ex)
             {
                 ModLog.WarnOnce("ModLifecycle.StartRuntime", ex);
-                // Fail soft: never retry AppKit construction — use noop so enable succeeds.
+                // Fail soft: never retry building the capture source — use noop so enable succeeds.
                 ModSettings fallback = ModState.EnsureSettings();
                 ModState.Runtime = new ModRuntime(
                     fallback,

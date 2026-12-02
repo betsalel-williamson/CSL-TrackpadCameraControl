@@ -115,6 +115,21 @@ namespace TrackpadCameraControl.Rewrite.Tests
         }
 
         [Fact]
+        public void A_copy_named_without_the_macOS_tag_reads_the_same()
+        {
+            Assert.Equal(
+                "1.1.0 (local)",
+                DuplicateCopies.Describe(new ModCopy { Name = "Trackpad Camera Control 1.1.0" })
+            );
+            Assert.Equal(
+                "unknown version (Workshop)",
+                DuplicateCopies.Describe(
+                    new ModCopy { Name = "Trackpad Camera Control", Workshop = true }
+                )
+            );
+        }
+
+        [Fact]
         public void A_copy_without_a_version_in_its_name_still_reads()
         {
             Assert.Equal(

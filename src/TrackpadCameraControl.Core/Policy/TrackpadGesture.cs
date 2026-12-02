@@ -76,11 +76,12 @@ namespace TrackpadCameraControl.Rewrite
             switch (modifier)
             {
                 case GestureModifierKey.Option:
-                    return "Option (⌥)";
+                    // The same physical keys carry different names on each system's keyboard.
+                    return HostPlatform.Current.OptionKeyLabel;
                 case GestureModifierKey.Shift:
                     return "Shift";
                 case GestureModifierKey.Command:
-                    return "Command (⌘)";
+                    return HostPlatform.Current.CommandKeyLabel;
                 case GestureModifierKey.Control:
                     return "Control";
                 default:

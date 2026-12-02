@@ -80,6 +80,7 @@ namespace TrackpadCameraControl.Rewrite
             }
 
             DuplicateCopyAlert.Watch();
+            UnsupportedPlatformAlert.Schedule();
             DevTools.Attach();
 
             ModLifecycle.ShowDebugPanel();
