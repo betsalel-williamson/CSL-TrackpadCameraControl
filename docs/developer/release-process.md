@@ -74,13 +74,13 @@ WorkshopStagingArea/<guid>/
 
 ### Steps
 
-1. Quit Cities. If **Update** is missing, add Steam launch option `--refreshWorkshop` (exact spelling), then relaunch.
-2. Keep `Addons/Mods/TrackpadCameraControl` **absent** so only the Workshop row appears. Do **not** click **Share** on a local row.
-3. Stay subscribed to your own Workshop item.
-4. `./scripts/install-mod-local.sh`, then **move that Mods folder aside** again.
-5. Cities → Content Manager → Mods → Workshop row → **Update** → folder icon.
-6. `./scripts/stage-workshop-update.sh` (fills that staging package; backs up under `_backups/`).
-7. Click **Update**, wait for **Committing changes** / Workshop page. Confirm a new change note on Steam; remove `--refreshWorkshop`.
+1. Quit Cities. Build the release package (`scripts/package-release.sh`) if `dist/` does not hold this version's zip.
+2. Keep `Addons/Mods/TrackpadCameraControl` **absent** so only the Workshop row appears: move it aside if it is there. Do **not** click **Share** on a local row.
+3. Stay subscribed to your own Workshop item. If **Update** is missing, add Steam launch option `--refreshWorkshop` (exact spelling).
+4. Start Cities → Content Manager → Mods → Workshop row → **Update** → folder icon. This creates the staging folder for the existing item, which is what keeps the upload on the same Workshop ID.
+5. `./scripts/stage-workshop-update.sh`. With no local Mods copy it fills the staging folder from the release zip, and backs up what was there under `_backups/`.
+6. Back in the Update dialog: paste the title, description and change note from the zip's `Steam/` text files, then click **Update** and wait for **Committing changes**.
+7. Confirm the new change note on the Workshop page; remove `--refreshWorkshop`.
 
 ## Release package
 
