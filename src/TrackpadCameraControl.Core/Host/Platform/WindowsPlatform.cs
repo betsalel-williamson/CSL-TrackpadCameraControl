@@ -23,6 +23,16 @@ namespace TrackpadCameraControl.Rewrite
             return windows;
         }
 
+        public override string OperatingSystem
+        {
+            get
+            {
+                // The game's engine predates Windows 11 and reports it as Windows 10.
+                WindowsSystemInfo.Failed = ModLog.WarnOnce;
+                return WindowsSystemInfo.Describe();
+            }
+        }
+
         public override void AppendInputDevices(StringBuilder sb)
         {
             WindowsInputDevices.Failed = ModLog.WarnOnce;

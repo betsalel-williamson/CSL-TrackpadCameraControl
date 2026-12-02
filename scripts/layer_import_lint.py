@@ -64,7 +64,7 @@ PLATFORM_CHECK_ALLOWED = {"HostPlatform.cs", "QaSystemInfo.cs"}
 # A platform's own types are named only by its platform class; everything else asks
 # HostPlatform.Current to do the thing.
 APPLE_TYPE = re.compile(r"\bApple[A-Z]\w*")
-WINDOWS_TYPE = re.compile(r"\bWindows(?:Gesture|InputDevices)\w*")
+WINDOWS_TYPE = re.compile(r"\bWindows(?:Gesture|InputDevices|SystemInfo)\w*")
 PLATFORM_BRANCH = re.compile(r"\b(?:is|as)\s+(?:Mac|Windows|Other)Platform\b|HostPlatform\.Is\w+")
 
 PURE_DIR_APPKIT = re.compile(r"\b(DllImport|libobjc|/System/Library/Frameworks/AppKit)\b")

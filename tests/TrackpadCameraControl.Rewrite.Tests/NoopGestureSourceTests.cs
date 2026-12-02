@@ -71,6 +71,20 @@ namespace TrackpadCameraControl.Rewrite.Tests
         }
 
         [Fact]
+        public void WindowsVersion_TellsWindows11FromWindows10ByBuild()
+        {
+            Assert.Equal(
+                "Windows 11 (10.0.26100) ARM64",
+                WindowsSystemInfo.Format(10, 0, 26100, 0xAA64)
+            );
+            Assert.Equal(
+                "Windows 10 (10.0.19045) x64",
+                WindowsSystemInfo.Format(10, 0, 19045, 0x8664)
+            );
+            Assert.Equal("Windows 6.3 (6.3.9600)", WindowsSystemInfo.Format(6, 3, 9600, 0));
+        }
+
+        [Fact]
         public void WindowsDeviceLine_ShowsNameAndIds()
         {
             Assert.Equal(

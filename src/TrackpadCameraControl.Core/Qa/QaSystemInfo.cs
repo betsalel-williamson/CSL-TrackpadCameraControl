@@ -22,6 +22,13 @@ namespace TrackpadCameraControl.Rewrite
 
         private static void AppendOperatingSystem(StringBuilder sb)
         {
+            string known = HostPlatform.Current.OperatingSystem;
+            if (!string.IsNullOrEmpty(known))
+            {
+                sb.AppendLine("OS: " + known);
+                return;
+            }
+
             try
             {
                 string os = GameServices.Text(GameServices.OperatingSystem);

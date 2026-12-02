@@ -53,6 +53,15 @@ namespace TrackpadCameraControl.Rewrite
         }
 
         /// <summary>
+        /// QA report: the operating system, where this system knows better than the game does.
+        /// Null to use the game's answer.
+        /// </summary>
+        public virtual string OperatingSystem
+        {
+            get { return null; }
+        }
+
+        /// <summary>
         /// QA report: the hardware model, when the game could not give one and this system has
         /// another way to ask. Writes nothing otherwise.
         /// </summary>
