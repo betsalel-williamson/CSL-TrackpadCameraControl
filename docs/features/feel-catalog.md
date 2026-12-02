@@ -62,7 +62,7 @@ Copy paste contract:
 - `TrackpadCameraControl.Rewrite: {assembly identity}`
 - `Built (UTC): …`
 - When Include is on: `--- System ---` (OS, Model), `--- Input devices ---`, `--- Assemblies ---` (Unity, ICities, CitiesHarmony.API, 0Harmony — not this mod again).
-- `--- Input devices ---` lists keyboards, mice and trackpads on both systems, one line each with the device's name and USB ids where it gives them. On Windows a trackpad is listed only when it is a Precision Touchpad, the kind the mod's gestures need, and the section says so when none is found.
+- `--- Input devices ---` lists keyboards, mice and trackpads on both systems, one line each in the same shape: name, vendor and product ids, revision and how it is connected, leaving out what the system does not give. On Windows the name is the one the bus read from the hardware, because a driver in between may report its own. On Windows a trackpad is listed only when it is a Precision Touchpad, the kind the mod's gestures need, and the section says so when none is found.
 - Off Mac, input enumeration fail-softs with `(macOS input enumeration unavailable on this host)`.
 
 ## Acceptance

@@ -8,7 +8,7 @@ namespace TrackpadCameraControl.Gestures
     /// <summary>
     /// Native (Windows). Lists the keyboards, mice and Precision Touchpads Windows knows of,
     /// for the QA report. Read-only: it asks Raw Input for the device list and each device for
-    /// its name. Call on Windows only.
+    /// its name, ids and connection. Call on Windows only.
     /// </summary>
     public static class WindowsInputDevices
     {
@@ -23,6 +23,14 @@ namespace TrackpadCameraControl.Gestures
         private const uint ShareReadWrite = 0x3;
         private const uint OpenExisting = 3;
         private static readonly IntPtr InvalidHandle = new IntPtr(-1);
+
+        private static readonly Guid DeviceKeys = new Guid("a45c254e-df1c-4efd-8020-67d146a850e0");
+        private static readonly DevPropKey DescriptionKey = new DevPropKey(DeviceKeys, 2);
+        private static readonly DevPropKey HardwareIdsKey = new DevPropKey(DeviceKeys, 3);
+        private static readonly DevPropKey BusReportedNameKey = new DevPropKey(
+            new Guid("540b947e-8b40-45bc-a8a2-6a0b894cbda2"),
+            4
+        );
 
         /// <summary>Told when the list cannot be read: where, and the error.</summary>
         public static Action<string, Exception> Failed;
@@ -58,30 +66,107 @@ namespace TrackpadCameraControl.Gestures
             }
         }
 
-        /// <summary>"Name (VID:PID)", or whichever half is known.</summary>
-        public static string FormatDevice(string name, string ids)
+        /// <summary>
+        /// "Name (05AC:0324 · rev 0510 · USB)", in the order the Mac report uses. Parts the
+        /// system did not give are left out.
+        /// </summary>
+        public static string FormatDevice(
+            string name,
+            string ids,
+            string revision,
+            string transport,
+            string kind
+        )
         {
-            bool hasName = !string.IsNullOrEmpty(name);
-            bool hasIds = !string.IsNullOrEmpty(ids);
-            if (hasName && hasIds)
+            List<string> parts = new List<string>();
+            if (!string.IsNullOrEmpty(ids))
             {
-                return name + " (" + ids + ")";
+                parts.Add(ids);
             }
 
-            return hasName ? name
-                : hasIds ? ids
-                : "(unnamed)";
+            if (!string.IsNullOrEmpty(revision))
+            {
+                parts.Add("rev " + revision);
+            }
+
+            if (!string.IsNullOrEmpty(transport))
+            {
+                parts.Add(transport);
+            }
+
+            if (!string.IsNullOrEmpty(kind))
+            {
+                parts.Add(kind);
+            }
+
+            string detail = string.Join(" · ", parts.ToArray());
+            if (string.IsNullOrEmpty(name))
+            {
+                return detail.Length > 0 ? detail : "(unnamed)";
+            }
+
+            return detail.Length > 0 ? name + " (" + detail + ")" : name;
         }
 
-        /// <summary>"05AC:0324" from a device path that carries VID_05AC&amp;PID_0324; else null.</summary>
+        /// <summary>
+        /// "05AC:0324" from a device id that carries VID_05AC&amp;PID_0324 (USB) or
+        /// VID&amp;000205AC_PID&amp;0265 (Bluetooth); else null.
+        /// </summary>
         public static string IdsFromPath(string path)
         {
-            string vendor = HexAfter(path, "VID_");
-            string product = HexAfter(path, "PID_");
+            string vendor = HexAfter(path, "VID_", 0) ?? HexAfter(path, "VID&", 4);
+            string product = HexAfter(path, "PID_", 0) ?? HexAfter(path, "PID&", 0);
             return vendor != null && product != null ? vendor + ":" + product : null;
         }
 
-        private static string HexAfter(string path, string tag)
+        /// <summary>"0510" from a hardware id that carries REV_0510; else null.</summary>
+        public static string RevisionFromHardwareId(string hardwareId)
+        {
+            return HexAfter(hardwareId, "REV_", 0);
+        }
+
+        /// <summary>
+        /// The device instance id inside a device path:
+        /// <c>\\?\HID#VID_05AC&amp;PID_0324#8&amp;1#{guid}</c> gives
+        /// <c>HID\VID_05AC&amp;PID_0324\8&amp;1</c>. Null when the path has another shape.
+        /// </summary>
+        public static string InstanceIdFromPath(string path)
+        {
+            if (string.IsNullOrEmpty(path))
+            {
+                return null;
+            }
+
+            int start = path.StartsWith(@"\\?\", StringComparison.Ordinal) ? 4 : 0;
+            int end = path.LastIndexOf("#{", StringComparison.Ordinal);
+            if (end <= start)
+            {
+                return null;
+            }
+
+            return path.Substring(start, end - start).Replace('#', '\\');
+        }
+
+        /// <summary>How a device is connected, from the bus that found it; else null.</summary>
+        public static string TransportOf(string enumerator)
+        {
+            switch ((enumerator ?? "").ToUpperInvariant())
+            {
+                case "USB":
+                    return "USB";
+                case "BTHENUM":
+                case "BTHLE":
+                case "BTHLEDEVICE":
+                case "BTH":
+                    return "Bluetooth";
+                case "ACPI":
+                    return "built-in";
+                default:
+                    return null;
+            }
+        }
+
+        private static string HexAfter(string path, string tag, int skip)
         {
             if (path == null)
             {
@@ -89,12 +174,12 @@ namespace TrackpadCameraControl.Gestures
             }
 
             int at = path.IndexOf(tag, StringComparison.OrdinalIgnoreCase);
-            if (at < 0 || at + tag.Length + 4 > path.Length)
+            if (at < 0 || at + tag.Length + skip + 4 > path.Length)
             {
                 return null;
             }
 
-            string hex = path.Substring(at + tag.Length, 4).ToUpperInvariant();
+            string hex = path.Substring(at + tag.Length + skip, 4).ToUpperInvariant();
             foreach (char c in hex)
             {
                 if (!Uri.IsHexDigit(c))
@@ -180,18 +265,11 @@ namespace TrackpadCameraControl.Gestures
                             continue;
                         }
 
-                        string ids =
-                            ((uint)Marshal.ReadInt32(info, 8)).ToString("X4")
-                            + ":"
-                            + ((uint)Marshal.ReadInt32(info, 12)).ToString("X4");
-                        touchpads.Add(
-                            FormatDevice(ProductName(path), ids + " · Precision Touchpad")
-                        );
+                        touchpads.Add(Describe(path, "Precision Touchpad"));
                     }
                     else if (type == TypeKeyboard || type == TypeMouse)
                     {
-                        string line = FormatDevice(ProductName(path), IdsFromPath(path));
-                        (type == TypeKeyboard ? keyboards : mice).Add(line);
+                        (type == TypeKeyboard ? keyboards : mice).Add(Describe(path, null));
                     }
                 }
             }
@@ -199,6 +277,87 @@ namespace TrackpadCameraControl.Gestures
             {
                 Marshal.FreeHGlobal(info);
                 Marshal.FreeHGlobal(list);
+            }
+        }
+
+        // Walks from the device up to the bus that found it. The name the bus read from the
+        // hardware is the dependable one: a driver in between may report its own.
+        private static string Describe(string path, string kind)
+        {
+            string name = null;
+            string ids = null;
+            string revision = null;
+            string transport = null;
+            string fallbackName = null;
+            uint node;
+            string instance = InstanceIdFromPath(path);
+            if (instance != null && CM_Locate_DevNodeW(out node, instance, 0) == 0)
+            {
+                for (int depth = 0; depth < 5; depth++)
+                {
+                    string id = depth == 0 ? instance : DeviceId(node);
+                    if (id == null)
+                    {
+                        break;
+                    }
+
+                    int slash = id.IndexOf('\\');
+                    string enumerator = slash > 0 ? id.Substring(0, slash) : id;
+                    // The highest node names the whole device ("Magic Trackpad"); one below it
+                    // names a single interface of it ("Trackpad / Boot").
+                    name = Property(node, BusReportedNameKey) ?? name;
+                    ids = ids ?? IdsFromPath(id);
+                    revision = revision ?? RevisionFromHardwareId(Property(node, HardwareIdsKey));
+                    fallbackName = fallbackName ?? Property(node, DescriptionKey);
+                    transport = TransportOf(enumerator);
+                    uint parent;
+                    if (
+                        (
+                            !string.Equals(enumerator, "HID", StringComparison.OrdinalIgnoreCase)
+                            && id.IndexOf("&MI_", StringComparison.OrdinalIgnoreCase) < 0
+                        )
+                        || CM_Get_Parent(out parent, node, 0) != 0
+                    )
+                    {
+                        break;
+                    }
+
+                    node = parent;
+                }
+            }
+
+            name = name ?? ProductName(path) ?? fallbackName;
+            return FormatDevice(name, ids ?? IdsFromPath(path), revision, transport, kind);
+        }
+
+        private static string DeviceId(uint node)
+        {
+            StringBuilder id = new StringBuilder(400);
+            return CM_Get_Device_IDW(node, id, (uint)id.Capacity, 0) == 0 ? id.ToString() : null;
+        }
+
+        // A text property of a device; for a list of texts, the first.
+        private static string Property(uint node, DevPropKey key)
+        {
+            const int Bytes = 1024;
+            IntPtr buffer = Marshal.AllocHGlobal(Bytes);
+            try
+            {
+                Marshal.WriteInt16(buffer, 0);
+                uint type;
+                uint size = Bytes - 2;
+                if (CM_Get_DevNode_PropertyW(node, ref key, out type, buffer, ref size, 0) != 0)
+                {
+                    return null;
+                }
+
+                Marshal.WriteInt16(buffer, (int)Math.Min(size, Bytes - 2), 0);
+                string text = Marshal.PtrToStringUni(buffer);
+                return string.IsNullOrEmpty(text) ? null : text.Trim();
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
             }
         }
 
@@ -265,6 +424,43 @@ namespace TrackpadCameraControl.Gestures
                 CloseHandle(file);
             }
         }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct DevPropKey
+        {
+            public Guid Category;
+            public uint Id;
+
+            public DevPropKey(Guid category, uint id)
+            {
+                Category = category;
+                Id = id;
+            }
+        }
+
+        [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
+        private static extern uint CM_Locate_DevNodeW(out uint node, string deviceId, uint flags);
+
+        [DllImport("cfgmgr32.dll")]
+        private static extern uint CM_Get_Parent(out uint parent, uint node, uint flags);
+
+        [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
+        private static extern uint CM_Get_Device_IDW(
+            uint node,
+            StringBuilder buffer,
+            uint length,
+            uint flags
+        );
+
+        [DllImport("cfgmgr32.dll")]
+        private static extern uint CM_Get_DevNode_PropertyW(
+            uint node,
+            ref DevPropKey key,
+            out uint type,
+            IntPtr buffer,
+            ref uint size,
+            uint flags
+        );
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern uint GetRawInputDeviceList(IntPtr list, ref uint count, uint size);

@@ -83,11 +83,44 @@ namespace TrackpadCameraControl.Rewrite.Tests
             Assert.Null(WindowsInputDevices.IdsFromPath(@"\\?\ACPI#PNP0303#4&1"));
             Assert.Null(WindowsInputDevices.IdsFromPath(null));
             Assert.Equal(
-                "Magic Trackpad (05AC:0324)",
-                WindowsInputDevices.FormatDevice("Magic Trackpad", "05AC:0324")
+                "05AC:0265",
+                WindowsInputDevices.IdsFromPath(
+                    @"HID\{00001124-0000-1000-8000-00805f9b34fb}_VID&000205ac_PID&0265\8&1"
+                )
             );
-            Assert.Equal("05AC:0324", WindowsInputDevices.FormatDevice(null, "05AC:0324"));
-            Assert.Equal("(unnamed)", WindowsInputDevices.FormatDevice(null, null));
+            Assert.Equal(
+                "0510",
+                WindowsInputDevices.RevisionFromHardwareId(@"USB\VID_05AC&PID_0324&REV_0510&MI_01")
+            );
+            Assert.Equal(
+                @"HID\VID_05AC&PID_0324&MI_01&Col01\8&9345add&0&0000",
+                WindowsInputDevices.InstanceIdFromPath(
+                    @"\\?\HID#VID_05AC&PID_0324&MI_01&Col01#8&9345add&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}"
+                )
+            );
+            Assert.Null(WindowsInputDevices.InstanceIdFromPath("no braces here"));
+            Assert.Equal("USB", WindowsInputDevices.TransportOf("usb"));
+            Assert.Equal("Bluetooth", WindowsInputDevices.TransportOf("BTHENUM"));
+            Assert.Equal("built-in", WindowsInputDevices.TransportOf("ACPI"));
+            Assert.Null(WindowsInputDevices.TransportOf("ROOT"));
+            Assert.Equal(
+                "Magic Trackpad (05AC:0324 · rev 0510 · USB · Precision Touchpad)",
+                WindowsInputDevices.FormatDevice(
+                    "Magic Trackpad",
+                    "05AC:0324",
+                    "0510",
+                    "USB",
+                    "Precision Touchpad"
+                )
+            );
+            Assert.Equal(
+                "05AC:0324",
+                WindowsInputDevices.FormatDevice(null, "05AC:0324", null, null, null)
+            );
+            Assert.Equal(
+                "(unnamed)",
+                WindowsInputDevices.FormatDevice(null, null, null, null, null)
+            );
         }
     }
 }
