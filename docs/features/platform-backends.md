@@ -63,7 +63,7 @@ A backend in the gesture library must:
 
 ## Layers in the gesture library
 
-One shipped DLL carries every platform's code. Native calls live only under `Apple/` and `Windows/`; mappers and `Conditioning/` are plain code; `HostPlatform` in the core library is the one place that asks which system this is, and `GesturePipeline` creates each platform's source in its own method. `npm run sa:rewrite:layer-import` enforces it. The reasons, with diagrams and sources, are in [how gestures reach the camera](./how-gestures-reach-the-camera.md).
+One shipped DLL carries every platform's code. Native calls live only under `Apple/` and `Windows/`; mappers and `Conditioning/` are plain code; `HostPlatform` in the core library is the one place that asks which system this is: it picks one platform object (`MacPlatform`, `WindowsPlatform` or `OtherPlatform`) when first asked, and everything that differs by system (the capture source, key names, the QA report's hardware and device lines, whether there is capture at all) is a member of that object. No other code branches on the system; a new difference is a new member. `npm run sa:rewrite:layer-import` enforces it. The reasons, with diagrams and sources, are in [how gestures reach the camera](./how-gestures-reach-the-camera.md).
 
 ## Acceptance
 

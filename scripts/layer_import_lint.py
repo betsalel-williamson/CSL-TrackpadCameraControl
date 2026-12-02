@@ -6,8 +6,9 @@ Fails when:
   - native calls (DllImport) in the gesture library sit outside Apple/ or Windows/, a mapper
     or conditioning class makes one, or one platform's folder calls the other's libraries
   - mod/ or the core library contains AppKit / Multitouch / Windows P/Invoke
-  - anything but GesturePipeline creates a platform's gesture source, or anything but
-    HostPlatform asks which system this is
+  - anything but HostPlatform asks which system this is, anything but a platform class
+    (MacPlatform, WindowsPlatform) names that system's types, or code branches on the
+    platform object instead of calling a member of it
   - src/TrackpadCameraControl.Core references a game namespace (UnityEngine, ICities,
     ColossalFramework, Harmony) or AppKit P/Invoke — it must build and test without the game
   - a mod/Policy, mod/Apply or mod/Feel file that is not a named game adapter does the same
@@ -56,9 +57,15 @@ PLATFORM_SOURCE = re.compile(r"\bnew\s+(AppleGestureSource|WindowsGestureSource)
 
 PLATFORM_CHECK = re.compile(r"\b(PlatformID|OSVersion)\b")
 
-# Core files allowed to name the system: the helper itself, and the QA report, which prints
-# the OS version.
+# Core files allowed to name the system: HostPlatform, which chooses the platform object, and
+# the QA report, which prints the OS version.
 PLATFORM_CHECK_ALLOWED = {"HostPlatform.cs", "QaSystemInfo.cs"}
+
+# A platform's own types are named only by its platform class; everything else asks
+# HostPlatform.Current to do the thing.
+APPLE_TYPE = re.compile(r"\bApple[A-Z]\w*")
+WINDOWS_TYPE = re.compile(r"\bWindowsGesture\w*")
+PLATFORM_BRANCH = re.compile(r"\b(?:is|as)\s+(?:Mac|Windows|Other)Platform\b|HostPlatform\.Is\w+")
 
 PURE_DIR_APPKIT = re.compile(r"\b(DllImport|libobjc|/System/Library/Frameworks/AppKit)\b")
 
@@ -130,10 +137,14 @@ def main() -> int:
             failures.append(f"{rel}: core library must not call Windows libraries")
         if "DllImport" in text:
             failures.append(f"{rel}: core library must not make native calls (DllImport)")
-        if PLATFORM_SOURCE.search(text) and path.name != "GesturePipeline.cs":
-            failures.append(f"{rel}: only GesturePipeline creates a platform's gesture source")
+        if APPLE_TYPE.search(text) and path.name != "MacPlatform.cs":
+            failures.append(f"{rel}: only MacPlatform names Apple types")
+        if WINDOWS_TYPE.search(text) and path.name != "WindowsPlatform.cs":
+            failures.append(f"{rel}: only WindowsPlatform names Windows gesture types")
+        if PLATFORM_BRANCH.search(text):
+            failures.append(f"{rel}: do not branch on the platform; add a member to HostPlatform")
         if PLATFORM_CHECK.search(text) and path.name not in PLATFORM_CHECK_ALLOWED:
-            failures.append(f"{rel}: ask HostPlatform which system this is")
+            failures.append(f"{rel}: only HostPlatform asks which system this is")
 
     mod_root = repo / "mod"
     for path in iter_cs(mod_root):
@@ -147,10 +158,12 @@ def main() -> int:
             failures.append(f"{rel}: mod must not call Windows libraries")
         if "DllImport" in text:
             failures.append(f"{rel}: mod must not make native calls (DllImport)")
-        if PLATFORM_SOURCE.search(text):
-            failures.append(f"{rel}: only GesturePipeline creates a platform's gesture source")
+        if PLATFORM_SOURCE.search(text) or APPLE_TYPE.search(text) or WINDOWS_TYPE.search(text):
+            failures.append(f"{rel}: only a platform class names a platform's types")
+        if PLATFORM_BRANCH.search(text):
+            failures.append(f"{rel}: do not branch on the platform; add a member to HostPlatform")
         if PLATFORM_CHECK.search(text):
-            failures.append(f"{rel}: ask HostPlatform which system this is")
+            failures.append(f"{rel}: only HostPlatform asks which system this is")
 
         top = path.relative_to(mod_root).parts[0] if path.relative_to(mod_root).parts else ""
         if top in ("Policy", "Apply", "Feel"):

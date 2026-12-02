@@ -7,16 +7,10 @@ namespace TrackpadCameraControl.Rewrite
     /// </summary>
     public static class UnsupportedPlatform
     {
-        /// <summary>No capture source exists for this combination of systems.</summary>
-        public static bool Applies(bool isMac, bool isWindows)
-        {
-            return !isMac && !isWindows;
-        }
-
         /// <summary>Whether the system the game is running on now has no capture source.</summary>
         public static bool AppliesHere
         {
-            get { return Applies(HostPlatform.IsMac, HostPlatform.IsWindows); }
+            get { return !HostPlatform.Current.HasCapture; }
         }
 
         /// <summary>One short line: the dialog's title bar does not wrap.</summary>

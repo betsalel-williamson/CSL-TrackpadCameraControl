@@ -1,13 +1,11 @@
 using System;
 using System.Text;
-using TrackpadCameraControl.Gestures;
 
 namespace TrackpadCameraControl.Rewrite
 {
     /// <summary>
     /// The system part of the QA report: operating system, hardware model, and what the mod
-    /// can say about input devices on this system. Reading the devices is native code, in the
-    /// gesture library.
+    /// can say about input devices on this system, which the platform object answers.
     /// </summary>
     internal static class QaSystemInfo
     {
@@ -57,27 +55,13 @@ namespace TrackpadCameraControl.Rewrite
                 ModLog.WarnOnce("QaSystemInfo.AppendHardware", ex);
             }
 
-            string macModel = AppleInputDevices.HardwareModel();
-            if (!string.IsNullOrEmpty(macModel))
-            {
-                sb.AppendLine("Model: " + macModel);
-            }
+            // The game could not say; this system may have another way to ask.
+            HostPlatform.Current.AppendHardwareModel(sb);
         }
 
         private static void AppendInputDevices(StringBuilder sb)
         {
-            if (HostPlatform.IsWindows)
-            {
-                // Windows recognises the gestures; the mod never sees the devices themselves.
-                sb.AppendLine("Trackpad capture: Windows touchpad gestures (pan, pinch, twist)");
-                return;
-            }
-
-            AppleInputDevices.Failed = ModLog.WarnOnce;
-            if (!AppleInputDevices.AppendInputDevices(sb))
-            {
-                sb.AppendLine("(the input devices cannot be listed on this system)");
-            }
+            HostPlatform.Current.AppendInputDevices(sb);
         }
     }
 }

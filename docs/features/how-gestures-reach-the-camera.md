@@ -214,7 +214,7 @@ Three reasons the split is worth the extra files:
 2. **Most of it can be tested without the game.** Native code can only be exercised on its own system, in the running game, by hand. Mapping and conditioning are ordinary arithmetic, so they have unit tests that run in seconds on any machine. The less code sits in the native layer, the less depends on hand testing.
 3. **A new system is one new folder.** Adding Linux means writing a native layer and a mapper. Policy, Apply, settings and conditioning stay as they are.
 
-One place, in the mod's core library, asks which system the game is running on. It creates that system's source, each in its own function, so the other system's code is never touched. On a system with no source, the mod tells the player and offers to switch itself off.
+One place, in the mod's core library, asks which system the game is running on, once. It answers with an object for that system, and the rest of the mod asks that object for what it needs: the gesture source, the names of the modifier keys, the device list for a problem report. A Mac gets the Mac's object, so the Windows code is never touched, and the other way round. This is ordinary polymorphism, used so that no `if Windows` test is scattered through the code. On a system with no source, the mod tells the player and offers to switch itself off.
 
 ## Threads and timing
 

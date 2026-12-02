@@ -28,34 +28,50 @@ namespace TrackpadCameraControl.Rewrite.Tests
         }
 
         [Fact]
-        public void IsAppKitAvailable_OnMac_DoesNotRequireAppKitBinaryFile()
+        public void CurrentPlatform_OnMac_IsFoundWithoutTheAppKitBinaryFile()
         {
             // Regression: File.Exists(…/AppKit) is false under dyld shared cache.
-            if (!GesturePipeline.IsAppKitAvailable())
+            if (!System.IO.Directory.Exists("/System/Library/Frameworks/AppKit.framework"))
             {
                 return;
             }
 
-            Assert.True(
-                System.IO.Directory.Exists("/System/Library/Frameworks/AppKit.framework")
-                    || Environment.OSVersion.Platform == PlatformID.MacOSX
-            );
-            IGestureSource source = GesturePipeline.CreateDefaultCaptureSource();
-            Assert.IsType<AppleGestureSource>(source);
+            Assert.IsType<MacPlatform>(HostPlatform.Current);
+            Assert.IsType<AppleGestureSource>(GesturePipeline.CreateDefaultCaptureSource());
         }
 
         [Fact]
-        public void CreateDefaultCaptureSource_UsesNoopWhenAppKitMissing()
+        public void CreateDefaultCaptureSource_IsNoopOnlyWhereThereIsNoCapture()
         {
-            if (GesturePipeline.IsAppKitAvailable())
-            {
-                IGestureSource source = GesturePipeline.CreateDefaultCaptureSource();
-                Assert.IsType<AppleGestureSource>(source);
-                return;
-            }
+            IGestureSource source = GesturePipeline.CreateDefaultCaptureSource();
+            Assert.Equal(!HostPlatform.Current.HasCapture, source is NoopGestureSource);
+        }
 
-            IGestureSource noop = GesturePipeline.CreateDefaultCaptureSource();
-            Assert.IsType<NoopGestureSource>(noop);
+        [Fact]
+        public void EachPlatform_NamesItsCaptureAndItsKeys()
+        {
+            Assert.Equal("AppKit", new MacPlatform().CaptureName);
+            Assert.Equal("Option (⌥)", new MacPlatform().OptionKeyLabel);
+            Assert.Equal("Command (⌘)", new MacPlatform().CommandKeyLabel);
+            Assert.Equal("DirectManipulation", new WindowsPlatform().CaptureName);
+            Assert.Equal("Alt", new WindowsPlatform().OptionKeyLabel);
+            Assert.Equal("Windows key", new WindowsPlatform().CommandKeyLabel);
+            Assert.Equal("noop", new OtherPlatform().CaptureName);
+            Assert.IsType<NoopGestureSource>(new OtherPlatform().CreateCaptureSource());
+        }
+
+        [Fact]
+        public void QaReport_OnASystemWithoutCapture_SaysDevicesCannotBeListed()
+        {
+            var sb = new System.Text.StringBuilder();
+            new OtherPlatform().AppendHardwareModel(sb);
+            Assert.Equal("", sb.ToString());
+            new OtherPlatform().AppendInputDevices(sb);
+            Assert.Contains("cannot be listed", sb.ToString());
+
+            sb.Length = 0;
+            new WindowsPlatform().AppendInputDevices(sb);
+            Assert.Contains("Windows touchpad gestures", sb.ToString());
         }
     }
 }

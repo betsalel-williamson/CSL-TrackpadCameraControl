@@ -8,9 +8,9 @@ namespace TrackpadCameraControl.Rewrite.Tests
         [Fact]
         public void Applies_OnlyWhereThereIsNoCapture()
         {
-            Assert.True(UnsupportedPlatform.Applies(isMac: false, isWindows: false));
-            Assert.False(UnsupportedPlatform.Applies(isMac: true, isWindows: false));
-            Assert.False(UnsupportedPlatform.Applies(isMac: false, isWindows: true));
+            Assert.False(new OtherPlatform().HasCapture);
+            Assert.True(new MacPlatform().HasCapture);
+            Assert.True(new WindowsPlatform().HasCapture);
         }
 
         [Fact]

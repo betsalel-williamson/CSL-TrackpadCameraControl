@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -124,15 +123,10 @@ namespace TrackpadCameraControl.Gestures
 
         /// <summary>
         /// Lists the keyboards, mice and trackpads macOS knows of. Returns false, writing
-        /// nothing, when this is not a Mac.
+        /// nothing, when the system libraries cannot be reached. Call on macOS only.
         /// </summary>
         public static bool AppendInputDevices(StringBuilder sb)
         {
-            if (!IsMacOS())
-            {
-                return false;
-            }
-
             List<string> keyboards = new List<string>();
             List<string> mice = new List<string>();
             List<string> trackpads = new List<string>();
@@ -820,11 +814,6 @@ namespace TrackpadCameraControl.Gestures
 
         private static string TryReadSysctl(string name)
         {
-            if (!IsMacOS())
-            {
-                return null;
-            }
-
             IntPtr lengthPtr = Marshal.AllocHGlobal(IntPtr.Size);
             try
             {
@@ -860,17 +849,6 @@ namespace TrackpadCameraControl.Gestures
             {
                 Marshal.FreeHGlobal(lengthPtr);
             }
-        }
-
-        private static bool IsMacOS()
-        {
-            PlatformID platform = Environment.OSVersion.Platform;
-            if (platform != PlatformID.MacOSX && platform != PlatformID.Unix)
-            {
-                return false;
-            }
-
-            return File.Exists(IOKitPath);
         }
 
         [DllImport(LibSystem)]

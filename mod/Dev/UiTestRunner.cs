@@ -414,6 +414,14 @@ namespace TrackpadCameraControl.Rewrite
                     yield return new WaitForSeconds(1f);
                     break;
                 }
+                case "qa-report":
+                    // The system part of the QA report, as the Copy button would give it.
+                    foreach (string reportLine in QaClipboardReport.Format(true).Split('\n'))
+                    {
+                        ModLog.Info("qa: " + reportLine.TrimEnd());
+                    }
+
+                    break;
                 case "tool-default":
                     ToolsModifierControl.SetTool<DefaultTool>();
                     break;

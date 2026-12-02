@@ -27,7 +27,7 @@ Trackpad Camera Control is a Cities: Skylines 1 mod (C#, net35, Harmony) that tu
 - **Harmony patches** go through `Patcher.TryPatch`, one at a time, with the patch method in the `Patches` class.
 - **Swallowed exceptions** are reported with `ModLog.WarnOnce("File.Method", ex)`. No bare `catch`.
 - **Native calls (P/Invoke)** belong in the gesture library, under `Apple/` or `Windows/`, and nowhere else. Mappers (`*GestureMapper.cs`) and `Conditioning/` are plain code with no native calls; `Conditioning/` names no platform.
-- **One DLL ships to every system.** Only `GesturePipeline` creates a platform's gesture source, each in its own method, and only `HostPlatform` asks which system this is. Code for one system must never run, or be needed to load, on another.
+- **One DLL ships to every system.** Only `HostPlatform` asks which system this is, once, and answers with a platform object (`MacPlatform`, `WindowsPlatform`, `OtherPlatform` in `Host/Platform/`). Never branch on the system anywhere else: add a member to `HostPlatform` and override it. Only a platform class names its system's types. Code for one system must never run, or be needed to load, on another.
 - **Windows capture cannot be unit-tested on a Mac.** After changing anything under `Windows/`, run it in the Windows game (`./scripts/install-mod-vm.sh`, `scripts/game-ui-test.sh --vm`) and try the gestures by hand; the in-game scenarios inject gestures and do not reach the native code.
 - **CI does not build `mod/`**, because that needs the game. After changing it, build it locally and run the in-game scenarios.
 

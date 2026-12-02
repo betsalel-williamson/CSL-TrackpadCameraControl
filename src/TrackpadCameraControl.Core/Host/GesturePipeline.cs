@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.CompilerServices;
 using TrackpadCameraControl.Gestures;
 
 namespace TrackpadCameraControl.Rewrite
@@ -247,73 +246,21 @@ namespace TrackpadCameraControl.Rewrite
             ModLog.Info("gestures armed");
         }
 
-        /// <summary>
-        /// True when this process can attempt AppKit capture.
-        /// Do not use <c>File.Exists</c> on the AppKit binary — on modern macOS it lives in the
-        /// dyld shared cache and the path is a broken symlink (probe returns false on Mac).
-        /// </summary>
-        public static bool IsAppKitAvailable()
-        {
-            return HostPlatform.IsMac;
-        }
-
         /// <summary>Whether this platform has a capture source at all.</summary>
         public static bool IsCaptureSupported()
         {
-            return HostPlatform.IsMac || HostPlatform.IsWindows;
+            return HostPlatform.Current.HasCapture;
         }
 
         /// <summary>The capture source's name for the log.</summary>
         internal static string CaptureName()
         {
-            if (HostPlatform.IsMac)
-            {
-                return "AppKit";
-            }
-
-            return HostPlatform.IsWindows ? "DirectManipulation" : "noop";
+            return HostPlatform.Current.CaptureName;
         }
 
         internal static IGestureSource CreateDefaultCaptureSource()
         {
-            if (HostPlatform.IsWindows)
-            {
-                return CreateWindowsCaptureSource();
-            }
-
-            if (HostPlatform.IsMac)
-            {
-                return CreateAppleCaptureSource();
-            }
-
-            return new NoopGestureSource();
-        }
-
-        // One method per platform, never inlined: a platform's source type is first touched
-        // when its own method runs, so the game on one system never loads the other's.
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static IGestureSource CreateWindowsCaptureSource()
-        {
-            var windows = new WindowsGestureSource();
-            windows.ShouldCapture = InputGates.ShouldCaptureGestures;
-            windows.PreciseScrollChanged = precise =>
-            {
-                VanillaCameraSuppress.PreciseTrackpadScroll = precise;
-            };
-            windows.Log = line => ModLog.Info("capture: " + line);
-            return windows;
-        }
-
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static IGestureSource CreateAppleCaptureSource()
-        {
-            var apple = new AppleGestureSource();
-            apple.ShouldCapture = InputGates.ShouldCaptureGestures;
-            apple.PreciseScrollChanged = precise =>
-            {
-                VanillaCameraSuppress.PreciseTrackpadScroll = precise;
-            };
-            return apple;
+            return HostPlatform.Current.CreateCaptureSource();
         }
 
         internal static IGestureSource CreateFailSoftCaptureSource()
