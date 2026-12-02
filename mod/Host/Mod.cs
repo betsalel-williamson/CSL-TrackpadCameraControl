@@ -1,5 +1,6 @@
 using System;
 using CitiesHarmony.API;
+using ColossalFramework;
 using ICities;
 
 namespace TrackpadCameraControl.Rewrite
@@ -83,7 +84,16 @@ namespace TrackpadCameraControl.Rewrite
             UnsupportedPlatformAlert.Schedule();
             DevTools.Attach();
 
-            ModLifecycle.ShowDebugPanel();
+            // The panel belongs to a loaded city, which builds it when it loads. Build it here
+            // only when the mod is switched on (or reloaded) with a city already open; in the
+            // main menu there is no camera for it to tune.
+            if (
+                Singleton<LoadingManager>.exists
+                && Singleton<LoadingManager>.instance.m_loadingComplete
+            )
+            {
+                ModLifecycle.ShowDebugPanel();
+            }
         }
 
         public void OnDisabled()
