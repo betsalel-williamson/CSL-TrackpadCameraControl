@@ -55,6 +55,10 @@ A backend in the gesture library must:
 - **Workaround used for development:** a Magic Trackpad on a cable, assigned to the VM as a USB device, with a Precision Touchpad driver installed in Windows (the trackpad's inbox driver exposes it as a mouse only). The VM's mouse must be in "optimise for games" mode or Parallels' pointer sync fights the trackpad's cursor.
 - Not addressed: a wheel-message fallback for this case would give pan and zoom only, and cannot tell the trackpad from a real mouse wheel.
 
+### Known limit: a button drag made with two fingers
+
+Some mods act on a held mouse button plus pointer movement; Move It rotates its selection on a right-button drag. On macOS a two-finger click and drag is a real right-button drag, so this works without the mod. On Windows the mod does not turn a two-finger drag into one: where the touchpad reports a two-finger press and drag only as a pan, the camera pans and Move It does not rotate. Seen with a Magic Trackpad on a Precision Touchpad driver in a Parallels VM; a laptop's own touchpad, which usually gives a right-button drag from a press in its lower right corner, is not yet checked. Relocating with the game's own tool is not affected: a two-finger twist turns the building.
+
 ## Linux (none yet)
 
 - No capture source: runtime **noop** `IGestureSource`. The mod stays loadable: Options and Debug open; gestures do nothing; vanilla mouse wheel and middle-mouse orbit remain. Do **not** crash Content Manager / city load.
