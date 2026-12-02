@@ -11,7 +11,7 @@
 | `FileVersion` / `InformationalVersion` | Same semver                                        | Release and dev                        |
 | `AssemblyVersion`                      | `Major.Minor.*` (wildcard build/revision)          | Always — Cities auto-reload during dev |
 
-Product semver bumps ride the monorepo Changesets flow on `main`.
+Product semver bumps ride the Changesets flow on `main`. CI only opens the version PR; the tag, the GitHub Release and its zip are made on a maintainer's Mac, because the mod needs the game to build ([Release package](#release-package)).
 
 ## Dev vs release build identity
 
@@ -95,7 +95,7 @@ WorkshopStagingArea/<guid>/
 
 `scripts/release-texts.mjs` writes the text files from [Workshop storefront](./workshop-storefront.md) and the player guide's What's new page (`docs/client/whats-new.md`). It fails when any of them is not for the version in `package.json`, so a stale description cannot ship.
 
-CI cannot build the mod, so the zip is built on a maintainer's Mac, on the released commit, and attached to the release the workflow made:
+The release is published from a maintainer's Mac, on the released commit of `main`. CI publishes nothing.
 
 ```bash
 scripts/package-release.sh
@@ -105,21 +105,21 @@ scripts/package-release.sh
 scripts/publish-release.sh
 ```
 
-`scripts/publish-release.sh` uploads the zip and gives the release the mod's name as its title and `RELEASE-NOTES.md` as its notes, so the release page reads as the player guide's What's new page does, not as a list of commit ids.
+`scripts/publish-release.sh` creates the tag and the GitHub Release with the zip attached, the mod's name as the title and `RELEASE-NOTES.md` as the notes, so the release page reads as the player guide's What's new page does. It refuses to run with uncommitted changes, with changesets still pending, from a checkout that differs from `main`, or with a zip older than `package.json`. Run again for a version already released, it replaces that release's zip, title and notes.
 
 `scripts/install-release.sh` puts a release into the game's Mods folder for the Workshop Update, moving whatever was there to `TrackpadCameraControl-backups` beside the Mods folder. With no argument it downloads the latest release; give it a tag, or the path of a zip built locally.
 
 ## Pre-ship checklist
 
 1. Land user-facing work on `main` with a `.changeset/*.md` when the product version should bump.
-2. Release workflow opens **`chore: version packages`** — merge it to bump `package.json` / `CHANGELOG.md`. The bump may instead be made in the release's own pull request with `npm run version-packages`; the workflow then finds no pending changesets on `main` and goes straight to the tag.
-3. Same workflow then tags (`vX.Y.Z`) and creates the GitHub Release (no separate skipped job).
+2. Bump the version: merge the **`chore: version packages`** PR the workflow opens, or run `npm run version-packages` in the release's own pull request.
+3. On `main` at that commit: `scripts/package-release.sh`, then `scripts/publish-release.sh` (tag, GitHub Release, zip).
 4. `dotnet test TrackpadCameraControl.sln` green (PR **Validate** check).
 5. `npm run docs` PASS.
 6. Default install (no `--dev`) — Options/Debug show product semver only.
 7. [In-game parity checklist](./in-game-parity-checklist.md) tier C signed off.
 8. Known issues on the player guide's What's new page are current; they go into the release notes.
-9. Build the release package, attach it to the GitHub Release, and install it for the Workshop Update.
+9. Update the Workshop item from the release zip ([Steam Workshop Update](#steam-workshop-update-same-item)).
 
 ## Related
 

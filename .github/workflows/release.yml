@@ -18,11 +18,11 @@ permissions:
   contents: read
 
 jobs:
-  # Single job: either open/update the version PR, or tag + GitHub Release.
-  # (A split Version / GitHub Release pair left a permanent "skipped" job in the UI
-  # whenever changesets were pending — looked like a broken release.)
+  # Opens or updates the version PR while changesets are pending. It does not tag or publish:
+  # the mod needs the game to build, so the release and its zip are made on a maintainer's Mac
+  # (scripts/package-release.sh, scripts/publish-release.sh).
   release:
-    name: Version or GitHub Release
+    name: Version PR
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Tags + version PR need full history; token is used by changesets/action.
+          # The version PR needs full history; token is used by changesets/action.
           fetch-depth: 0
           persist-credentials: false
 
@@ -41,7 +41,7 @@ jobs:
 
       - run: npm ci
 
-      - name: Create version PR or tag GitHub Release
+      - name: Create or update the version PR
         id: changesets
         uses: changesets/action@8488615a623b1b9c987934bb89eae8af6a946ac1 # v2.1.1
         with:
@@ -49,20 +49,14 @@ jobs:
           version-script: npm run version-packages
           pr-title: "chore: version packages"
           commit-message: "chore: version packages"
-          # No pending changesets → tag from package.json and create GitHub Release.
-          # Prefer git-tag (changeset tag is deprecated).
-          publish-script: npx changeset git-tag
-          create-github-releases: true
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Summarize
         run: |
           echo "has-changesets=${{ steps.changesets.outputs.has-changesets }}"
-          echo "published=${{ steps.changesets.outputs.published }}"
           if [[ "${{ steps.changesets.outputs.has-changesets }}" == "true" ]]; then
-            echo "Pending changesets → version PR opened/updated (merge it to cut the release)."
-          elif [[ "${{ steps.changesets.outputs.published }}" == "true" ]]; then
-            echo "No pending changesets → git tag + GitHub Release created."
+            echo "Pending changesets → version PR opened/updated (merge it to bump the version)."
           else
-            echo "No pending changesets and nothing new to tag (already released at this version)."
+            echo "No pending changesets. The tag, the GitHub Release and its zip are made on a"
+            echo "maintainer's Mac: scripts/package-release.sh, then scripts/publish-release.sh."
           fi
