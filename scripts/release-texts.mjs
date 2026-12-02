@@ -44,6 +44,9 @@ mkdirSync(steam, { recursive: true });
 const files = {
     "title.txt": textBlock("## Title"),
     "short-description.txt": textBlock("## Short description"),
+    // One line, for the game's Update dialog: its description box keeps no line breaks.
+    "update-dialog-description.txt": textBlock("## Short description"),
+    // For the description box on the item's Steam page, exactly as the storefront shard has it.
     "workshop-page-description.txt": textBlock("## Workshop long description"),
     "change-note.txt": textBlock(`### ${version}`),
     "tags.txt":
@@ -54,7 +57,7 @@ const files = {
             .map((t) => t.slice(1, -1))
             .join("\n") + "\n",
 };
-if (!files["workshop-page-description.txt"].startsWith(`Version ${version}`))
+if (!files["workshop-page-description.txt"].includes(`Version ${version} `))
     throw new Error(`The Workshop page description is not for ${version}`);
 if (!whatsNew.startsWith(`# What's new in ${version}`))
     throw new Error(`docs/client/whats-new.md is not for ${version}`);

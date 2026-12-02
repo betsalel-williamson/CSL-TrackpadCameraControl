@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Builds mod/PreviewImage.png (512 x 512): the source picture with the mod's title on the lower
-third, as on the Finance Overhaul preview. The untitled picture is scripts/assets/preview-source.png.
+"""Builds mod/PreviewImage.png (512 x 512): the source picture with the mod's title across the
+middle, clear of the badge Steam draws over the lower right corner. The untitled picture is scripts/assets/preview-source.png.
 
 Usage: scripts/preview-image.py   (needs Pillow: python3 -m pip install pillow)
 Font: Baskerville Bold (ships with macOS); set TCC_TITLE_FONT to another .ttf/.ttc to change it.
@@ -22,7 +22,10 @@ CREAM = (250, 240, 214, 255)
 SIZE = 512
 POINT = 60
 LINE_GAP = 6
-BOTTOM_MARGIN = 62
+# Steam draws the game's badge over the lower right corner of every Workshop thumbnail, about
+# 27% of the picture each way. The title sits above that corner so no letter is covered.
+BADGE_SHARE = 0.27
+BOTTOM_MARGIN = int(SIZE * BADGE_SHARE) + 14
 
 
 def title_font() -> ImageFont.FreeTypeFont:
@@ -41,7 +44,7 @@ def main() -> int:
     # Darken the lower half so the title reads over the picture.
     shade = Image.new("RGBA", picture.size, (0, 0, 0, 0))
     pixels = shade.load()
-    start = SIZE * 0.42
+    start = SIZE * 0.26
     for y in range(SIZE):
         strength = max(0.0, min(1.0, (y - start) / (SIZE * 0.30)))
         alpha = int(150 * strength)
